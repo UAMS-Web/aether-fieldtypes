@@ -42,23 +42,23 @@ Which fieldtype provides each type, read on `main` at `2614c3a` against Statamic
 
 | Input type | Core: a `Text` input type | Core: a fieldtype named for it | Add-on fieldtype |
 | --- | --- | --- | --- |
-| `button` | no | no | none found |
+| `button` | no | no | [Trigger](Fieldtypes-choices.md#trigger) (Control Panel only) |
 | `checkbox` | no | Checkboxes | [Checkboxes](Fieldtypes-choices.md#checkboxes), [Option](Fieldtypes-choices.md#option) |
-| `color` | yes | Color | none found |
+| `color` | yes | Color (Control Panel only) | none; core's Color |
 | `date` | yes | Date | [Date](Fieldtypes-dates-and-times.md#date) |
 | `datetime-local` | no | no | none found |
 | `email` | yes | no | [Email](Fieldtypes-text-and-numbers.md#email) |
-| `file` | no | Files | none (the add-on ships a `files` form partial for core's Files) |
+| `file` | no | Files; Assets renders one in forms | [Assets](Fieldtypes-composite-media-and-layout.md#assets), in forms through the `files` partial |
 | `hidden` | yes | Hidden | [Hidden](Fieldtypes-text-and-numbers.md#hidden) |
 | `image` | no | no | none found |
 | `month` | yes | no | [Month](Fieldtypes-dates-and-times.md#month) |
 | `number` | yes | Integer, Floatval | [Integer](Fieldtypes-text-and-numbers.md#integer), [Decimal Number](Fieldtypes-text-and-numbers.md#decimal-number-floatval) |
 | `password` | yes | no | [Password](Fieldtypes-text-and-numbers.md#password) |
 | `radio` | no | Radio | [Radio](Fieldtypes-choices.md#radio), [Option](Fieldtypes-choices.md#option) |
-| `range` | no | Range | none found |
-| `reset` | no | no | none found |
+| `range` | no | Range (Control Panel only) | none; core's Range |
+| `reset` | no | no | none; not needed |
 | `search` | no | no | none found |
-| `submit` | no | no | none found |
+| `submit` | no | no | none; not needed (a form's submit button belongs to the form template) |
 | `tel` | yes | no | [Phone](Fieldtypes-text-and-numbers.md#phone) |
 | `text` | yes (default) | Text | [Text](Fieldtypes-text-and-numbers.md#text), and the text-based fieldtypes such as Username, Identifier and ZIP Code |
 | `time` | yes | Time | [Time](Fieldtypes-dates-and-times.md#time) |
@@ -68,8 +68,12 @@ Which fieldtype provides each type, read on `main` at `2614c3a` against Statamic
 How the columns were read:
 
 - **Core: a `Text` input type** is the Input Type option of core's `Text` (`src/Fieldtypes/Text.php` at `v6.42.0`): a value an editor can pick, not a fieldtype of its own.
-- **Core: a fieldtype named for it** is a class of that name in core's `src/Fieldtypes/`. Whether each one renders that exact `<input type>` was not checked.
-- **Add-on fieldtype** is a fieldtype whose `input_type` default is that type, or whose form partial in `resources/views/forms/fields/` renders an `<input>` of that type for the field's own value. "None found" means neither search found one; it is not a claim that the type can never be produced, for example by a blueprint setting `input_type` by hand.
+- **Core: a fieldtype named for it** is a class of that name in core's `src/Fieldtypes/`. Core's `ColorFieldtype.vue` renders `<input type="color">` and `RangeFieldtype.vue` renders `<input type="range">`, at both `v6.42.0` and `v6.44.0`. Neither Color nor Range sets `$selectableInForms`, so both take the base `Fieldtype` default, `false`, and neither has a form view: they are Control Panel fieldtypes only. In forms, core's Assets and Files form views render `<input type="file">` at `v6.42.0`.
+- **Add-on fieldtype** is a fieldtype whose `input_type` default is that type, whose form partial in `resources/views/forms/fields/` renders an `<input>` of that type for the field's own value, or that covers the type's purpose another way: Trigger renders a Control Panel button and is not selectable in forms, and Assets is the add-on's file field. "None found" means none of these searches found one; it is not a claim that the type can never be produced, for example by a blueprint setting `input_type` by hand.
+
+**Gaps.** `datetime-local`, `image` and `search` have no fieldtype in core (`v6.42.0` or `v6.44.0`) or in the add-on; core's only `image` matches are file-type names, not an input type. `color` and `range` exist in core for the Control Panel and have no form version in either. `reset` and `submit` act on a whole form rather than storing a field value, so neither is expected as a fieldtype.
+
+**Statamic 6.44 form fieldtypes.** At `v6.44.0`, core's form fieldtypes add two of these types for forms only: `upload` renders `<input type="file">` (and Files becomes not selectable in forms), and `star_rating` renders `<input type="range">` for a rating rather than a general range.
 
 ## How core Statamic handles the same values
 
