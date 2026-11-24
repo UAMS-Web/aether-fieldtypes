@@ -3,6 +3,7 @@ Written against v0.3.0. Statamic behavior is named with the version it was read 
 This page records why the add-on's fieldtypes are shaped the way they are, and how they relate to Statamic's own fieldtypes and to the form fieldtypes that Statamic 6.44 adds. The per-fieldtype reference (handles, options, stored values, partials) stays on the fieldtype pages; this page links to it rather than repeating it.
 
 - [Packaged fieldtypes, not a configurable Text](#packaged-fieldtypes-not-a-configurable-text)
+- [Covering the HTML input element](#covering-the-html-input-element)
 - [How core Statamic handles the same values](#how-core-statamic-handles-the-same-values)
 - [Statamic 6.44 form fieldtypes](#statamic-644-form-fieldtypes)
 - [Where Text differs from core Text](#where-text-differs-from-core-text)
@@ -26,6 +27,49 @@ Text is shaped to match. Its input type is fixed at `text` (the `input_type` opt
 | Decimal number | [Decimal Number (Floatval)](Fieldtypes-text-and-numbers.md#decimal-number-floatval) | input type `number`, numeric keyboard, float-typed `default`, `min`, `max` and `step` |
 
 The fieldtype pages are the reference for each row; the table only shows where each concern lives.
+
+## Covering the HTML input element
+
+**Much of the add-on exists to support a large share of what the HTML `<input>` element can do**, most of its input types and the attributes that go with them, where core Statamic has no fieldtype for many of them. The new fieldtypes and the changes to core's fieldtypes both serve that aim. Covering every input type is not a goal in itself.
+
+**The same aim extends to the element's other attributes, where an attribute is applicable, reasonable and feasible to support.** That is why the shared schema carries options such as `minlength`, `maxlength`, `pattern`, `min`, `max`, `step`, `inputmode`, `autocomplete`, `autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint` and the global attributes, and why many of them are hidden on a given fieldtype: an attribute that does not apply to a fieldtype's input type, or that the fieldtype sets itself, is not offered there.
+
+Some attribute options are not yet wired through: they are flagged `internal` in the schema, so their values are removed before they reach the Control Panel component. See [`maxlength` and `minlength` set on `Text` never reach the input](https://github.com/UAMS-Web/aether-fieldtypes/issues/131), which lists every flagged option.
+
+The shared config schema (`src/Traits/DefinesInputConfigFields.php`) is written against 22 input types: each attribute option carries an `if` condition naming the input types it applies to, and across those conditions the schema names `button`, `checkbox`, `color`, `date`, `datetime-local`, `email`, `file`, `hidden`, `image`, `month`, `number`, `password`, `radio`, `range`, `reset`, `search`, `submit`, `tel`, `text`, `time`, `url` and `week`. So an option such as `minlength` shows only on fieldtypes whose input type it applies to.
+
+Which fieldtype provides each type, read on `main` at `2614c3a` against Statamic `v6.42.0`:
+
+| Input type | Core: a `Text` input type | Core: a fieldtype named for it | Add-on fieldtype |
+| --- | --- | --- | --- |
+| `button` | no | no | none found |
+| `checkbox` | no | Checkboxes | [Checkboxes](Fieldtypes-choices.md#checkboxes), [Option](Fieldtypes-choices.md#option) |
+| `color` | yes | Color | none found |
+| `date` | yes | Date | [Date](Fieldtypes-dates-and-times.md#date) |
+| `datetime-local` | no | no | none found |
+| `email` | yes | no | [Email](Fieldtypes-text-and-numbers.md#email) |
+| `file` | no | Files | none (the add-on ships a `files` form partial for core's Files) |
+| `hidden` | yes | Hidden | [Hidden](Fieldtypes-text-and-numbers.md#hidden) |
+| `image` | no | no | none found |
+| `month` | yes | no | [Month](Fieldtypes-dates-and-times.md#month) |
+| `number` | yes | Integer, Floatval | [Integer](Fieldtypes-text-and-numbers.md#integer), [Decimal Number](Fieldtypes-text-and-numbers.md#decimal-number-floatval) |
+| `password` | yes | no | [Password](Fieldtypes-text-and-numbers.md#password) |
+| `radio` | no | Radio | [Radio](Fieldtypes-choices.md#radio), [Option](Fieldtypes-choices.md#option) |
+| `range` | no | Range | none found |
+| `reset` | no | no | none found |
+| `search` | no | no | none found |
+| `submit` | no | no | none found |
+| `tel` | yes | no | [Phone](Fieldtypes-text-and-numbers.md#phone) |
+| `text` | yes (default) | Text | [Text](Fieldtypes-text-and-numbers.md#text), and the text-based fieldtypes such as Username, Identifier and ZIP Code |
+| `time` | yes | Time | [Time](Fieldtypes-dates-and-times.md#time) |
+| `url` | yes | no | [URL](Fieldtypes-text-and-numbers.md#url) |
+| `week` | yes | no | [Week](Fieldtypes-dates-and-times.md#week) |
+
+How the columns were read:
+
+- **Core: a `Text` input type** is the Input Type option of core's `Text` (`src/Fieldtypes/Text.php` at `v6.42.0`): a value an editor can pick, not a fieldtype of its own.
+- **Core: a fieldtype named for it** is a class of that name in core's `src/Fieldtypes/`. Whether each one renders that exact `<input type>` was not checked.
+- **Add-on fieldtype** is a fieldtype whose `input_type` default is that type, or whose form partial in `resources/views/forms/fields/` renders an `<input>` of that type for the field's own value. "None found" means neither search found one; it is not a claim that the type can never be produced, for example by a blueprint setting `input_type` by hand.
 
 ## How core Statamic handles the same values
 
