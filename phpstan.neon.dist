@@ -104,3 +104,9 @@ parameters:
             identifier: property.phpDocType
             path: tests/Support/Fixtures/PackageG/PackageGProvider.php
             count: 1
+    # The owner check reports a listed class that is not a fieldtype, as Statamic fails on it, so the
+    # fixture lists a trait; that string cannot satisfy the provider's `class-string<Fieldtype>` type.
+        -
+            identifier: property.phpDocType
+            path: tests/Support/Fixtures/PackageL/PackageLProvider.php
+            count: 1
