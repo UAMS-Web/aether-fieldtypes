@@ -137,13 +137,23 @@ final class OwnerMap
         // @pest-mutate-ignore: RemoveStringCast
         $folder = dirname((string) $reflection->getFileName()).'/Fieldtypes';
 
+        // The names the folder holds, apart from the listed ones: Statamic autoloads each file there and skips an
+        // abstract class or an interface, and a trait reflects as abstract, so one that loads as a trait or an
+        // interface is no claim and no finding. A listed name is not skipped, because Statamic fails on it.
+        $discovered = [];
+
         foreach (is_dir($folder) ? (glob($folder.'/*.php') ?: []) : [] as $file) {
-            $classes[] = $reflection->getNamespaceName().'\\Fieldtypes\\'.basename($file, '.php');
+            $discovered[] = $reflection->getNamespaceName().'\\Fieldtypes\\'.basename($file, '.php');
         }
 
-        foreach (array_unique($classes) as $class) {
-            // Statamic fails on a listed class it cannot load, so the check reports it
+        foreach (array_unique([...$classes, ...$discovered]) as $class) {
+            // Statamic fails on a listed class it cannot load, so the check reports it. The trait and interface
+            // lookups do not autoload, so a file that declares nothing of its name is included once, not twice.
             if (! class_exists($class)) {
+                if (! in_array($class, $classes, true) && (trait_exists($class, false) || interface_exists($class, false))) {
+                    continue;
+                }
+
                 $unreadable[] = new Unreadable($package, $class, 'the fieldtype class cannot be autoloaded');
 
                 continue;
