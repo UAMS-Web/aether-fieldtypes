@@ -14,6 +14,7 @@ This wiki holds the long-form documentation: a walkthrough, task guides, trouble
 
 ## Fieldtypes
 
+- [Fieldtypes and core Statamic](Fieldtypes-and-core.md): why each kind of value has its own fieldtype, and how they relate to core's fieldtypes and Statamic 6.44's form fieldtypes.
 - [Text and number fieldtypes](Fieldtypes-text-and-numbers.md): `text`, `email`, `url`, `password`, `username`, `hidden`, `identifier`, `css_selector`, `xpath`, `mask_field`, `zip_code`, `phone`, `integer`, `float`, `currency`.
 - [Choice fieldtypes](Fieldtypes-choices.md): `checkboxes`, `radio`, `select`, `option`, `true_false`, `consent`, `trigger`, `terms`, `terms_search_index`, `entries`, `list`.
 - [Date and time fieldtypes](Fieldtypes-dates-and-times.md): `date`, `date_field_select`, `partial_date`, `month`, `week`, `time`.
