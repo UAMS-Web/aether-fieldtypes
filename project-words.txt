@@ -10,22 +10,116 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# This repository's own words. Each is a name that cannot be reworded (american-english-prose, first
+# category) or a term of the add-on's subject. The groups below name what each kind is, and the words
+# themselves sit in the sorted list:
+# - Statamic and Laravel vocabulary: fieldtype (the add-on's subject and Statamic's own term), stache,
+#   testbench, the Renderable, Validatable, Authorizable and Defaultable contract names, scopeless,
+#   replicatorsetindex, autoloaded, autoloads, creatables, suggestable, unsets.
+# - Package, tool and organization names: alpinejs, cweagans, flysystem, imask, libphonenumber, mitydigital,
+#   nominatim, paratest, pestphp, propaganistas, reka, shivammathur, sitemapamic, uamsweb, uamswp, vitest,
+#   webauthn, xmpp, youtu, zipcodes.
+# - HTML, regular-expression and PHP names: virtualkeyboardpolicy, noopener, hrefs, pathspec, pcre, preg,
+#   heredocs, uniqid, floatval, geocodes, mimetypes, orderedlist, unorderedlist.
+# - Identifiers inside test names, fixtures and field handles, where rewording would change the name:
+#   bypassable, datetimes, extensionless, gwlimitchoices, idhi, mbasw, nparatest, prechecked, slugified,
+#   stringifier, unconfigured, unfollowable, ungated, unloadable, unparseable, unstarted, unstored, unstub,
+#   unstubbed, unvalidated, unwired, macrolanguage, nonbinary, fa'afafine, lede, referer.
+# A word only some files may use is an override in cspell.json instead.
+alpinejs
 ampcode
+authorizable
+autoloaded
+autoloads
+bypassable
 cntrl
+creatables
+cweagans
+datetimes
+defaultable
+extensionless
+fa'afafine
+fieldtype
+fieldtype's
+fieldtypes
+floatval
+flysystem
 frontmatter
+geocodes
+gwlimitchoices
+heredocs
+hrefs
+idhi
+imask
 Larastan
 laravel
+lede
+libphonenumber
 Livewire
+macrolanguage
+macrolanguages
+mbasw
+mimetypes
+mitydigital
 multisite
+nominatim
+nonbinary
+noopener
+nparatest
+orderedlist
 Packagist
+paratest
+paratest's
+pathspec
 PCOV
+pcre
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+prechecked
+preg
+propaganistas
+referer
+reka
+renderable
+replicatorsetindex
+scopeless
+shivammathur
+sitemapamic
+slugified
 sprintf
+stache
 Statamic
+stringifier
 strtolower
+suggestable
+testbench
 UAMS
+uamsweb
+uamswp
+unconfigured
+unfollowable
+ungated
+uniqid
+unloadable
+unorderedlist
+unparseable
+unsets
+unstarted
+unstored
+unstub
+unstubbed
+unvalidated
+unwired
+validatable
+validatables
+virtualkeyboardpolicy
+vitest
 wcag
+webauthn
 worktrees
+xmpp
+youtu
+zipcodes

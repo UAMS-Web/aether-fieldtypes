@@ -93,7 +93,7 @@ Behavior:
 - **Adding.** A click on `[data-replicator-add-type="<type>"]` clones `<template data-replicator-template="<type>">` into `[data-replicator-sets]`, replacing every occurrence of the index token with a new index (the counter starts at the number of existing sets plus 1000), and initializes the new tree with `Alpine.initTree`.
 - **Removing.** A click on `[data-replicator-remove]` removes its set unless that would leave fewer than the minimum number of sets.
 - **Minimum sets.** On mount, when the first `data-replicator-template` exists, sets of that template's type are added until the minimum is met.
-- **Reindexing.** On the form's `submit`, `reindex()` renames each input from `<handle>[<anything>]` to `<handle>[<position>]` so the submitted indexes are contiguous.
+- **Renumbering.** On the form's `submit`, `reindex()` renames each input from `<handle>[<anything>]` to `<handle>[<position>]` so the submitted indexes are contiguous.
 - **State preservation.** The component mirrors a snapshot of its sets (type, source position, field values and nested replicator snapshots; file inputs are skipped) to the form scope under the handle on input and click, and restores from that snapshot when it is re-created, for the same `x-if` teardown reason as `listField`. Nested replicators are supported: a nested component does not mirror on its own, and defers to the outermost one.
 
 ### replicatorSet
@@ -134,7 +134,7 @@ Signature: `registerAlpineEngine({ selector, boundAttr, init })`.
 Behavior:
 
 - Binding waits until Alpine has begun initializing the page (the first `[x-data]` element carries Alpine's internal `_x_dataStack`, or the page has no `x-data` element and has finished parsing). Before that, it listens once for the `alpine:initialized` event.
-- Elements already flagged are skipped, so rescans are idempotent.
+- Elements already flagged are skipped, so scanning again is idempotent.
 - If `init` throws for one element, the error is logged with the selector and the flag is cleared so a later bind retries that element; the other elements are still bound.
 - It returns a `bind()` function that scans again. Elements inserted after Alpine started are not bound on their own; call the returned function after inserting them.
 
@@ -161,7 +161,7 @@ Formula syntaxes, from `lib/calculation.js`:
 
 | Syntax | Example | Notes |
 | --- | --- | --- |
-| `bracket` (default) | `[weight_lb] * 0.453592 + [weight_oz] * 0.0283495` | `[handle]` references are translated and evaluated by a sandboxed mathjs instance; `Math.fn(` and `**` are translated; `[get_param:name]` reads a URL query parameter |
+| `bracket` (default) | `[weight_lb] * 0.453592 + [weight_oz] * 0.0283495` | `[handle]` references are translated and evaluated by a restricted mathjs instance; `Math.fn(` and `**` are translated; `[get_param:name]` reads a URL query parameter |
 | `bare` | `weight_lb * 0.453592 + weight_oz * 0.0283495` | evaluated by mathjs; `getParam(name)` reads a URL query parameter and returns `0` when missing or not a finite number |
 
 Math mode uses the number-only mathjs build with `import`, `createUnit`, `evaluate`, `simplify` and `derivative` replaced by functions that throw. Text mode substitutes `[handle]` references into the formula text. Limits exported by the module: `MAX_FIELDS_IN_FORMULA = 100`, `MAX_REPLACEMENTS = 1000`, `MAX_FORMULA_LENGTH = 10000`, `MAX_TEXT_OUTPUT_LENGTH = 50000`, `MAX_PARSE_DEPTH = 10`. Math results are formatted with `toFixed(decimals)`; decimals outside 0 to 20 fall back to 2, and `0` rounds to an integer.
