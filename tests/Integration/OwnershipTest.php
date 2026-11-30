@@ -16,6 +16,8 @@ use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageG\PackageGProvider;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageH\PackageHProvider;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageI\PackageIProvider;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageJ\PackageJProvider;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageK\PackageKProvider;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageL\PackageLProvider;
 
 covers(Claim::class, OwnerMap::class, OwnershipConflict::class, OwnershipUnreadable::class, Unreadable::class);
 
@@ -369,6 +371,28 @@ it('reports a listed fieldtype class that cannot be autoloaded', function (): vo
     // Expect no claim for the missing class, the next listed class still claimed, and a finding that names the missing one
     expect(ownershipDescribe($map->claims()))->toBe(['fixture/g|fieldtype handle|listed'])
         ->and(unreadableDescribe($map->unreadable()))->toBe(['fixture/g|Not\\A\\Fieldtype|the fieldtype class cannot be autoloaded']);
+});
+
+it('skips a trait, an interface and an abstract class in the Fieldtypes folder, as Statamic does', function (): void {
+    // Read a provider whose folder holds a trait, an interface, an abstract class, a misnamed file and a concrete fieldtype
+    $map = OwnerMap::fromProvider('fixture/k', PackageKProvider::class, __DIR__.'/../Support/Fixtures/PackageK/');
+
+    // Expect the concrete class claimed, the misnamed file reported, and nothing for the other three
+    expect(ownershipDescribe($map->claims()))->toBe(['fixture/k|fieldtype handle|real'])
+        ->and(unreadableDescribe($map->unreadable()))->toBe([
+            'fixture/k|'.new ReflectionClass(PackageKProvider::class)->getNamespaceName().'\Fieldtypes\Misnamed|the fieldtype class cannot be autoloaded',
+        ]);
+});
+
+it('still reports a trait that the provider lists as a fieldtype', function (): void {
+    // Read a provider that lists a trait, which Statamic fails on
+    $map = OwnerMap::fromProvider('fixture/l', PackageLProvider::class, __DIR__.'/../Support/Fixtures/PackageL/');
+
+    // Expect no claim and a finding that names the trait
+    expect($map->claims())->toBe([])
+        ->and(unreadableDescribe($map->unreadable()))->toBe([
+            'fixture/l|UAMSWeb\Aether\Fieldtypes\Tests\Support\Fixtures\PackageK\Fieldtypes\SharedBehavior|the fieldtype class cannot be autoloaded',
+        ]);
 });
 
 it('keeps the claims a provider yields through the claims-only entry point', function (): void {
