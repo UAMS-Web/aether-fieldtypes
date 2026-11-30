@@ -8,13 +8,15 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "test:scripts": "vitest run"
+        "test:scripts": "vitest run",
+        "spell": "node scripts/spell.mjs"
     },
     "devDependencies": {
         "@alpinejs/csp": "^3.17.5",
         "@internationalized/date": "^3.12.4",
         "@statamic/cms": "file:vendor/statamic/cms/resources/dist-package",
         "@tailwindcss/vite": "^4.3.5",
+        "cspell": "^10.5.2",
         "dompurify": "^3.4.18",
         "imask": "^7.6.1",
         "jsdom": "^31.0.1",
