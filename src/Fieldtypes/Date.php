@@ -1276,6 +1276,85 @@ class Date extends BaseDate
                         'latest_date_type' => 'field',
                     ],
                 ],
+                // Latest Current Date Offset config
+                'latest_date_today_offset' => [
+                    'display' => __('Current Date Offset'),
+                    'instructions' => __('Offset the current date by adding or subtracting days, weeks, months or years. For example, "+7 days" allows dates up to and including the day one week from the current date.'),
+                    'type' => 'grid',
+                    'mode' => 'stacked',
+                    'max_rows' => 1,
+                    'add_row' => __('Add Offset'),
+                    'fields' => [
+                        [
+                            'handle' => 'operator',
+                            'field' => [
+                                'display' => __('Operator'),
+                                'type' => 'radio',
+                                'options' => [
+                                    [
+                                        'key' => 'add',
+                                        'value' => __('Add'),
+                                    ],
+                                    [
+                                        'key' => 'subtract',
+                                        'value' => __('Subtract'),
+                                    ],
+                                ],
+                                'default' => 'add',
+                                'width' => 33,
+                                'validate' => [
+                                    'required',
+                                ],
+                            ],
+                        ],
+                        [
+                            'handle' => 'number',
+                            'field' => [
+                                'display' => __('Number'),
+                                'type' => 'integer',
+                                'default' => 0,
+                                'width' => 33,
+                                'validate' => [
+                                    'required',
+                                    'min:1',
+                                ],
+                            ],
+                        ],
+                        [
+                            'handle' => 'unit',
+                            'field' => [
+                                'display' => __('Unit'),
+                                'type' => 'radio',
+                                'options' => [
+                                    [
+                                        'key' => 'day',
+                                        'value' => __('Days'),
+                                    ],
+                                    [
+                                        'key' => 'week',
+                                        'value' => __('Weeks'),
+                                    ],
+                                    [
+                                        'key' => 'month',
+                                        'value' => __('Months'),
+                                    ],
+                                    [
+                                        'key' => 'year',
+                                        'value' => __('Years'),
+                                    ],
+                                ],
+                                'default' => 'day',
+                                'width' => 33,
+                                'validate' => [
+                                    'required',
+                                ],
+                            ],
+                        ],
+                    ],
+                    'if' => [
+                        'latest_date_type' => 'today',
+                    ],
+                ],
             ],
         ];
 
