@@ -55,3 +55,43 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A separate full-pass path list in `UAMS-Web/uams-ci-workflows`, so the shards cover all of `src`: it puts a chain change and a pin move in front of a pass that cannot run today, and it mixes known survivors with regressions. One job with `mutate-full-timeout-minutes: 360`: the pass was 69% done at 172 minutes with its slowest file unfinished, so it may only move the cancellation. The shared coverage run chosen in `UAMS-Web/uams-statamic#1255`: each shard here spends about 7 minutes before mutating, against the 9,755-second suite run it was built to avoid.
 
 **Companion.** `UAMS-Web/aether-fieldtypes#159`.
+
+## 2026-12-01: `Assets` file type and size settings validate through core's asset-aware rules (#125)
+
+**Decision.** The `Assets` file type and size settings validate a selection through Statamic's asset-aware rules (`MimetypesRule`, `MimesRule`, `MaxRule`, `MinRule`). The `assets_by_file_type` scope class is added. `getAcceptAttribute()` is wired into the `files` partial. The `min_width` and `min_height` instructions say the dimensions come from stored asset metadata. `attach_to_email` stays as it is until a research ticket reports its intent.
+
+**Why.** A selection is asset references rather than uploads, so the string rules `getValidationRules()` builds never ran against it, and core already ships the asset-aware equivalents. The scope handle is advertised by `preload()` with no class behind it, and `getAcceptAttribute()` had no caller. `attach_to_email` has no consumer in this repository, and the form plugins this add-on stands in for may define what it was meant to do.
+
+**Rejected.** Removing or relabeling the file type and size settings: the settings promise validation, and a supported path exists. Dropping the `assets_by_file_type` handle: the Control Panel already advertises it. Removing `attach_to_email` now: its intent has not been researched, so removal could drop an intended feature.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#125`; follow-ups `#167`, `#168`, `#169`, `#170` and `#171`.
+
+## 2026-12-01: `Date` gets a latest offset, `PartialDate` defaults follow the code, and `max` is exposed (#126)
+
+**Decision.** `Date` gains a `latest_date_today_offset` field. The `PartialDate` Control Panel defaults for the three `required_parts_*` keys become the values the code falls back to (`year_month`, `year_month_day`, `month_day`). The `Input` trait stops flagging `max` as `internal`, after a browser pass over `Month`, `Week`, `Integer` and `Floatval`.
+
+**Why.** The boundary engine already reads `latest_date_today_offset`, so the field completes the pair with the earliest offset. What the Control Panel shows must be what applies, and the code fallbacks are what a blueprint that never saved the key gets today. A maximum is a meaningful bound for the four fieldtypes.
+
+**Rejected.** Making the engine stop reading `latest_date_today_offset`: it would silently drop a saved key. Aligning the code fallbacks to the Control Panel defaults: it would change the effective requirement for blueprints that never saved the keys. Flagging `min` as `internal` alongside `max`, or leaving the flags as they are: neither exposes the bound.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#126`; follow-ups `#172`, `#173` and `#174`.
+
+## 2026-12-01: `pattern` is a server rule, numbers are cast, and four value-handling defects are fixed (#127)
+
+**Decision.** The `pattern` option on `Password`, `Username` and `Phone` becomes a server-side full-match rule built as `^(?:...)$`. `Integer` and `Floatval` restore number casting. `Currency` reads `calculation_query === true` and `calculation_type === 'math'` for `calculation_decimals`. The `Hidden` default option type is `text`. The `va_station_id` input mask is anchored with `$`.
+
+**Why.** A client-only `pattern` is bypassed by a direct POST on fields that validate credentials and phone numbers. Stored numbers should be numbers. The `Currency` condition compared a formula code string to `true`, so the branch could never run. A hidden field carries arbitrary values. An unanchored mask accepts a run of digits followed by anything.
+
+**Rejected.** Documenting `pattern` as client-only: it leaves a bypass. Keeping the `Input` `process()` override that leaves numbers as strings. Keeping `calculation_formula` as a boolean toggle: the config defines a query and a type. Keeping the integer-typed `Hidden` default.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#127`; follow-ups `#175`, `#176`, `#177`, `#178` and `#179`.
+
+## 2026-12-01: The form-settings package is a suggested dependency behind a `class_exists` guard, and two partial concerns are not defects (#128)
+
+**Decision.** The package that provides `ConditionalLogicEvaluator` and `Country` is listed in `suggest`, and each use is guarded with `class_exists`. The `html` partial's unescaped output stays trusted, because its content is authored in the blueprint. The bare `required` attribute in the `files` partial is not a defect.
+
+**Why.** A hard requirement would couple installation to a package this add-on does not own, while an unguarded use is a fatal error when the package is absent. Statamic's `attribute` modifier returns a bare ` required` for a boolean `true`, which is what every partial using the modifier emits, so `files.antlers.html` renders the same output by a hand-written conditional.
+
+**Rejected.** Requiring the package: it forces the dependency on every install. Moving the two namespaces into this repository: it duplicates code another package owns. Sanitizing the `html` partial: the content is not submitted by form respondents. An idiom cleanup of the `files` partial: the rendered output is identical, so there is nothing to fix.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#128`; follow-up `#180`.
