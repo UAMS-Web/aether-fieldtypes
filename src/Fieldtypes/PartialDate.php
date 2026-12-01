@@ -211,7 +211,7 @@ class PartialDate extends Fieldtype
                         'type' => 'select',
                         'display' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_display'),
                         'instructions' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_instructions_ymd'),
-                        'default' => self::GRANULARITY_YEAR_ONLY,
+                        'default' => self::GRANULARITY_YEAR_MONTH_DAY,
                         'options' => [
                             self::GRANULARITY_YEAR_ONLY => __('aether-fieldtypes::fieldtypes.partial_date.config.require.year_only'),
                             self::GRANULARITY_YEAR_MONTH => __('aether-fieldtypes::fieldtypes.partial_date.config.require.year_month'),
@@ -225,7 +225,7 @@ class PartialDate extends Fieldtype
                         'type' => 'select',
                         'display' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_display'),
                         'instructions' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_instructions_ym'),
-                        'default' => self::GRANULARITY_YEAR_ONLY,
+                        'default' => self::GRANULARITY_YEAR_MONTH,
                         'options' => [
                             self::GRANULARITY_YEAR_ONLY => __('aether-fieldtypes::fieldtypes.partial_date.config.require.year_only'),
                             self::GRANULARITY_YEAR_MONTH => __('aether-fieldtypes::fieldtypes.partial_date.config.require.year_month'),
@@ -238,7 +238,7 @@ class PartialDate extends Fieldtype
                         'type' => 'select',
                         'display' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_display'),
                         'instructions' => __('aether-fieldtypes::fieldtypes.partial_date.config.required_parts_instructions_md'),
-                        'default' => self::GRANULARITY_MONTH_ONLY,
+                        'default' => self::GRANULARITY_MONTH_DAY,
                         'options' => [
                             self::GRANULARITY_MONTH_ONLY => __('aether-fieldtypes::fieldtypes.partial_date.config.require.month_only'),
                             self::GRANULARITY_MONTH_DAY => __('aether-fieldtypes::fieldtypes.partial_date.config.require.month_day'),
