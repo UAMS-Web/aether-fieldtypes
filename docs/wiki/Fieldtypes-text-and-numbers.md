@@ -1,6 +1,6 @@
 Written against v0.3.0.
 
-This page documents the single-value text and number fieldtypes in `src/Fieldtypes/`: Text, Email, URL, Password, Username, Hidden, Identifier, CSS Selector, XPath, Mask Field, ZIP Code, Phone, Integer, Decimal Number (`Floatval`) and Currency. For each one it gives the handle, whether the fieldtype can be picked in form blueprints, the Control Panel options it leaves editable, the value it stores, the validation it adds and the public form partial that renders it. The behavior shared by most of them (the options and the input mask) is described once in the first section.
+This page documents the single-value text and number fieldtypes in `src/Fieldtypes/`: Text, Email, URL, Password, Username, Hidden, Identifier, CSS Selector, XPath, Mask Field, ZIP Code, Phone, Integer, Decimal Number (`Floatval`), Range and Currency. For each one it gives the handle, whether the fieldtype can be picked in form blueprints, the Control Panel options it leaves editable, the value it stores, the validation it adds and the public form partial that renders it. The behavior shared by most of them (the options and the input mask) is described once in the first section.
 
 - [Shared behavior of the input fieldtypes](#shared-behavior-of-the-input-fieldtypes)
 - [Text](#text)
@@ -17,6 +17,7 @@ This page documents the single-value text and number fieldtypes in `src/Fieldtyp
 - [Phone](#phone)
 - [Integer](#integer)
 - [Decimal Number (Floatval)](#decimal-number-floatval)
+- [Range](#range)
 - [Currency](#currency)
 
 ## Shared behavior of the input fieldtypes
@@ -346,6 +347,32 @@ Decimal number input. It extends Statamic's core `Floatval` fieldtype, whose own
 - Stored value: the submitted value unchanged, as for Integer.
 - Validation: `rules()` returns `numeric`, plus `between`, `min` or `max` from the configured bounds exactly as Integer does.
 - Form partial: `resources/views/forms/fields/float.antlers.html`, which delegates to `default.antlers.html` (the partial name follows the `float` handle).
+
+## Range
+
+Slider input for a general numeric range. It extends Statamic's core `Range` fieldtype, which is a Control Panel fieldtype only, and makes it selectable in forms.
+
+- Handle: `range`. Class: `UAMSWeb\Aether\Fieldtypes\Fieldtypes\Range`. Title and icon: from the parent.
+- Selectable in form blueprints: yes (`$selectableInForms = true`).
+- Control Panel component: `range`, which is core's own component and renders `<input type="range">` with the configured `min`, `max` and `step`.
+- Defaults: `input_type` `range`, `min` `0`, `max` `100`, `step` `1`. The `default`, `min`, `max` and `step` options are float-typed.
+- Editable options: `min`, `max`, `step`, `default`, `prepend` and `append`. The options that do not apply to a range input (`minlength`, `maxlength`, `pattern`, `placeholder`, `autocomplete`, `inputmode` and the input mask group) are hidden.
+- Stored value: a number. A whole number is stored as an integer unless `min`, `max` or `step` is a decimal, in which case it is a float. An empty value is stored as `null`.
+- Validation: `rules()` returns `numeric`, `min:<min>`, `max:<max>`, and a step rule that fails a value that is not a whole number of steps above `min`.
+- Form partial: `resources/views/forms/fields/range.antlers.html`, which delegates to `default.antlers.html` with the input type `range`, so the form renders `<input type="range">` with `min`, `max` and `step`.
+
+Core's `star_rating` form fieldtype renders a rating and is a different fieldtype; neither it nor core's Range is changed.
+
+```yaml
+-
+  handle: satisfaction
+  field:
+    type: range
+    display: Satisfaction
+    min: 0
+    max: 10
+    step: 1
+```
 
 ## Currency
 

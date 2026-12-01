@@ -25,6 +25,7 @@ Text is shaped to match. Its input type is fixed at `text` (the `input_type` opt
 | Username | [Username](Fieldtypes-text-and-numbers.md#username) | `username` autocomplete, no autocorrect or spellcheck |
 | Whole number | [Integer](Fieldtypes-text-and-numbers.md#integer) | input type `number`, numeric keyboard, integer-typed `default`, `min`, `max` and `step` |
 | Decimal number | [Decimal Number (Floatval)](Fieldtypes-text-and-numbers.md#decimal-number-floatval) | input type `number`, numeric keyboard, float-typed `default`, `min`, `max` and `step` |
+| Slider | [Range](Fieldtypes-text-and-numbers.md#range) | input type `range`, selectable in forms, `min`, `max` and `step` validated |
 
 The fieldtype pages are the reference for each row; the table only shows where each concern lives.
 
@@ -55,7 +56,7 @@ Which fieldtype provides each type, read on `main` at `2614c3a` against Statamic
 | `number` | yes | Integer, Floatval | [Integer](Fieldtypes-text-and-numbers.md#integer), [Decimal Number](Fieldtypes-text-and-numbers.md#decimal-number-floatval) |
 | `password` | yes | no | [Password](Fieldtypes-text-and-numbers.md#password) |
 | `radio` | no | Radio | [Radio](Fieldtypes-choices.md#radio), [Option](Fieldtypes-choices.md#option) |
-| `range` | no | Range (Control Panel only) | none; core's Range |
+| `range` | yes | Range | [Range](Fieldtypes-text-and-numbers.md#range) |
 | `reset` | no | no | none; not needed |
 | `search` | no | no | none; skipped on purpose |
 | `submit` | no | no | none; not needed (a form's submit button belongs to the form template) |
@@ -71,7 +72,7 @@ How the columns were read:
 - **Core: a fieldtype named for it** is a class of that name in core's `src/Fieldtypes/`. Core's `ColorFieldtype.vue` renders `<input type="color">` and `RangeFieldtype.vue` renders `<input type="range">`, at both `v6.42.0` and `v6.44.0`. Neither Color nor Range sets `$selectableInForms`, so both take the base `Fieldtype` default, `false`, and neither has a form view: they are Control Panel fieldtypes only. In forms, core's Assets and Files form views render `<input type="file">` at `v6.42.0`.
 - **Add-on fieldtype** is a fieldtype whose `input_type` default is that type, whose form partial in `resources/views/forms/fields/` renders an `<input>` of that type for the field's own value, or that covers the type's purpose another way: Trigger renders a Control Panel button and is not selectable in forms, and Assets is the add-on's file field. "None found" means none of these searches found one; it is not a claim that the type can never be produced, for example by a blueprint setting `input_type` by hand.
 
-**Gaps.** `datetime-local` has no fieldtype in core (`v6.42.0` or `v6.44.0`) or in the add-on. `search` has none in either, and the add-on skips it on purpose; the reason is not recorded yet. `image` has none in either, and the add-on skips it on purpose: an image input is a graphical submit button, which acts on the form rather than storing a value, like `reset` and `submit`. Core's only `image` matches are file-type names, not an input type. `color` and `range` exist in core for the Control Panel and have no form version in either. `reset` and `submit` act on a whole form rather than storing a field value, so neither is expected as a fieldtype.
+**Gaps.** `datetime-local` has no fieldtype in core (`v6.42.0` or `v6.44.0`) or in the add-on. `search` has none in either, and the add-on skips it on purpose; the reason is not recorded yet. `image` has none in either, and the add-on skips it on purpose: an image input is a graphical submit button, which acts on the form rather than storing a value, like `reset` and `submit`. Core's only `image` matches are file-type names, not an input type. `color` exists in core for the Control Panel and has no form version in either. `reset` and `submit` act on a whole form rather than storing a field value, so neither is expected as a fieldtype.
 
 **Statamic 6.44 form fieldtypes.** At `v6.44.0`, core's form fieldtypes add two of these types for forms only: `upload` renders `<input type="file">` (and Files becomes not selectable in forms), and `star_rating` renders `<input type="range">` for a rating rather than a general range.
 
