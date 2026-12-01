@@ -565,7 +565,7 @@ it('defines the blueprint config fields, their defaults and their visibility con
                     'type' => 'select',
                     'display' => 'Required Parts',
                     'instructions' => 'When this field is marked required in the blueprint, which saved parts must be filled. Only applies to modes that include year, month, and day.',
-                    'default' => 'year_only',
+                    'default' => 'year_month_day',
                     'options' => [
                         'year_only' => $requireYearOnly,
                         'year_month' => 'Year and month',
@@ -577,7 +577,7 @@ it('defines the blueprint config fields, their defaults and their visibility con
                     'type' => 'select',
                     'display' => 'Required Parts',
                     'instructions' => 'When this field is marked required, which saved parts must be filled. Only applies when including year and month (no day).',
-                    'default' => 'year_only',
+                    'default' => 'year_month',
                     'options' => [
                         'year_only' => $requireYearOnly,
                         'year_month' => 'Year and month',
@@ -588,7 +588,7 @@ it('defines the blueprint config fields, their defaults and their visibility con
                     'type' => 'select',
                     'display' => 'Required Parts',
                     'instructions' => 'When this field is marked required, which saved parts must be filled. Only applies when including month and day (no year).',
-                    'default' => 'month_only',
+                    'default' => 'month_day',
                     'options' => [
                         'month_only' => 'Month only',
                         'month_day' => 'Month and day',
@@ -646,6 +646,28 @@ it('defines the blueprint config fields, their defaults and their visibility con
         ],
     ]);
 });
+
+it('shows the same required-parts default the code applies when the key was never saved', function (string $handle, string $included): void {
+    $ft = partialDateFieldtype();
+
+    // The Control Panel default for the key
+    /** @var list<array{fields: array<string, array<string, mixed>>}> $sections */
+    $sections = partialDateCallProtected($ft, 'configFieldItems');
+    $shown = null;
+
+    foreach ($sections as $section) {
+        $shown = $section['fields'][$handle]['default'] ?? $shown;
+    }
+
+    // The granularity the code resolves when the blueprint lacks the key
+    $applied = partialDateCallProtected($ft, 'resolveRequiredGranularityForInclusion', [], $included);
+
+    expect($shown)->toBeString()->toBe($applied);
+})->with([
+    'year, month and day' => ['required_parts_year_month_day', PartialDate::INCLUDED_YEAR_MONTH_DAY],
+    'year and month' => ['required_parts_year_month', PartialDate::INCLUDED_YEAR_MONTH],
+    'month and day' => ['required_parts_month_day', PartialDate::INCLUDED_MONTH_DAY],
+]);
 
 it('gives the rendered form the month names in the current locale', function (): void {
     $ft = partialDateFieldtype();
