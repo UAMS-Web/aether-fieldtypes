@@ -16,6 +16,7 @@ use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Month;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Password;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Phone;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Radio;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Range;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Select;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Text;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Time;
@@ -47,6 +48,7 @@ it('serves every input fieldtype under the handle it replaces', function (string
     'month' => ['month', new Month],
     'password' => ['password', new Password],
     'phone' => ['phone', new Phone],
+    'range' => ['range', new Range],
     'text' => ['text', new Text],
     'time' => ['time', new Time],
     'url' => ['url', new Url],
@@ -59,7 +61,7 @@ it('serves every input fieldtype under the handle it replaces', function (string
 it('offers a public form partial for each handle that has one, and the default the rest render through', function (string $name): void {
     // Expect Statamic's own view namespace to find the add-on's partial
     expect(view()->exists('statamic::forms.fields.'.$name))->toBeTrue();
-})->with(['default', 'email', 'float', 'hidden', 'integer', 'password', 'phone', 'text', 'time', 'url', 'username']);
+})->with(['default', 'email', 'float', 'hidden', 'integer', 'password', 'phone', 'range', 'text', 'time', 'url', 'username']);
 
 it('resolves a fieldtype without a partial of its own to the default partial', function (): void {
     // Expect the default partial for a handle the add-on has no partial for, and the handle's partial where it has one
