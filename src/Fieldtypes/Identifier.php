@@ -887,7 +887,7 @@ class Identifier extends Fieldtype
                 'label' => 'U.S. Department of Veterans Affairs Station Identifier (STA3N)',
                 'config_defaults' => [
                     'input_mask_class' => 'MaskedRegExp',
-                    'input_mask_mask_MaskedRegExp' => '/^\d+/',
+                    'input_mask_mask_MaskedRegExp' => '/^\d+$/',
                     'placeholder' => 'e.g., 123',
                 ],
                 'validation_rules' => [

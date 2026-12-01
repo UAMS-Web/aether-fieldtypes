@@ -214,7 +214,7 @@ Presets (the key is the value stored in the field config as `preset`):
 | `scopus_author_id` | `scopus_author_id` | digits only |
 | `taxpayer_identification_number` | `taxpayer_identification_number` | pattern `00-0000000` |
 | `ticker_symbol` | `ticker_symbol` | no mask, uppercase |
-| `va_station_id` | `va_station_id` | digits (regular expression mask `/^\d+/`) |
+| `va_station_id` | `va_station_id` | digits (regular expression mask `/^\d+$/`) |
 | `va_substation_id` | `va_substation_id` | no mask, uppercase |
 | `va_station_substation_id` | `va_station_substation_id` | no mask, uppercase |
 
