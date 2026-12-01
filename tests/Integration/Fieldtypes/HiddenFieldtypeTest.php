@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use Statamic\Fieldtypes\Hidden as BaseHidden;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Hidden;
 
@@ -93,10 +95,61 @@ it('pins every config field override exactly', function (): void {
             'default' => 'hidden',
         ],
         'default' => [
-            'type' => 'integer',
+            'type' => 'text',
         ],
     ]);
 });
+
+/**
+ * Run a value through the Hidden `default` config field and read it back.
+ *
+ * @param  string  $value  Value typed into the `default` option
+ * @param  bool  $saving  True to process it for saving, false to pre-process it for display
+ * @return mixed The `default` value after the chosen step
+ */
+function hiddenDefaultAfter(string $value, bool $saving): mixed
+{
+    // Fill the config fields the Control Panel shows with the value
+    $fields = hiddenFieldtype()->configFields()->addValues(['default' => $value]);
+
+    // Narrow each untyped Fields return before reading the next step
+    if (! $fields instanceof Fields) {
+        throw new UnexpectedValueException('Fields::addValues() did not return a Fields instance.');
+    }
+
+    $stepped = $saving ? $fields->process() : $fields->preProcess();
+
+    if (! $stepped instanceof Fields) {
+        throw new UnexpectedValueException('The processed config fields are not a Fields instance.');
+    }
+
+    $values = $stepped->values();
+
+    if (! $values instanceof Collection) {
+        throw new UnexpectedValueException('Fields::values() did not return a Collection.');
+    }
+
+    return $values->get('default');
+}
+
+it('offers the default option as a text input', function (): void {
+    // Resolve the default config field from the built config fields
+    $default = hiddenFieldtype()->configFields()->get('default');
+
+    // Assert the default option renders as a text fieldtype
+    expect($default)->toBeInstanceOf(Field::class)
+        ->and($default instanceof Field ? $default->type() : null)->toBe('text');
+});
+
+it('stores and renders a text default value unchanged', function (string $value): void {
+    // Assert saving and rendering both keep the value as typed
+    expect(hiddenDefaultAfter($value, true))->toBe($value)
+        ->and(hiddenDefaultAfter($value, false))->toBe($value);
+})->with([
+    'letters and digits' => ['abc-123'],
+    'leading zero' => ['00042'],
+    'spaces' => ['utm source'],
+]);
 
 it('pins every hidden config field handle exactly', function (): void {
     // Resolve the hidden config field handle list

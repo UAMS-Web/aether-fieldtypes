@@ -95,7 +95,7 @@ class Hidden extends BaseHidden
                 'default' => 'hidden',
             ],
             'default' => [
-                'type' => 'integer',
+                'type' => 'text',
             ],
         ];
     }

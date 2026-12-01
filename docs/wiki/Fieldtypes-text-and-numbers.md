@@ -162,7 +162,7 @@ A value that is not shown to the person filling in a form. It extends Statamic's
 - Handle: `hidden`. Class: `UAMSWeb\Aether\Fieldtypes\Fieldtypes\Hidden`. Icon: taken from the parent.
 - Selectable in form blueprints: yes.
 - Control Panel component: `hidden`.
-- Defaults: `input_type` `hidden`. The `default` option is overridden to type `integer` (set in `getConfigFieldOverrides()`).
+- Defaults: `input_type` `hidden`. The `default` option is overridden to type `text` (set in `getConfigFieldOverrides()`), so a default such as `abc-123` or `00042` is kept as typed.
 - Editable options: `default`, `antlers` and the dynamic default value group (`calculation_query`, `calculation_type`, the formula options and `calculation_decimals`). Everything else is hidden, and no input mask options are shown.
 - Stored value: the value as submitted or defaulted.
 - Validation: `rules()` returns an empty list; the class states that Hidden carries no content validation rules.
