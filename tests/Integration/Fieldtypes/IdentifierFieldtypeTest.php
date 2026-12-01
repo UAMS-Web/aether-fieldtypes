@@ -957,7 +957,7 @@ it('pins every preset definition exactly', function (): void {
             'label' => 'U.S. Department of Veterans Affairs Station Identifier (STA3N)',
             'config_defaults' => [
                 'input_mask_class' => 'MaskedRegExp',
-                'input_mask_mask_MaskedRegExp' => '/^\\d+/',
+                'input_mask_mask_MaskedRegExp' => '/^\\d+$/',
                 'placeholder' => 'e.g., 123',
             ],
             'validation_rules' => [
@@ -1629,6 +1629,29 @@ it('declares its own search keywords exactly, ahead of the preset keywords', fun
         'unique ids',
     ]);
 });
+
+it('accepts only whole runs of digits in the va_station_id input mask', function (string $value, bool $accepted): void {
+    // Read the preset's mask string as the Control Panel receives it
+    $presets = identifierCall('getPresetDefinitions');
+    $mask = is_array($presets) ? data_get($presets, 'va_station_id.config_defaults.input_mask_mask_MaskedRegExp') : null;
+
+    if (! is_string($mask)) {
+        throw new UnexpectedValueException('The va_station_id preset carries no MaskedRegExp mask.');
+    }
+
+    // Strip the slashes as IMaskMixin does before `new RegExp(pattern)`, and
+    // match with `D` so `$` ends the string as it does in JavaScript
+    $pattern = '/'.substr($mask, 1, -1).'/D';
+
+    // Assert the mask accepts or rejects the whole value
+    expect(preg_match($pattern, $value))->toBe($accepted ? 1 : 0);
+})->with([
+    'digits only' => ['123', true],
+    'digits with a trailing letter' => ['123a', false],
+    'digits with a trailing space' => ['123 ', false],
+    'digits with a trailing newline' => ["123\n", false],
+    'an empty value' => ['', false],
+]);
 
 it('belongs to its fieldtype categories exactly', function (): void {
     expect((new Identifier)->categories())->toBe(['text', 'number', 'special']);
