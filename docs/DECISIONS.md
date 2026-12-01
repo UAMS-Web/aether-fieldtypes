@@ -45,3 +45,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Documenting the endpoint as a host contract: the address-search box fails silently on a host that enables it and every host rebuilds the controller. Shipping the controller with a copy of the 800-line site guard: two copies of a security class drift apart.
 
 **Companion.** `UAMS-Web/aether-fieldtypes#49`.
+
+## 2026-12-01: The weekly full mutation pass is sharded over the files `mutate-paths` selects (#159)
+
+**Decision.** The scheduled full mutation pass runs as six shards (`mutate-shards: 6`). The chain's shard plan lists files through `mutate-paths`, so the pass covers the classes already held to 100% and leaves out the ones excluded while they are hardened. Each excluded class joins the pass when its hardening ticket deletes its line.
+
+**Why.** As one job, the pass could not finish: run 46373924699 created 10063 mutants and was cancelled at 180 minutes with 6973 run. The weekly pass exists to catch decay in code a pull request already holds to 100%, and a survivor in an excluded class is already the subject of its hardening ticket.
+
+**Rejected.** A separate full-pass path list in `UAMS-Web/uams-ci-workflows`, so the shards cover all of `src`: it puts a chain change and a pin move in front of a pass that cannot run today, and it mixes known survivors with regressions. One job with `mutate-full-timeout-minutes: 360`: the pass was 69% done at 172 minutes with its slowest file unfinished, so it may only move the cancellation. The shared coverage run chosen in `UAMS-Web/uams-statamic#1255`: each shard here spends about 7 minutes before mutating, against the 9,755-second suite run it was built to avoid.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#159`.
