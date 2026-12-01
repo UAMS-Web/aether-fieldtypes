@@ -462,7 +462,7 @@ class Assets extends BaseAssets
      * rules: against an Assets field's value — an array of asset REFERENCES, never
      * an UploadedFile — `mimetypes`/`extensions` fail `isValidFileInstance` and
      * size rules count array items, so wiring them here would reject every valid
-     * selection. They stay unwired pending an asset-aware reimplementation (UAMS-Web/uams-statamic-archive#1301);
+     * selection. They stay unwired pending an asset-aware rewrite (UAMS-Web/uams-statamic-archive#1301);
      * `getValidationRules()` keeps building them for callers/tests only.
      *
      * @return array<int, mixed> Laravel validation rules for this field

@@ -14,7 +14,58 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        // Identifier registry names, verbatim: the labels the Identifier fieldtype validates and its tests and wiki page quote.
+        {
+            "filename": ["src/Fieldtypes/Identifier.php", "tests/Integration/Fieldtypes/IdentifierFieldtypeTest.php", "docs/wiki/Fieldtypes-text-and-numbers.md", "README.md"],
+            "words": ["ahaid", "ahaids", "fice", "ipeds", "isco", "isic", "killable", "naics", "ncage", "nppes", "nucc", "opeid", "orcid", "orcids", "pmid", "pmids", "postsecondary", "pubmed", "researcherid", "rxcui", "scopus", "subspecializations", "subspecialties"]
+        },
+        // HTML attribute names, verbatim: the attributes the input config exposes.
+        {
+            "filename": ["resources/js/components/fieldtypes/mixins/InputAttributes.js", "src/Traits/DefinesInputConfigFields.php", "tests/Integration/Traits/*.php", "docs/wiki/Fieldtypes-text-and-numbers.md", "resources/js/components/fieldtypes/partials/CustomInput*.vue"],
+            "words": ["accesskeys", "almon", "autocorrection", "autoselect", "bday", "computeds", "contenteditable", "enterkeyhint", "exportparts", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "impp", "inputmode", "itemids", "itemprop", "itemprop's", "itemref", "itemscope", "itemtype", "itemtype's", "maxlength", "microdata", "popovertarget", "popovertargetaction", "sandboxed", "sectionable", "writingsuggestions"]
+        },
+        // Map provider, Nominatim and Leaflet names, verbatim.
+        {
+            "filename": ["config/maps.php", "docs/wiki/Map-settings.md", "docs/wiki/Address-search-endpoint.md", "src/Http/Controllers/NominatimSearchController.php", "tests/Integration/Http/NominatimSearchControllerTest.php", "resources/js/components/fieldtypes/GpsFieldtype.vue", "tests/Integration/Fieldtypes/GpsFieldtypeTest.php", "tests/Integration/Support/DefaultEgressGuardTest.php"],
+            "words": ["addressdetails", "arcgisonline", "countrycodes", "geographics", "jsonv", "latlng", "openstreetmap", "unplaceable", "upsamples", "vantor", "zoomend"]
+        },
+        // Office MIME type strings, verbatim.
+        {
+            "filename": ["src/Fieldtypes/Assets_docs.md", "tests/Integration/Fieldtypes/AssetsFieldtypeTest.php", "tests/Integration/Fieldtypes/AssetsMinimumDimensionsEnforcementTest.php"],
+            "words": ["msword", "officedocument", "openxmlformats", "wordprocessingml"]
+        },
+        // PHP-Parser node and type names the parallel-safe check reads.
+        {
+            "filename": ["scripts/check-parallel-safe-tests.php"],
+            "words": ["encapsed", "fatals", "narrowings", "nullsafe", "rerooted", "reroots", "vararg"]
+        },
+        // Dataset keys and fixture names that are identifiers, not prose.
+        {
+            "filename": ["tests/Integration/Rules/AssetMinimumDimensionsTest.php", "tests/Integration/Fieldtypes/CurrencyFieldtypeTest.php", "tests/Support/Fixtures/PackageE/scripts/entry.js", "tests/Integration/Fieldtypes/AssetsMinDimensionsValidationTest.php"],
+            "words": ["footgun", "notreal", "stringdims", "tallthin", "toonarrow", "tooshort", "tsonly", "wideshort"]
+        },
+        // Coordinate system names.
+        {
+            "filename": ["resources/js/lib/parse-coordinates.js"],
+            "words": ["mgrs", "nsew", "usgs"]
+        },
+        // A placeholder the validation message format names.
+        {
+            "filename": ["resources/lang/en/validation.php"],
+            "words": ["widthx"]
+        },
+        // Test data: accented personal names.
+        {
+            "filename": ["tests/Integration/Fieldtypes/SignatureFieldtypeTest.php"],
+            "words": ["José", "Ángel"]
+        },
+        // A file extension inside a pattern, not prose.
+        {
+            "filename": ["src/Ownership/OwnerMap.php"],
+            "words": ["styl"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -31,6 +82,7 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        "resources/dist/**",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",
