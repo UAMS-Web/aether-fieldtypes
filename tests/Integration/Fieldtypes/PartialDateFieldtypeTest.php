@@ -651,9 +651,11 @@ it('shows the same required-parts default the code applies when the key was neve
     $ft = partialDateFieldtype();
 
     // The Control Panel default for the key
+    /** @var list<array{fields: array<string, array<string, mixed>>}> $sections */
+    $sections = partialDateCallProtected($ft, 'configFieldItems');
     $shown = null;
 
-    foreach (partialDateCallProtected($ft, 'configFieldItems') as $section) {
+    foreach ($sections as $section) {
         $shown = $section['fields'][$handle]['default'] ?? $shown;
     }
 
