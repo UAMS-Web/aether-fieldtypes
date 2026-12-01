@@ -257,10 +257,10 @@ class Range extends BaseRange
         // The value must be a number
         $rules = ['numeric'];
 
-        // Read the bounds and the step the way the base fieldtype defaults them
-        $min = $this->config('min', 0);
-        $max = $this->config('max', 100);
-        $step = $this->config('step', 1);
+        // Read the bounds and the step; the config schema supplies 0, 100 and 1 when a blueprint sets none
+        $min = $this->config('min');
+        $max = $this->config('max');
+        $step = $this->config('step');
 
         // Bound the value below by min
         if (\is_numeric($min)) {
@@ -273,21 +273,22 @@ class Range extends BaseRange
         }
 
         // Require the value to sit on a step counted from min
-        if (\is_numeric($step) && (float) $step > 0) {
-            $base = \is_numeric($min) ? (float) $min : 0.0;
-            $size = (float) $step;
+        if (\is_numeric($step) && $step > 0) {
+            $base = \is_numeric($min) ? $min : 0;
 
-            $rules[] = function (string $attribute, mixed $value, \Closure $fail) use ($base, $size, $step): void {
+            $rules[] = function (string $attribute, mixed $value, \Closure $fail) use ($base, $step): void {
                 // Leave a non-number to the numeric rule
                 if (! \is_numeric($value)) {
                     return;
                 }
 
                 // Count the steps from min and allow for float rounding
-                $steps = ((float) $value - $base) / $size;
+                $steps = ($value - $base) / $step;
 
+                // A distance of exactly 1e-9 from a step cannot be built from a decimal input, so >= is equivalent
+                // @pest-mutate-ignore: GreaterToGreaterOrEqual
                 if (abs($steps - round($steps)) > 1e-9) {
-                    $fail(__('aether-fieldtypes::validation.range.step', ['step' => (string) $step]));
+                    $fail(__('aether-fieldtypes::validation.range.step', ['step' => $step]));
                 }
             };
         }

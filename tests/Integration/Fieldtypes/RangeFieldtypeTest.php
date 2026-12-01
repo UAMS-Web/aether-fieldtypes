@@ -222,6 +222,10 @@ it('accepts a value inside the bounds and on the step', function (mixed $value, 
     'on a step from min' => [15, ['min' => 5, 'max' => 50, 'step' => 5]],
     'decimal step' => [0.3, ['min' => 0, 'max' => 1, 'step' => 0.1]],
     'string number' => ['20', []],
+    'step counted from a min the step does not divide' => [7, ['min' => 2, 'max' => 50, 'step' => 5]],
+    'step float noise above a whole step' => [2.1, ['min' => 0, 'max' => 5, 'step' => 0.7]],
+    'step float noise below a whole step' => [0.7, ['min' => 0, 'max' => 5, 'step' => 0.1]],
+    'blank min counts steps from zero' => [15, ['min' => '', 'max' => 50, 'step' => 5]],
 ]);
 
 it('refuses a value outside min and max', function (mixed $value, array $config): void {
@@ -238,6 +242,14 @@ it('refuses a value off the step, counted from min', function (): void {
     expect(rangeErrors(['min' => 5, 'max' => 50, 'step' => 5], 12))
         ->toBe(['The value must be a multiple of 5 counted from the minimum.']);
 });
+
+it('refuses a value off the step when min is blank or the step is the default', function (array $config, mixed $value): void {
+    expect(rangeErrors($config, $value))->not->toBe([]);
+})->with([
+    'blank min, off a multiple of 5' => [['min' => '', 'step' => 5], 14],
+    'blank min, one above zero' => [['min' => '', 'step' => 5], 1],
+    'default step of 1 refuses a fraction' => [[], 2.5],
+]);
 
 it('refuses a value that is not a number', function (): void {
     expect(rangeErrors([], 'abc'))->not->toBe([]);
