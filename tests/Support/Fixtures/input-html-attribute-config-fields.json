@@ -516,6 +516,7 @@
         "if": {
             "input_type": "contains_any date,datetime-local,month,number,range,time,week"
         },
+        "internal_when_hidden": true,
         "validate": null,
         "section": "constraints"
     },
