@@ -397,22 +397,24 @@ it('sets calculation_decimals from minor units for a math calculation', function
     'JPY (zero minor units)' => ['JPY', 0],
 ]);
 
-it('leaves calculation_decimals as configured when the calculation is not math or not enabled', function (array $calculation): void {
-    // The configured value passes through untouched, so overriding it would show as a 2
-    $config = currencyPreloadConfig([
+it('leaves calculation_decimals as configured when the calculation is not math or not enabled', function (bool|int|null $query, string $type): void {
+    // The configured value passes through untouched, so overriding it would show as a 2;
+    // a null query leaves `calculation_query` out of the config
+    $config = currencyPreloadConfig(array_filter([
         'currency_type' => 'USD',
+        'calculation_query' => $query,
+        'calculation_type' => $type,
         'calculation_formula_math' => '[price] * [quantity]',
         'calculation_formula_text' => '{{ price }}',
         'calculation_decimals' => 5,
-        ...$calculation,
-    ]);
+    ], static fn (mixed $value): bool => $value !== null));
 
     expect($config['calculation_decimals'] ?? null)->toBe(5);
 })->with([
-    'text calculation' => [['calculation_query' => true, 'calculation_type' => 'text']],
-    'calculation disabled' => [['calculation_query' => false, 'calculation_type' => 'math']],
-    'calculation not set' => [['calculation_type' => 'math']],
-    'truthy non-boolean query' => [['calculation_query' => 1, 'calculation_type' => 'math']],
+    'text calculation' => [true, 'text'],
+    'calculation disabled' => [false, 'math'],
+    'calculation not set' => [null, 'math'],
+    'truthy non-boolean query' => [1, 'math'],
 ]);
 
 it('treats an enabled calculation with no type as math, the Currency default', function (): void {
