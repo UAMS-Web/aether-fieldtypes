@@ -463,10 +463,11 @@ class Currency extends Fieldtype
                 // Get the minor_unit and set scale accordingly
                 $config['input_mask_scale'] = $currency_enum_case->minor_unit();
 
-                // Check if calculation_formula is enabled and set to true
+                // Check if a math calculation is enabled, the same condition the
+                // `calculation_decimals` config field is shown under
                 if (
-                    ! empty($config['calculation_formula'])
-                    && $config['calculation_formula'] === true
+                    ($config['calculation_query'] ?? null) === true
+                    && ($config['calculation_type'] ?? null) === 'math'
                 ) {
                     // Set calculation_decimals to the currency's minor unit
                     $config['calculation_decimals'] = $currency_enum_case->minor_unit();
