@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\Enums\Country;
+use UAMSWeb\Aether\Fieldtypes\Rules\FullMatchPattern;
 use UAMSWeb\Aether\Fieldtypes\Rules\InternationalPhone;
 use UAMSWeb\Aether\Fieldtypes\Rules\NationalPhone;
 use UAMSWeb\Aether\Fieldtypes\Rules\SmsShortCode;
@@ -392,7 +393,7 @@ class Phone extends Fieldtype
      * Provide validation rules for field content validation.
      * Uses custom rules for international and national phone validation.
      *
-     * @return list<InternationalPhone|NationalPhone|SmsShortCode> Validation rules (Laravel format)
+     * @return list<FullMatchPattern|InternationalPhone|NationalPhone|SmsShortCode> Validation rules (Laravel format)
      */
     #[\Override]
     public function rules(): array
@@ -437,8 +438,31 @@ class Phone extends Fieldtype
             );
         }
 
+        // ---
+        // Enforce a custom pattern as a full-value match. A pattern that is only the preset's
+        // own default is skipped: the preset rule above already validates that format, and the
+        // value reaching validation is the normalized E.164 string, which the default
+        // (formatted-input) pattern is not written for. A custom pattern is matched against
+        // that normalized value, the form that is stored.
+        // ---
+
+        // Read the configured pattern and the preset's own default pattern
+        $pattern = $this->config('pattern');
+        $presetDefault = data_get($this->getPresets(), 'options.'.(\is_string($preset) ? $preset : '').'.config.pattern');
+
+        // Add the full-match rule when a pattern is set and is not the preset default
+        if ($pattern !== $presetDefault) {
+            array_push(
+                $rules,
+                ...$this->getInputValidationRules(
+                    null,
+                    ['pattern' => $pattern]
+                )
+            );
+        }
+
         // Clean up variables to free up memory
-        unset($preset);
+        unset($preset, $pattern, $presetDefault);
 
         // Return the rules
         return $rules;
