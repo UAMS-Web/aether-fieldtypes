@@ -821,7 +821,6 @@ trait DefinesInputConfigFields
             'if' => [
                 'input_type' => 'contains_any date,datetime-local,month,number,range,time,week',
             ],
-            'internal' => true, // Only internal until the min and max decision lands (UAMS-Web/aether-fieldtypes#126)
             'validate' => $overrides['max']['validate'] ?? null,
             'section' => 'constraints',
         ], 'maxlength' => [

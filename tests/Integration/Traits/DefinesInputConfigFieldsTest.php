@@ -97,7 +97,6 @@ it('takes every attribute a builder leaves open from the override, and only the 
         'autocorrect.internal_when_hidden',
         'inputmode.internal_when_hidden',
         'minlength.internal_when_hidden',
-        'max.internal',
         'maxlength.internal_when_hidden',
         'pattern.internal_when_hidden',
         'spellcheck.options',
