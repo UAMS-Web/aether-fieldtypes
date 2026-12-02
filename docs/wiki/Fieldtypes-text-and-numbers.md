@@ -69,7 +69,9 @@ Because the trait's `process()` replaces the parent's, Integer and Decimal Numbe
 
 ### `pattern` and server-side validation
 
-The shared trait has a helper, `getInputValidationRules()`, that turns a configured `pattern` into a `regex:` rule. No fieldtype class in `src/Fieldtypes/` calls it from `rules()`, so on the fieldtypes below `pattern`, `minlength` and `maxlength` act through the rendered HTML attributes and the Control Panel component, not through a server-side rule added by the add-on. Server-side rules are the ones named under "Validation" in each section.
+The shared trait has a helper, `getInputValidationRules()`, that turns a configured `pattern` into a `FullMatchPattern` rule. Only Password, Username and Phone call it from `rules()`. On the other fieldtypes below, `pattern`, `minlength` and `maxlength` act through the rendered HTML attributes and the Control Panel component, not through a server-side rule added by the add-on. Server-side rules are the ones named under "Validation" in each section.
+
+`FullMatchPattern` gives the server the meaning the browser gives the HTML `pattern` attribute: the whole value has to match. The pattern is compiled as `^(?:pattern)$` (with the `D` and `u` modifiers), so a pattern without anchors, such as `[a-z]+`, still rejects `abc1`, and an alternation such as `a|bc` rejects `ab`. A pattern that is not a valid regular expression never passes silently: the field fails with "The pattern configured for this field is not a valid regular expression, so the value cannot be checked." and the pattern and the PCRE error are logged. An empty value is skipped, so `required` decides it.
 
 ## Text
 
@@ -139,7 +141,7 @@ Masked single-line input.
 - Defaults: `input_type` `password`, `autocorrect` `off`, `spellcheck` `off`, `writingsuggestions` `off`, `calculation_type` `text`. Allowed autocomplete values: `current-password` and `new-password`.
 - Editable options: `placeholder`, `minlength`, `maxlength`, `pattern`, `autocomplete_query` and `autocomplete`, `transform_case`, the dynamic default value group and the input mask group. The instructions for `minlength`, `maxlength` and `pattern` are specific to passwords.
 - Stored value: the value as entered. The class contains no hashing or encryption code, so what is stored depends on what consumes the submission.
-- Validation: the class defines no `rules()`, so the add-on adds none.
+- Validation: `rules()` returns a `FullMatchPattern` rule when `pattern` is set, so the whole value has to match, and nothing otherwise.
 - Form partial: `resources/views/forms/fields/password.antlers.html`, which delegates to `default.antlers.html` (the rendered input type is `password`).
 
 ## Username
@@ -152,7 +154,7 @@ Account or handle input with username autocomplete semantics.
 - Defaults: `input_type` `text`, `autocomplete_query` `on`, `autocomplete` `username` (the only allowed value), `autocapitalize` `off`, `autocorrect` `off`, `spellcheck` `off`, `writingsuggestions` `off`, `calculation_type` `text`.
 - Editable options: `placeholder`, `default`, `minlength`, `maxlength`, `pattern`, `transform_case`, the dynamic default value group and the input mask group. The instructions for `pattern` suggest `^[a-zA-Z0-9_.-]{3,20}$` as an example.
 - Stored value: the text entered (or masked/unmasked text with an input mask).
-- Validation: the class defines no `rules()`, so the add-on adds none.
+- Validation: `rules()` returns a `FullMatchPattern` rule when `pattern` is set, so the whole value has to match, and nothing otherwise.
 - Form partial: `resources/views/forms/fields/username.antlers.html`, which delegates to `default.antlers.html`.
 
 ## Hidden
@@ -297,7 +299,7 @@ Telephone input with three formats chosen by a preset.
   - `sms-short-code`: the input cleaned by `PhoneUtil::cleanInput()`.
   - An empty value, or one that is only `0`, is stored as an empty string.
 - Display: `formatValueForDisplay()` formats `tel` values as international and `tel-national` as national; short codes are returned as is.
-- Validation: `rules()` returns `InternationalPhone` for `tel`, `NationalPhone` (given the configured country, default `US`) for `tel-national`, and `SmsShortCode` for `sms-short-code`. An unknown preset adds no rule and logs a warning. See [Validation rules](Validation-rules.md).
+- Validation: `rules()` returns `InternationalPhone` for `tel`, `NationalPhone` (given the configured country, default `US`) for `tel-national`, and `SmsShortCode` for `sms-short-code`. An unknown preset adds no rule and logs a warning. A `pattern` set in the blueprint other than the preset's own default is also enforced, as a `FullMatchPattern` rule against the normalized (E.164) value that is stored; the preset's default `pattern` is skipped, because the preset rule already validates that format. See [Validation rules](Validation-rules.md).
 - Form partial: `resources/views/forms/fields/phone.antlers.html`, which delegates to `default.antlers.html`; the preset's `autocomplete`, `pattern`, `placeholder`, `minlength` and `maxlength` are emitted there.
 
 ```yaml

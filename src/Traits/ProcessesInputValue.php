@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Fieldtypes\Traits;
 
 use Statamic\Fields\Field;
+use UAMSWeb\Aether\Fieldtypes\Rules\FullMatchPattern;
 
 /**
  * Handles value processing and validation for input-based fieldtypes.
@@ -21,12 +22,16 @@ trait ProcessesInputValue
     /**
      * Provides base validation rules for input-based fieldtypes.
      *
-     *   - Adds a regex rule if a 'pattern' is set in the config.
+     *   - Adds a {@see FullMatchPattern} rule if a 'pattern' is set in the config, so the
+     *     server enforces the same full-value match the browser applies to the HTML
+     *     `pattern` attribute.
+     *   - An unanchored pattern still has to match the whole value, and an invalid pattern
+     *     fails validation with a clear message instead of passing.
      *   - Intended to be called by child fieldtypes to merge with their own rules.
      *
      * @param  mixed  $value  The value to validate
      * @param  array<string, mixed>  $config  The field config
-     * @return list<string> Array of validation rules (Laravel format)
+     * @return list<FullMatchPattern> Validation rules (Laravel format)
      */
     public function getInputValidationRules(
         mixed $value,
@@ -35,16 +40,8 @@ trait ProcessesInputValue
         // Initialize rules array
         $rules = [];
 
-        // ---
-        // If a pattern is set in config, add a regex rule for it
-        // ---
-
         // Check if a pattern is set in config
         if (! empty($config['pattern'])) {
-            // ---
-            // Extract the pattern and ensure it is wrapped in delimiters
-            // ---
-
             // Get the pattern from config
             $rawPattern = $config['pattern'];
             $pattern = \is_scalar($rawPattern) ? (string) $rawPattern : '';
@@ -55,11 +52,11 @@ trait ProcessesInputValue
                 '/'
             );
 
-            // Add regex rule with pattern wrapped in delimiters
-            $rules[] = 'regex:/'.$pattern.'/';
+            // Require the whole value to match the pattern
+            $rules[] = new FullMatchPattern($pattern);
         }
 
-        // Return the merged rules
+        // Return the rules
         return $rules;
     }
 

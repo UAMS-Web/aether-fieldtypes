@@ -10,7 +10,7 @@ covers(ProcessesInputValue::class);
 
 /**
  * Behavior of the ProcessesInputValue trait (src/Traits/ProcessesInputValue.php):
- * a `pattern` config becomes a regex rule with its slashes trimmed; normalizing and
+ * a `pattern` config becomes a full-match rule with its slashes trimmed; normalizing and
  * display formatting pass the value through; and process() and
  * preProcessValidatable() hand the value to the input-mask storage when the
  * field's (default-merged) config enables a mask, and to normalizeValue()
@@ -32,13 +32,16 @@ function processesInputValueHarness(array $config = []): ProcessesInputValueHarn
     return $fieldtype;
 }
 
-it('turns a pattern into a regex rule with its delimiters trimmed', function (mixed $pattern, array $expected): void {
-    expect(processesInputValueHarness()->getInputValidationRules('x', ['pattern' => $pattern]))->toBe($expected);
+it('turns a pattern into a full-match rule with its delimiters trimmed', function (mixed $pattern, string $expression): void {
+    $rules = processesInputValueHarness()->getInputValidationRules('x', ['pattern' => $pattern]);
+
+    expect($rules)->toHaveCount(1)
+        ->and($rules[0]->expression())->toBe($expression);
 })->with([
-    'bare pattern' => ['^[0-9]+$', ['regex:/^[0-9]+$/']],
-    'delimited pattern' => ['/^[a-z]+$/', ['regex:/^[a-z]+$/']],
-    'numeric pattern' => [42, ['regex:/42/']],
-    'non-scalar pattern' => [['x'], ['regex://']],
+    'bare pattern' => ['^[0-9]+$', '~^(?:^[0-9]+$)$~Du'],
+    'delimited pattern' => ['/^[a-z]+$/', '~^(?:^[a-z]+$)$~Du'],
+    'numeric pattern' => [42, '~^(?:42)$~Du'],
+    'non-scalar pattern' => [['x'], '~^(?:)$~Du'],
 ]);
 
 it('adds no rule without a pattern', function (array $config): void {
