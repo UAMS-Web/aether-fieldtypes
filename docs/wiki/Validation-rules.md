@@ -225,7 +225,7 @@ Normal use needs no code. The `Assets` fieldtype writes the handles into the fie
 ['assets_by_file_size', 'assets_by_file_size_min_1000000', 'assets_by_file_size_max_10000000']
 ```
 
-The same `min_file_size` and `max_file_size` values are also enforced on save by the `Assets` fieldtype's own validation rules (`min`, `max` or `between`, in kilobytes), and the scope's own docblock calls that server-side check the authoritative one. The scope only narrows what the asset browser lists.
+The same `min_file_size` and `max_file_size` values are also enforced on save by the `Assets` fieldtype's own validation rules (core's `MinRule` and `MaxRule`, in decimal megabytes), and the scope's own docblock calls that server-side check the authoritative one. The scope only narrows what the asset browser lists.
 
 ## Internal helper
 

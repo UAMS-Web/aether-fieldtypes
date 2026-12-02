@@ -193,15 +193,16 @@ it('skips an unmeasurable asset (driver could not read dimensions) instead of re
 });
 
 it('does not reject a validly-selected asset on a mime- and size-restricted field', function (): void {
-    // The exact regression the review caught: raw file rules on the reference array
+    // The regression the review caught: raw file rules on the reference array
     // rejected every valid save. A valid, adequately-sized image on a field that
-    // restricts mime type AND file size must pass end-to-end.
+    // restricts mime type AND file size must pass end-to-end, now through core's
+    // asset-aware rules (the 0.001 MB minimum is 1,000 bytes, below the test JPEG).
     $config = [
         'file_type_restrictions' => 'mime_categories',
         'mime_categories' => ['image'],
         'min_width' => 800,
         'min_height' => 600,
-        'min_file_size' => 1,
+        'min_file_size' => 0.001,
         'max_file_size' => 5,
     ];
 
