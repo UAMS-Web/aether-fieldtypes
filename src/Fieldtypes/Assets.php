@@ -523,6 +523,30 @@ class Assets extends BaseAssets
     }
 
     /**
+     * Extra data merged into the public-form rendering scope.
+     *
+     * Hands `files.antlers.html` (which `assets.antlers.html` renders) the file
+     * input's `accept` value, so the browser's file picker narrows to the
+     * configured types. Null when the field restricts no types.
+     *
+     * @return array<array-key, mixed> Renderable field data
+     */
+    #[\Override]
+    public function extraRenderableFieldData(): array
+    {
+        /** @var Field $field */
+        $field = $this->field();
+
+        /** @var array<string, mixed> $config */
+        $config = $field->config();
+
+        return [
+            ...parent::extraRenderableFieldData(),
+            'accept_attribute' => $this->getAcceptAttribute($config),
+        ];
+    }
+
+    /**
      * Get the accept attribute value for the file input to restrict file types in the
      * browser.
      *
