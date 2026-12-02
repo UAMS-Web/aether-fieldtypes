@@ -10,6 +10,7 @@
 	name="{{ handle }}{{ if max_files !== 1 }}[]{{ /if }}"
 	{{ if js_driver }}{{ js_attributes }}{{ /if }}
 	{{ ( max_files !== 1 ) | attribute:multiple }}
+	{{ if accept_attribute }}{{ accept_attribute | attribute:accept }}{{ /if }}
 	{{ if validate|contains:required }}required{{ /if }}
 	{{# `visibility: read_only` — see README.md in this directory. `<input type=file readonly>`
 		is not valid HTML; `disabled` blocks file selection and the server gets nothing. #}}

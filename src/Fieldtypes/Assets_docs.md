@@ -198,7 +198,7 @@ Generates Laravel validation rules based on the file type restrictions and file 
 - File sizes are automatically converted from MB to KB for Laravel validation
 
 #### `getAcceptAttribute()`
-Generates the HTML `accept` attribute value from file type restrictions (kept for docs or future use). The CP uses Statamic’s core Assets fieldtype and does not use this for the upload input.
+Generates the HTML `accept` attribute value from file type restrictions: the MIME types, or `<category>/*` for each category, comma-separated, or `null` when no types are restricted. `extraRenderableFieldData()` passes it to the public form as `accept_attribute`, and `files.antlers.html` (which `assets.antlers.html` renders) outputs it as the file input's `accept` attribute, so the browser's file picker narrows to the allowed types. The CP uses Statamic’s core Assets fieldtype and does not use this for the upload input.
 
 #### `preload()`
 Adds the full config to preload. When file type restrictions are set, merges `query_scopes` to include `assets_by_file_type` and adds `query_scope_params` (categories for mime_categories, mime_types for mime_types) so the asset browser can filter when scope params are passed. Does not add `accept` to config (no consumer in the CP).
@@ -238,7 +238,7 @@ The fieldtype includes comprehensive unit tests that verify:
 
 - This fieldtype is designed to work with Statamic's form system
 - Email attachment functionality requires proper configuration in both the field and the form's email notification settings
-- File type restrictions are enforced on the backend via Laravel validation. The CP uses Statamic’s core Assets fieldtype; there is no `accept` on the upload input or client-side drag-drop validation. The asset browser can filter by type when the `assets_by_file_type` scope receives params (e.g. when Statamic or another mechanism passes them).
+- File type restrictions are enforced on the backend via Laravel validation. The CP uses Statamic’s core Assets fieldtype; there is no `accept` on the CP upload input or client-side drag-drop validation. The public form's file input carries `accept`, which narrows the browser's file picker but enforces nothing. The asset browser can filter by type when the `assets_by_file_type` scope receives params (e.g. when Statamic or another mechanism passes them).
 - File size restrictions are enforced through Laravel validation on the backend
 - The fieldtype maintains full compatibility with all existing Assets fieldtype features
 - The email attachment configuration is only available in form blueprints and will not appear in other blueprint contexts
