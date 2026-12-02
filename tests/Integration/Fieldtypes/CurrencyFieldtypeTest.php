@@ -381,30 +381,53 @@ it('leaves mask overrides unset for an invalid currency_type', function (): void
         ->and($config['calculation_decimals'] ?? null)->toBeNull();
 });
 
-it('sets calculation_decimals from minor units when calculation_formula is true', function (): void {
+it('sets calculation_decimals from minor units for a math calculation', function (string $currencyType, int $decimals): void {
+    // A string formula is what the field actually stores; the condition must not read it
     $config = currencyPreloadConfig([
-        'currency_type' => 'USD',
-        'calculation_formula' => true,
+        'currency_type' => $currencyType,
+        'calculation_query' => true,
+        'calculation_type' => 'math',
+        'calculation_formula_math' => '[price] * [quantity]',
+        'calculation_decimals' => 5,
     ]);
 
-    expect($config['calculation_decimals'])->toBe(2)
-        ->and($config['input_mask_scale'])->toBe(2)
-        ->and($config['input_mask_prepend_text'])->toBe('$');
+    expect($config['calculation_decimals'])->toBe($decimals);
+})->with([
+    'USD (two minor units)' => ['USD', 2],
+    'JPY (zero minor units)' => ['JPY', 0],
+]);
+
+it('leaves calculation_decimals as configured when the calculation is not math or not enabled', function (array $calculation): void {
+    // The configured value passes through untouched, so overriding it would show as a 2
+    $config = currencyPreloadConfig([
+        'currency_type' => 'USD',
+        'calculation_formula_math' => '[price] * [quantity]',
+        'calculation_formula_text' => '{{ price }}',
+        'calculation_decimals' => 5,
+        ...$calculation,
+    ]);
+
+    expect($config['calculation_decimals'] ?? null)->toBe(5);
+})->with([
+    'text calculation' => [['calculation_query' => true, 'calculation_type' => 'text']],
+    'calculation disabled' => [['calculation_query' => false, 'calculation_type' => 'math']],
+    'calculation not set' => [['calculation_type' => 'math']],
+    'truthy non-boolean query' => [['calculation_query' => 1, 'calculation_type' => 'math']],
+]);
+
+it('treats an enabled calculation with no type as math, the Currency default', function (): void {
+    $config = currencyPreloadConfig([
+        'currency_type' => 'USD',
+        'calculation_query' => true,
+        'calculation_decimals' => 5,
+    ]);
+
+    expect($config['calculation_type'])->toBe('math')
+        ->and($config['calculation_decimals'])->toBe(2);
 });
 
-it('does not set calculation_decimals when calculation_formula is absent', function (): void {
+it('does not set calculation_decimals when no calculation is configured', function (): void {
     $config = currencyPreloadConfig(['currency_type' => 'USD']);
-
-    expect($config['calculation_decimals'] ?? null)->toBeNull();
-});
-
-it('does not set calculation_decimals for a truthy non-boolean calculation_formula', function (): void {
-    // `1` is non-empty but not `=== true`, so the AND guard must leave decimals unset
-    // (BooleanAndToBooleanOr would set them).
-    $config = currencyPreloadConfig([
-        'currency_type' => 'USD',
-        'calculation_formula' => 1,
-    ]);
 
     expect($config['calculation_decimals'] ?? null)->toBeNull();
 });
