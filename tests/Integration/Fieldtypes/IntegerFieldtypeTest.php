@@ -245,3 +245,33 @@ it('enforces the range through the validator', function (): void {
         ->and(Validator::make(['n' => 10], $rules)->passes())->toBeFalse()
         ->and(Validator::make(['n' => 4.5], $rules)->passes())->toBeFalse();
 });
+
+it('stores a whole number as an int', function (string|int $input, int $expected): void {
+    expect(integerFieldtype()->process($input))->toBe($expected);
+})->with([
+    'numeric string' => ['42', 42],
+    'negative string' => ['-7', -7],
+    'zero string' => ['0', 0],
+    'already an int' => [15, 15],
+]);
+
+it('stores an empty value as null', function (mixed $input): void {
+    expect(integerFieldtype()->process($input))->toBeNull();
+})->with([
+    'null' => [null],
+    'empty string' => [''],
+]);
+
+it('leaves a value that is not a whole number for validation', function (string $input): void {
+    expect(integerFieldtype()->process($input))->toBe($input);
+})->with([
+    'text' => ['abc'],
+    'decimal' => ['1.5'],
+]);
+
+it('casts through the pre-validation path too, so a non-whole value still fails the integer rule', function (): void {
+    $fieldtype = integerFieldtype();
+
+    expect($fieldtype->preProcessValidatable('12'))->toBe(12)
+        ->and($fieldtype->preProcessValidatable('1.5'))->toBe('1.5');
+});

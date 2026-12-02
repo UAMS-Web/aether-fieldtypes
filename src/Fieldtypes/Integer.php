@@ -74,6 +74,37 @@ class Integer extends BaseInteger
     }
 
     /**
+     * Cast a whole-number value to an `int` before it is stored, as Statamic's own
+     * Integer fieldtype does.
+     *
+     * The Input trait routes `process()` through this method, which would otherwise
+     * return the raw string. An empty value becomes `null`. A value that is not a whole
+     * number is returned untouched so the `integer` rule can reject it: casting
+     * `'abc'` or `'1.5'` would turn it into `0` or `1` and hide the error.
+     *
+     * @param  mixed  $value  The value to normalize
+     * @param  array<string, mixed>  $config  The field config
+     * @return mixed An `int` for a whole number, `null` for an empty value, else the input
+     */
+    public function normalizeValue(
+        mixed $value,
+        array $config = []
+    ): mixed {
+        // An empty value is stored as null
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        // A whole number, typed or as a string, is stored as an int
+        if (\is_int($value) || \is_string($value) && \filter_var($value, FILTER_VALIDATE_INT) !== false) {
+            return (int) $value;
+        }
+
+        // Anything else is left for validation
+        return $value;
+    }
+
+    /**
      * Get the allowed autocomplete keys for this fieldtype.
      *
      * @return array<string> The allowed autocomplete keys for this fieldtype
