@@ -128,6 +128,37 @@ class Floatval extends BaseFloatval
     }
 
     /**
+     * Cast a numeric value to a `float` before it is stored, as Statamic's own
+     * Floatval fieldtype does.
+     *
+     * The Input trait routes `process()` through this method, which would otherwise
+     * return the raw string. An empty value becomes `null`. A non-numeric value is
+     * returned untouched so the `numeric` rule can reject it: casting `'abc'` would
+     * turn it into `0.0` and hide the error.
+     *
+     * @param  mixed  $value  The value to normalize
+     * @param  array<string, mixed>  $config  The field config
+     * @return mixed A `float` for a numeric value, `null` for an empty value, else the input
+     */
+    public function normalizeValue(
+        mixed $value,
+        array $config = []
+    ): mixed {
+        // An empty value is stored as null
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        // A numeric value, typed or as a string, is stored as a float
+        if (\is_int($value) || \is_float($value) || \is_string($value) && \is_numeric($value)) {
+            return (float) $value;
+        }
+
+        // Anything else is left for validation
+        return $value;
+    }
+
+    /**
      * Get the allowed autocomplete keys for this fieldtype.
      *
      * @return array<string> The allowed autocomplete keys for this fieldtype

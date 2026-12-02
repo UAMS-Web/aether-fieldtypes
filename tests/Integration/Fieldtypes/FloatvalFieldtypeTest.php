@@ -233,3 +233,24 @@ it('enforces the range through the validator', function (): void {
         ->and(Validator::make(['n' => 1.25], $rules)->passes())->toBeFalse()
         ->and(Validator::make(['n' => 'abc'], $rules)->passes())->toBeFalse();
 });
+
+it('stores a numeric value as a float', function (string|int|float $input, float $expected): void {
+    expect(floatvalFieldtype()->process($input))->toBe($expected);
+})->with([
+    'whole string' => ['42', 42.0],
+    'decimal string' => ['3.25', 3.25],
+    'negative string' => ['-0.5', -0.5],
+    'an int' => [7, 7.0],
+    'already a float' => [1.5, 1.5],
+]);
+
+it('stores an empty value as null', function (mixed $input): void {
+    expect(floatvalFieldtype()->process($input))->toBeNull();
+})->with([
+    'null' => [null],
+    'empty string' => [''],
+]);
+
+it('leaves a non-numeric value for validation', function (): void {
+    expect(floatvalFieldtype()->process('abc'))->toBe('abc');
+});
