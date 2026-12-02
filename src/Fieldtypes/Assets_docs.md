@@ -57,7 +57,7 @@ The fieldtype adds file size restriction controls in the "File Restrictions" sec
 - **Type**: Float
 - **Instructions**: "Set the maximum file size limit for each file uploaded."
 
-**Note**: File sizes are specified in megabytes (MB) and are automatically converted to kilobytes (KB) for Laravel validation. Both fields are optional - you can set only minimum, only maximum, or both values.
+**Note**: File sizes are specified in megabytes (MB) and are validated by core's asset-aware size rules. Both fields are optional - you can set only minimum, only maximum, or both values.
 
 ### Email Attachment Setting
 
@@ -189,13 +189,13 @@ Adds file type restriction controls to a new "File Type Restrictions" section an
 
 #### `getValidationRules()`
 Generates Laravel validation rules based on the file type restrictions and file size restrictions:
-- For `mime_types`: Adds `mimetypes` validation rule
-- For `mime_categories`: Adds both `mimetypes` and `extensions` validation rules
+- For `mime_types`: Adds core's `MimetypesRule`
+- For `mime_categories`: Adds core's `MimetypesRule` and `MimesRule`
 - For file size restrictions:
-  - If only `min_file_size` is set: Adds `min` validation rule
-  - If only `max_file_size` is set: Adds `max` validation rule
-  - If both are set: Adds `between` validation rule
-- File sizes are automatically converted from MB to KB for Laravel validation
+  - If `min_file_size` is set: Adds core's `MinRule`
+  - If `max_file_size` is set: Adds core's `MaxRule`
+- These are asset-aware rules: they read each selected asset's MIME type, extension or size, and `rules()` returns them
+- File sizes are decimal megabytes (1 MB = 1,000,000 bytes), converted to the KiB value core compares against; a bound of zero or less is unset
 
 #### `getAcceptAttribute()`
 Generates the HTML `accept` attribute value from file type restrictions: the MIME types, or `<category>/*` for each category, comma-separated, or `null` when no types are restricted. `extraRenderableFieldData()` passes it to the public form as `accept_attribute`, and `files.antlers.html` (which `assets.antlers.html` renders) outputs it as the file input's `accept` attribute, so the browser's file picker narrows to the allowed types. The CP uses Statamic’s core Assets fieldtype and does not use this for the upload input.
@@ -243,4 +243,4 @@ The fieldtype includes comprehensive unit tests that verify:
 - The fieldtype maintains full compatibility with all existing Assets fieldtype features
 - The email attachment configuration is only available in form blueprints and will not appear in other blueprint contexts
 - File type and size restrictions are available in all blueprint contexts (collections, taxonomies, forms, etc.)
-- File sizes are specified in megabytes (MB) in the configuration but are automatically converted to kilobytes (KB) for Laravel validation
+- File sizes are specified in megabytes (MB) in the configuration but are validated by core's asset-aware size rules, as decimal megabytes

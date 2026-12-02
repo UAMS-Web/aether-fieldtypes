@@ -10,6 +10,10 @@ use Statamic\Facades\AssetContainer;
 use Statamic\Facades\User;
 use Statamic\Fields\Field;
 use Statamic\Fieldtypes\Assets\Assets as BaseAssets;
+use Statamic\Fieldtypes\Assets\MaxRule;
+use Statamic\Fieldtypes\Assets\MimesRule;
+use Statamic\Fieldtypes\Assets\MimetypesRule;
+use Statamic\Fieldtypes\Assets\MinRule;
 use UAMSWeb\Aether\Enums\MimeType;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Assets;
 use UAMSWeb\Aether\Fieldtypes\Rules\AssetMinimumDimensions;
@@ -211,52 +215,53 @@ it('adds no extra rules', function (): void {
     expect((new Assets)->extraRules())->toBe([]);
 });
 
-it('restricts uploads to the listed mime types', function (array $config, array $rules): void {
+it('restricts selections to the listed mime types with the asset-aware rule from core', function (array $config, array $rules): void {
     /** @var array<string, mixed> $typedConfig */
     $typedConfig = $config;
 
-    expect(assetsUploadRules($typedConfig))->toBe(['array', ...$rules]);
+    expect(assetsUploadRules($typedConfig))->toEqual(['array', ...$rules]);
 })->with([
     'all types' => [[], []],
-    'listed types' => [['file_type_restrictions' => 'mime_types', 'mime_types' => ['image/png', 'application/pdf']], ['mimetypes:image/png,application/pdf']],
-    'one type as a string' => [['file_type_restrictions' => 'mime_types', 'mime_types' => 'image/png'], ['mimetypes:image/png']],
+    'listed types' => [['file_type_restrictions' => 'mime_types', 'mime_types' => ['image/png', 'application/pdf']], [new MimetypesRule(['image/png', 'application/pdf'])]],
+    'one type as a string' => [['file_type_restrictions' => 'mime_types', 'mime_types' => 'image/png'], [new MimetypesRule(['image/png'])]],
     'no listed types' => [['file_type_restrictions' => 'mime_types', 'mime_types' => []], []],
     'no listed categories' => [['file_type_restrictions' => 'mime_categories'], []],
     'an unknown category' => [['file_type_restrictions' => 'mime_categories', 'mime_categories' => ['nonsense']], []],
 ]);
 
-it('restricts uploads to every mime type and extension in the listed categories', function (): void {
+it('restricts selections to every mime type and extension in the listed categories', function (): void {
     $image = MimeType::findByCategories(['image']);
     $mimeTypes = array_map(fn (MimeType $type): string => $type->mimeType(), $image);
-    $extensions = array_merge(...array_map(fn (MimeType $type): array => $type->extensions(), $image));
+    $extensions = array_values(array_unique(array_merge(...array_map(fn (MimeType $type): array => $type->extensions(), $image))));
 
-    expect(assetsUploadRules(['file_type_restrictions' => 'mime_categories', 'mime_categories' => 'image']))->toBe([
+    expect(assetsUploadRules(['file_type_restrictions' => 'mime_categories', 'mime_categories' => 'image']))->toEqual([
         'array',
-        'mimetypes:'.implode(',', $mimeTypes),
-        'extensions:'.implode(',', $extensions),
+        new MimetypesRule($mimeTypes),
+        new MimesRule($extensions),
     ])->and($mimeTypes)->toContain('image/png')
         ->and($extensions)->toContain('png');
 });
 
-it('converts the file size bounds from megabytes to kilobytes', function (array $config, array $rules): void {
+it('converts the file size bounds from decimal megabytes to the KiB core compares against', function (array $config, array $rules): void {
     /** @var array<string, mixed> $typedConfig */
     $typedConfig = $config;
 
-    expect(assetsUploadRules($typedConfig))->toBe(['array', ...$rules]);
+    expect(assetsUploadRules($typedConfig))->toEqual(['array', ...$rules]);
 })->with([
-    'both bounds' => [['min_file_size' => 0.5, 'max_file_size' => '2'], ['between:500,2000']],
-    'a minimum only' => [['min_file_size' => 1.25], ['min:1250']],
-    'a zero minimum' => [['min_file_size' => 0], ['min:0']],
-    'a maximum only' => [['max_file_size' => 3], ['max:3000']],
-    'a fractional minimum, truncated' => [['min_file_size' => 0.0015], ['min:1']],
-    'a fractional maximum, truncated' => [['max_file_size' => '0.0025'], ['max:2']],
+    'both bounds' => [['min_file_size' => 0.5, 'max_file_size' => '2'], [new MinRule([500_000 / 1024]), new MaxRule([2_000_000 / 1024])]],
+    'a minimum only' => [['min_file_size' => 1.25], [new MinRule([1_250_000 / 1024])]],
+    'a maximum only' => [['max_file_size' => 3], [new MaxRule([3_000_000 / 1024])]],
+    'a fractional maximum as text' => [['max_file_size' => '0.5'], [new MaxRule([500_000 / 1024])]],
+    'a zero minimum is unset' => [['min_file_size' => 0], []],
+    'a zero maximum is unset' => [['max_file_size' => '0'], []],
+    'a negative maximum is unset' => [['max_file_size' => -1], []],
     'non-numeric bounds' => [['min_file_size' => 'small', 'max_file_size' => null], []],
 ]);
 
 it('checks image dimensions only when a minimum is set and the field takes images alone', function (array $config, ?array $dimensions): void {
     /** @var array<string, mixed> $typedConfig */
     $typedConfig = $config;
-    $objects = array_values(array_filter(assetsUploadRules($typedConfig), is_object(...)));
+    $objects = array_values(array_filter(assetsUploadRules($typedConfig), fn ($rule): bool => $rule instanceof AssetMinimumDimensions));
 
     if ($dimensions === null) {
         expect($objects)->toBe([]);
@@ -311,12 +316,17 @@ it('lists the configured containers that are named', function (mixed $container,
     'none' => [null, []],
 ]);
 
-it('adds the dimension rule to the field rules, and no string upload rules', function (): void {
+it('adds the asset-aware rules from core and the dimension rule to the field rules, and no string upload rules', function (): void {
     $rules = assetsFieldtype(['file_type_restrictions' => 'mime_types', 'mime_types' => ['image/png'], 'min_width' => 100, 'max_file_size' => 2])->rules();
     $base = new BaseAssets;
     $base->setField(new Field('files', ['type' => 'assets', 'container' => 'images']));
 
-    expect($rules)->toEqual([...$base->rules(), new AssetMinimumDimensions(100, 0, ['images'])]);
+    expect($rules)->toEqual([
+        ...$base->rules(),
+        new MimetypesRule(['image/png']),
+        new MaxRule([2_000_000 / 1024]),
+        new AssetMinimumDimensions(100, 0, ['images']),
+    ]);
 });
 
 it('builds the upload accept attribute from the restriction', function (array $config, ?string $accept): void {

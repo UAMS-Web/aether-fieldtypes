@@ -6,6 +6,10 @@ namespace UAMSWeb\Aether\Fieldtypes\Fieldtypes;
 
 use Statamic\Fields\Field;
 use Statamic\Fieldtypes\Assets\Assets as BaseAssets;
+use Statamic\Fieldtypes\Assets\MaxRule;
+use Statamic\Fieldtypes\Assets\MimesRule;
+use Statamic\Fieldtypes\Assets\MimetypesRule;
+use Statamic\Fieldtypes\Assets\MinRule;
 use UAMSWeb\Aether\Enums\MimeType;
 use UAMSWeb\Aether\Fieldtypes\Rules\AssetMinimumDimensions;
 use UAMSWeb\Aether\Fieldtypes\Scopes\AssetsByFileSize;
@@ -233,18 +237,8 @@ class Assets extends BaseAssets
 
             // Check if there are allowed MIME types
             if (! empty($allowedMimeTypes)) {
-                // ---
-                // Generate the MIME types validation rule
-                // (e.g., 'mimetypes:image/jpeg,image/png,image/gif')
-                // ---
-                $mimetypesRule = 'mimetypes:'.\implode(
-                    ',',
-                    $allowedMimeTypes
-                );
-
-                // Add the MIME types validation rule to the rules array
-                $rules[] = $mimetypesRule;
-
+                // Add core's asset-aware MIME type rule (it reads each selected asset's MIME type)
+                $rules[] = new MimetypesRule(array_values($allowedMimeTypes));
             }
         } elseif ($restrictionType === 'mime_categories') { // Check if the restriction type is MIME categories
             // Get the allowed MIME categories
@@ -276,31 +270,14 @@ class Assets extends BaseAssets
 
                 // Check if there are allowed MIME types
                 if ($allowedMimeTypes !== []) {
-                    // ---
-                    // Generate the MIME types validation rule
-                    // (e.g., 'mimetypes:image/jpeg,image/png,image/gif')
-                    // ---
-                    $mimetypesRule = 'mimetypes:'.\implode(
-                        ',',
-                        $allowedMimeTypes
-                    );
-
-                    // Add the MIME types validation rule to the rules array
-                    $rules[] = $mimetypesRule;
-
+                    // Add core's asset-aware MIME type rule (it reads each selected asset's MIME type)
+                    $rules[] = new MimetypesRule($allowedMimeTypes);
                 }
 
                 // Check if there are allowed extensions
                 if ($allowedExtensions !== []) {
-                    // Generate the extensions validation rule (e.g., 'extensions:jpg,jpeg,png,gif')
-                    $extensionsRule = 'extensions:'.\implode(
-                        ',',
-                        $allowedExtensions
-                    );
-
-                    // Add the extensions validation rule to the rules array
-                    $rules[] = $extensionsRule;
-
+                    // Add core's asset-aware extension rule (it reads each selected asset's guessed extension)
+                    $rules[] = new MimesRule(array_values(array_unique($allowedExtensions)));
                 }
 
                 // Clean up variables to free up memory
@@ -312,40 +289,23 @@ class Assets extends BaseAssets
             }
         }
 
-        // Get the minimum file size (e.g., 1 MB)
-        $minFileSizeMBRaw = $config['min_file_size'] ?? null;
-        // A numeric string multiplies the same as its float below (RemoveDoubleCast is equivalent)
-        // @pest-mutate-ignore: RemoveDoubleCast
-        $minFileSizeMB = is_numeric($minFileSizeMBRaw) ? (float) $minFileSizeMBRaw : null;
-
         // ---
-        // If the minimum file size is set, convert it to kilobytes for validation
-        // (1 MB = 1000 KB)
+        // Core's size rules compare an asset's size in KiB (bytes / 1024) with their
+        // parameter. The settings are decimal megabytes (1 MB = 1,000,000 bytes, as
+        // the `assets_by_file_size` scope encodes them), so the parameter is the
+        // exact KiB equivalent rather than a rounded one.
         // ---
-        $minFileSizeKB = ($minFileSizeMB !== null) ? (int) ($minFileSizeMB * 1000) : null;
+        $minFileSizeKiB = $this->fileSizeBoundInKiB($config['min_file_size'] ?? null);
+        $maxFileSizeKiB = $this->fileSizeBoundInKiB($config['max_file_size'] ?? null);
 
-        // Get the maximum file size (e.g., 10 MB)
-        $maxFileSizeMBRaw = $config['max_file_size'] ?? null;
-        // A numeric string multiplies the same as its float below (RemoveDoubleCast is equivalent)
-        // @pest-mutate-ignore: RemoveDoubleCast
-        $maxFileSizeMB = is_numeric($maxFileSizeMBRaw) ? (float) $maxFileSizeMBRaw : null;
+        // Add core's asset-aware minimum size rule when a lower bound is set
+        if ($minFileSizeKiB !== null) {
+            $rules[] = new MinRule([$minFileSizeKiB]);
+        }
 
-        // ---
-        // If the maximum file size is set, convert it to kilobytes for validation
-        // (1 MB = 1000 KB)
-        // ---
-        $maxFileSizeKB = ($maxFileSizeMB !== null) ? (int) ($maxFileSizeMB * 1000) : null;
-
-        // Check if both min and max are set
-        if ($minFileSizeKB !== null && $maxFileSizeKB !== null) {
-            // Add the between validation rule (e.g., 'between:1000,10000')
-            $rules[] = sprintf('between:%d,%d', $minFileSizeKB, $maxFileSizeKB);
-        } elseif ($minFileSizeKB !== null) { // Check if only min is set
-            // Add the min validation rule (e.g., 'min:1000')
-            $rules[] = 'min:'.$minFileSizeKB;
-        } elseif ($maxFileSizeKB !== null) { // Check if only max is set
-            // Add the max validation rule (e.g., 'max:10000')
-            $rules[] = 'max:'.$maxFileSizeKB;
+        // Add core's asset-aware maximum size rule when an upper bound is set
+        if ($maxFileSizeKiB !== null) {
+            $rules[] = new MaxRule([$maxFileSizeKiB]);
         }
 
         // Reject undersized images by their STORED dimension meta (Asset::width()/
@@ -370,18 +330,38 @@ class Assets extends BaseAssets
         // Clean up variables to free up memory
         unset(
             $restrictionType,
-            $minFileSizeMBRaw,
-            $maxFileSizeMBRaw,
-            $minFileSizeMB,
-            $maxFileSizeMB,
-            $minFileSizeKB,
-            $maxFileSizeKB,
+            $minFileSizeKiB,
+            $maxFileSizeKiB,
             $minWidth,
             $minHeight
         );
 
         // Return the merged rules
         return $rules;
+    }
+
+    /**
+     * A configured file size bound (decimal megabytes) as the KiB value core's
+     * size rules compare against, or null when the setting is not a positive number.
+     *
+     * A zero or negative bound is treated as unset, as the `assets_by_file_size`
+     * scope does, so a `0` never turns into a rule that rejects (maximum) or
+     * passes (minimum) every asset.
+     *
+     * @param  mixed  $megabytes  The raw `min_file_size` or `max_file_size` setting
+     */
+    protected function fileSizeBoundInKiB(mixed $megabytes): ?float
+    {
+        // Reject a setting that is not a number
+        if (! is_numeric($megabytes)) {
+            return null;
+        }
+
+        // Convert decimal megabytes to bytes, then to KiB
+        $sizeInKiB = (float) $megabytes * 1_000_000 / 1024;
+
+        // Treat a zero or negative bound as unset
+        return $sizeInKiB > 0 ? $sizeInKiB : null;
     }
 
     /**
@@ -455,15 +435,14 @@ class Assets extends BaseAssets
      * field on save (unlike `extraRules()`, a `[handle => rules]` map, whose flat
      * list keys rules under numeric "phantom" fields Laravel never validates).
      *
-     * Only ASSET-AWARE rule OBJECTS are wired here — currently the minimum image
-     * dimensions rule, which resolves the selected asset reference(s) and reads
-     * their stored meta. The raw Laravel string rules `getValidationRules()` also
-     * builds (`mimetypes:`, `extensions:`, file-size `between|min|max`) are FILE
-     * rules: against an Assets field's value — an array of asset REFERENCES, never
-     * an UploadedFile — `mimetypes`/`extensions` fail `isValidFileInstance` and
-     * size rules count array items, so wiring them here would reject every valid
-     * selection. They stay unwired pending an asset-aware rewrite (UAMS-Web/uams-statamic-archive#1301);
-     * `getValidationRules()` keeps building them for callers/tests only.
+     * Only ASSET-AWARE rule OBJECTS are wired here: core's `MimetypesRule`,
+     * `MimesRule`, `MinRule` and `MaxRule` (`Statamic\Fieldtypes\Assets`), and the
+     * minimum image dimensions rule. Each resolves the selected asset reference(s)
+     * and reads the asset's stored MIME type, extension, size or meta. Raw Laravel
+     * string rules (`mimetypes:`, `extensions:`, `between|min|max`) are FILE rules:
+     * against an Assets field's value — an array of asset REFERENCES, never an
+     * UploadedFile — they fail `isValidFileInstance` and size rules count array
+     * items, so they would reject every valid selection and are never built.
      *
      * @return array<int, mixed> Laravel validation rules for this field
      */
@@ -483,13 +462,13 @@ class Assets extends BaseAssets
     }
 
     /**
-     * The subset of {@see getValidationRules()} safe to apply to an Assets field's
+     * The subset of {@see getValidationRules()} to apply to an Assets field's
      * value (an array of asset references): the asset-aware rule OBJECTS, which
-     * resolve references themselves. Raw Laravel string rules are excluded — they
-     * expect an UploadedFile and reject a reference array (see {@see rules()}).
+     * resolve references themselves, without the base string rules {@see rules()}
+     * already merges in.
      *
      * `getValidationRules()` prepends {@see parent::rules()}, which currently
-     * returns only string rules, so this yields exactly our custom rule objects.
+     * returns only string rules, so this yields exactly the asset-aware rule objects.
      * If a future base `rules()` ever returns a rule OBJECT, dedupe it against
      * `parent::rules()` here — it is already merged in {@see rules()}, so it would
      * otherwise be wired twice.
