@@ -96,42 +96,8 @@ jobs:
       # `git ls-files -- $MUTATE_PATHS`, so the full pass also leaves out every file excluded here. Each class
       # joins the weekly pass when its hardening ticket deletes its line (UAMS-Web/aether-fieldtypes#159).
       mutate-paths: >-
-        src
-        :(exclude)src/Fieldtypes/Address.php
-        :(exclude)src/Fieldtypes/Assets.php
-        :(exclude)src/Fieldtypes/Audio.php
-        :(exclude)src/Fieldtypes/Consent.php
-        :(exclude)src/Fieldtypes/Date.php
-        :(exclude)src/Fieldtypes/DateFieldSelect.php
-        :(exclude)src/Fieldtypes/Entries.php
-        :(exclude)src/Fieldtypes/Gps.php
-        :(exclude)src/Fieldtypes/Html.php
-        :(exclude)src/Fieldtypes/Lists.php
-        :(exclude)src/Fieldtypes/MaskField.php
-        :(exclude)src/Fieldtypes/Name.php
-        :(exclude)src/Fieldtypes/Option.php
-        :(exclude)src/Fieldtypes/PartialDate.php
-        :(exclude)src/Fieldtypes/Product.php
-        :(exclude)src/Fieldtypes/Replicator.php
-        :(exclude)src/Fieldtypes/Section.php
-        :(exclude)src/Fieldtypes/Signature.php
-        :(exclude)src/Fieldtypes/Terms.php
-        :(exclude)src/Fieldtypes/TermsSearchIndex.php
-        :(exclude)src/Fieldtypes/Total.php
-        :(exclude)src/Fieldtypes/Trigger.php
-        :(exclude)src/Fieldtypes/TrueFalse.php
-        :(exclude)src/Fieldtypes/Video.php
-        :(exclude)src/Rules/AssetMinimumDimensions.php
-        :(exclude)src/Rules/DateBoundary.php
-        :(exclude)src/Rules/FieldRequiredHelper.php
-        :(exclude)src/Rules/Latitude.php
-        :(exclude)src/Rules/Longitude.php
-        :(exclude)src/Rules/ReplicatorMinSets.php
-        :(exclude)src/Rules/ReplicatorRequireAtLeastOneEnabledSet.php
-        :(exclude)src/Scopes
-        :(exclude)src/Support/DateBoundaryEngine.php
-        :(exclude)src/Traits/FormBlueprintContext.php
-        :(exclude)src/Traits/PresetOptions.php
+        src/Traits/PresetOptions.php
+        src/Ownership/Claim.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
