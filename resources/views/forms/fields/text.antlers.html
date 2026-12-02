@@ -13,7 +13,7 @@
 	{{# `character_limit` wins when both it and `maxlength` are set, so the attribute is emitted once. #}}
 	{{ ( character_limit ?? maxlength ) | attribute:maxlength }}
 	{{ minlength | attribute:minlength }}
-	{{ autocomplete | attribute:autocomplete }}
+	{{ if autocomplete && autocomplete !== 'null' }}{{ autocomplete | attribute:autocomplete }}{{ /if }}
 	{{ if autocapitalize && autocapitalize !== 'null' }}{{ autocapitalize | attribute:autocapitalize }}{{ /if }}
 	{{ if autocorrect && autocorrect !== 'null' }}{{ autocorrect | attribute:autocorrect }}{{ /if }}
 	{{ if inputmode && inputmode !== 'null' }}{{ inputmode | attribute:inputmode }}{{ /if }}
