@@ -28,14 +28,29 @@ function inputMaxFieldtypes(): array
         'Month' => [Month::class, 'month', '2020-01', '2030-12'],
         'Week' => [Week::class, 'week', '2020-W01', '2030-W52'],
         'Integer' => [Integer::class, 'integer', 1, 10],
-        'Floatval' => [Floatval::class, 'floatval', 0.5, 9.5],
+        'Floatval' => [Floatval::class, 'float', 0.5, 9.5],
     ];
+}
+
+/**
+ * Build one of the four fieldtypes.
+ *
+ * @param  string  $class  Fieldtype class from the dataset
+ */
+function inputMaxFieldtype(string $class): Fieldtype
+{
+    $fieldtype = new $class;
+
+    if (! $fieldtype instanceof Fieldtype) {
+        throw new RuntimeException("{$class} is not a fieldtype");
+    }
+
+    return $fieldtype;
 }
 
 it('offers max as a visible, non-internal config field', function (string $class): void {
     // Read the max field as the Control Panel's config form receives it
-    $fieldtype = new $class;
-    $max = $fieldtype->configFields()->get('max');
+    $max = inputMaxFieldtype($class)->configFields()->get('max');
 
     expect($max)->toBeInstanceOf(Field::class);
 
@@ -49,12 +64,10 @@ it('offers max as a visible, non-internal config field', function (string $class
 
 it('passes a configured max and min through to the Control Panel component', function (string $class, string $handle, string|int|float $min, string|int|float $max): void {
     // Bind the fieldtype to a field with both bounds set
-    /** @var Fieldtype $fieldtype */
-    $fieldtype = new $class;
+    $fieldtype = inputMaxFieldtype($class);
     $fieldtype->setField(new Field('bounded', ['type' => $handle, 'min' => $min, 'max' => $max]));
 
-    /** @var array<string, mixed> $config */
-    $config = $fieldtype->preload()['config'];
+    $config = mustBeArray(mustBeArray($fieldtype->preload(), 'the preload payload')['config'] ?? null, 'the preload config');
 
     expect($config['max'] ?? null)->toBe($max)
         ->and($config['min'] ?? null)->toBe($min);
