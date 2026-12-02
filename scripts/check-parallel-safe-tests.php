@@ -94,6 +94,10 @@ const ALLOWLIST = [
         'rules' => ['A'],
         'reason' => 'The fake disk is rerooted to a path carrying uniqid(), so no other worker fakes or cleans the same directory.',
     ],
+    'tests/Integration/Scopes/AssetsByFileTypeScopeTest.php' => [
+        'rules' => ['A'],
+        'reason' => 'The fake disk is rerooted to a path carrying uniqid(), so no other worker fakes or cleans the same directory.',
+    ],
 ];
 
 /**
