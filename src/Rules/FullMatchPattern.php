@@ -39,7 +39,10 @@ class FullMatchPattern extends BaseValidationRule
      */
     public function expression(): string
     {
-        // Escape the delimiter, passing each backslash escape through as a pair
+        // Escape the delimiter, passing each backslash escape through as a pair.
+        // The callback pattern is a constant that always compiles, so the call never returns null
+        // and the cast only narrows string|null for static analysis.
+        // @pest-mutate-ignore: RemoveStringCast
         $escaped = (string) \preg_replace_callback(
             '/\\\\.|~/s',
             static fn (array $match): string => $match[0] === '~' ? '\~' : $match[0],

@@ -448,7 +448,7 @@ class Phone extends Fieldtype
 
         // Read the configured pattern and the preset's own default pattern
         $pattern = $this->config('pattern');
-        $presetDefault = data_get($this->getPresets(), 'options.'.(\is_string($preset) ? $preset : '').'.config.pattern');
+        $presetDefault = data_get($this->getPresets(), ['options', $preset, 'config', 'pattern']);
 
         // Add the full-match rule when a pattern is set and is not the preset default
         if ($pattern !== $presetDefault) {

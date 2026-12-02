@@ -62,6 +62,8 @@ it('fails an invalid pattern with a clear message and logs it', function (): voi
         fn (string $message, array $context): bool => str_contains($message, 'not a valid regular expression')
             && $context['attribute'] === 'code'
             && $context['pattern'] === '[a-'
+            && is_string($context['error'])
+            && $context['error'] !== ''
     );
 
     expect(fullMatchPatternMessages('[a-', 'abc'))->toBe([__('aether-fieldtypes::validation.pattern_invalid')]);
