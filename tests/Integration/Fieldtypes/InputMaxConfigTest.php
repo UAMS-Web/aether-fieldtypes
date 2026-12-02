@@ -16,7 +16,8 @@ use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Week;
 /**
  * Tests that the `max` option of the Input trait is offered and reaches the Control Panel
  * component for the four fieldtypes a maximum bounds (UAMS-Web/aether-fieldtypes#126 decided
- * it is not internal), and stays out of preload on a fieldtype that hides it.
+ * it is not internal), and that `min` and `max` stay out of preload on a fieldtype that
+ * hides them.
  *
  * @command  vendor/bin/pest tests/Integration/Fieldtypes/InputMaxConfigTest.php
  */
@@ -77,14 +78,15 @@ it('passes a configured max and min through to the Control Panel component', fun
         ->and($config['min'] ?? null)->toBe($min);
 })->with(fn (): array => inputMaxFieldtypes());
 
-it('keeps max out of preload on a fieldtype that hides it', function (string $class, string $handle): void {
-    // Bind a fieldtype that hides max to a field that sets it anyway
+it('keeps min and max out of preload on a fieldtype that hides them', function (string $class, string $handle): void {
+    // Bind a fieldtype that hides both bounds to a field that sets them anyway
     $fieldtype = inputMaxFieldtype($class);
-    $fieldtype->setField(new Field('bounded', ['type' => $handle, 'max' => 9]));
+    $fieldtype->setField(new Field('bounded', ['type' => $handle, 'min' => 1, 'max' => 9]));
 
     $config = mustBeArray(mustBeArray($fieldtype->preload(), 'the preload payload')['config'] ?? null, 'the preload config');
 
-    expect($config)->not->toHaveKey('max');
+    expect($config)->not->toHaveKey('max')
+        ->and($config)->not->toHaveKey('min');
 })->with([
     'Hidden' => [Hidden::class, 'hidden'],
     'Identifier' => [Identifier::class, 'identifier'],

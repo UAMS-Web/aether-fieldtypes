@@ -96,6 +96,7 @@ it('takes every attribute a builder leaves open from the override, and only the 
         'autocomplete.options',
         'autocorrect.internal_when_hidden',
         'inputmode.internal_when_hidden',
+        'min.internal_when_hidden',
         'minlength.internal_when_hidden',
         'max.internal_when_hidden',
         'maxlength.internal_when_hidden',
