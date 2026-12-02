@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Fieldtypes\Fieldtypes;
 
 use Statamic\Fields\Fieldtype;
+use UAMSWeb\Aether\Fieldtypes\Rules\FullMatchPattern;
 use UAMSWeb\Aether\Fieldtypes\Traits\Input;
 
 /**
@@ -71,6 +72,25 @@ class Username extends Fieldtype
     public function component(): string
     {
         return 'custom_text';
+    }
+
+    /**
+     * Provide validation rules for field content validation.
+     *
+     * A configured `pattern` is enforced on the server as a full-value match, so a
+     * direct POST cannot bypass the browser's `pattern` attribute. An invalid pattern
+     * fails validation with a clear message rather than passing.
+     *
+     * @return list<FullMatchPattern> Validation rules (Laravel format)
+     */
+    #[\Override]
+    public function rules(): array
+    {
+        // Enforce the configured pattern against the whole value
+        return $this->getInputValidationRules(
+            null,
+            ['pattern' => $this->config('pattern')]
+        );
     }
 
     /**

@@ -40,6 +40,7 @@ The keys in `validation.php` that are not used by a class in `src/Rules/` are:
 | `Longitude` | `validation.decimal_valid`, `validation.longitude` | `Gps` fieldtype (`<handle>.lng`) |
 | `InternationalPhone` | `validation.international_phone` | `Phone` fieldtype, `tel` preset |
 | `NationalPhone` | `validation.national_phone.with_example`, `validation.national_phone.generic` | `Phone` fieldtype, `tel-national` preset |
+| `FullMatchPattern` | `validation.pattern_mismatch`, `validation.pattern_invalid` | `Password`, `Username` and `Phone` fieldtypes, when `pattern` is set. The whole value has to match; an invalid pattern fails with `pattern_invalid` and is logged. See [Fieldtypes: text and numbers](Fieldtypes-text-and-numbers.md) |
 | `IdentifierRegex` | the message passed to the constructor | `Identifier` fieldtype, `regex` rules |
 | `DateBoundary` | `validation.date_boundary.on_or_after`, `.on_or_before`, `.weekday_not_allowed`, `.period_unavailable` | `Date` fieldtype, when a boundary is configured |
 | `AssetMinimumDimensions` | `validation.asset_minimum_dimensions.width`, `.height`, `.both` | `Assets` fieldtype, when `min_width` or `min_height` is set on an images-only field |
@@ -48,7 +49,7 @@ The keys in `validation.php` that are not used by a class in `src/Rules/` are:
 
 ## BaseValidationRule
 
-`BaseValidationRule` is the abstract parent of `ZipCode`, `SmsShortCode`, `Latitude` and `Longitude`. It implements Laravel's `ValidationRule` and makes `validate()` final. A child implements only `validateValue(string $attribute, string $value, Closure $fail)`.
+`BaseValidationRule` is the abstract parent of `ZipCode`, `SmsShortCode`, `FullMatchPattern`, `Latitude` and `Longitude`. It implements Laravel's `ValidationRule` and makes `validate()` final. A child implements only `validateValue(string $attribute, string $value, Closure $fail)`.
 
 Before the child runs, `validate()` prepares the value:
 

@@ -54,6 +54,10 @@ return [
         'min_sets_instructions' => 'Set a minimum number of sets.',
     ],
 
+    'pattern_invalid' => 'The pattern configured for this field is not a valid regular expression, so the value cannot be checked.',
+
+    'pattern_mismatch' => 'The value does not match the required format.',
+
     'range' => [
         'step' => 'The value must be a multiple of :step counted from the minimum.',
     ],
