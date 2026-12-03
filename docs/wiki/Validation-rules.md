@@ -1,4 +1,4 @@
-Written against v0.5.0.
+Written against v0.5.1.
 
 The validation rules in `src/Rules/` (namespace `UAMSWeb\Aether\Fieldtypes\Rules`) and the `AssetsByFileSize` and `AssetsByFileType` query scopes. Each fieldtype attaches its own rules from its `rules()` or `extraRules()` method, so a blueprint author gets them without configuring a rule by hand. This page records what each rule checks, what it is constructed with, where its message comes from, and which fieldtype uses it. For the fieldtypes themselves, see [Fieldtypes: text and numbers](Fieldtypes-text-and-numbers.md), [Fieldtypes: choices](Fieldtypes-choices.md), [Fieldtypes: dates and times](Fieldtypes-dates-and-times.md) and [Fieldtypes: composite, media and layout](Fieldtypes-composite-media-and-layout.md).
 

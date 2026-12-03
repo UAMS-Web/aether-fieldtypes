@@ -1,4 +1,4 @@
-Written against v0.5.0. Statamic behavior is named with the version it was read at.
+Written against v0.5.1. Statamic behavior is named with the version it was read at.
 
 This page records why the add-on's fieldtypes are shaped the way they are, and how they relate to Statamic's own fieldtypes and to the form fieldtypes that Statamic 6.44 adds. The per-fieldtype reference (handles, options, stored values, partials) stays on the fieldtype pages; this page links to it rather than repeating it.
 
@@ -35,7 +35,7 @@ The fieldtype pages are the reference for each row; the table only shows where e
 
 **The same aim extends to the element's other attributes, where an attribute is applicable, reasonable and feasible to support.** That is why the shared schema carries options such as `minlength`, `maxlength`, `pattern`, `min`, `max`, `step`, `inputmode`, `autocomplete`, `autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint` and the global attributes, and why many of them are hidden on a given fieldtype: an attribute that does not apply to a fieldtype's input type, or that the fieldtype sets itself, is not offered there.
 
-An option that a fieldtype offers reaches the Control Panel input. `autocapitalize`, `autocorrect`, `inputmode`, `minlength`, `max`, `maxlength` and `pattern` are flagged `internal_when_hidden` in the schema: their values are removed before they reach the component only on a fieldtype that hides the option, so a value left in a blueprint for a hidden option has no effect.
+An option that a fieldtype offers reaches the Control Panel input. `autocapitalize`, `autocorrect`, `inputmode`, `min`, `minlength`, `max`, `maxlength` and `pattern` are flagged `internal_when_hidden` in the schema: their values are removed before they reach the component only on a fieldtype that hides the option, so a value left in a blueprint for a hidden option has no effect.
 
 The shared config schema (`src/Traits/DefinesInputConfigFields.php`) is written against 22 input types: each attribute option carries an `if` condition naming the input types it applies to, and across those conditions the schema names `button`, `checkbox`, `color`, `date`, `datetime-local`, `email`, `file`, `hidden`, `image`, `month`, `number`, `password`, `radio`, `range`, `reset`, `search`, `submit`, `tel`, `text`, `time`, `url` and `week`. So an option such as `minlength` shows only on fieldtypes whose input type it applies to.
 
