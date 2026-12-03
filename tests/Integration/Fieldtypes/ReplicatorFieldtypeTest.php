@@ -535,3 +535,19 @@ it('seeds no value for a subfield with an empty handle', function (): void {
 
     expect($templates[0]['set_values'])->toBe('{&quot;name&quot;:null}');
 });
+
+it('renders a subfield with no handle under an empty bracket and seeds no value for it', function (): void {
+    $data = replicatorRenderable(replicatorFieldtypeWithConfig(['sets' => ['main' => ['sets' => ['contact' => ['fields' => [
+        ['handle' => null, 'field' => ['type' => 'text']],
+        ['handle' => 'name', 'field' => ['type' => 'text']],
+    ]]]]]]));
+
+    /** @var array<int, array{fields: array<int, array{name: string}>, set_values: string}> $templates */
+    $templates = $data['replicator_set_templates'];
+
+    expect(array_column($templates[0]['fields'], 'name'))->toBe([
+        'referrals['.Replicator::INDEX_TOKEN.'][]',
+        'referrals['.Replicator::INDEX_TOKEN.'][name]',
+    ])
+        ->and($templates[0]['set_values'])->toBe('{&quot;name&quot;:null}');
+});
