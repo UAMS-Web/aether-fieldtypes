@@ -118,6 +118,8 @@ class AssetsByFileSize extends Scope
                 $bytes = $this->parseBytes(substr($suffix, 4));
 
                 // Keep the largest minimum (the tightest lower bound).
+                // Equivalent: an equal minimum assigns the value already held.
+                // @pest-mutate-ignore: GreaterToGreaterOrEqual
                 if ($bytes !== null && ($minBytes === null || $bytes > $minBytes)) {
                     $minBytes = $bytes;
                 }
@@ -132,6 +134,8 @@ class AssetsByFileSize extends Scope
                 $bytes = $this->parseBytes(substr($suffix, 4));
 
                 // Keep the smallest maximum (the tightest upper bound).
+                // Equivalent: an equal maximum assigns the value already held.
+                // @pest-mutate-ignore: SmallerToSmallerOrEqual
                 if ($bytes !== null && ($maxBytes === null || $bytes < $maxBytes)) {
                     $maxBytes = $bytes;
                 }
@@ -150,8 +154,8 @@ class AssetsByFileSize extends Scope
      */
     private function parseBytes(string $fragment): ?int
     {
-        // Reject anything that is not a run of digits (no signs, dots, or units).
-        if ($fragment === '' || ! ctype_digit($fragment)) {
+        // Reject anything that is not a run of digits (no signs, dots, or units; ctype_digit() rejects '' too).
+        if (! ctype_digit($fragment)) {
             // Signal an unusable fragment.
             return null;
         }
@@ -202,21 +206,10 @@ class AssetsByFileSize extends Scope
                 continue;
             }
 
-            // Extract the suffix portion from the query scope.
-            $suffix = substr($queryScope, \strlen($prefix));
-
-            // Check if the suffix is empty.
-            if ($suffix === '') {
-                // Skip empty suffixes.
-                continue;
-            }
-
-            // Add the lowercased suffix to the collection.
-            $suffixes[] = strtolower($suffix);
+            // Add the lowercased suffix to the collection (an empty one matches neither bound
+            // marker, and a repeated one cannot change the tightest bound).
+            $suffixes[] = strtolower(substr($queryScope, \strlen($prefix)));
         }
-
-        // Dedupe suffixes for stable parsing.
-        $suffixes = array_values(array_unique($suffixes));
 
         // Clean up variables to free up memory.
         unset(

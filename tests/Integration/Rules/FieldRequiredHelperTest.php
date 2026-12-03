@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use UAMSWeb\Aether\Fieldtypes\Rules\FieldRequiredHelper;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\FieldRequiredHelperWithLooseEvaluator;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\FieldRequiredHelperWithoutEvaluator;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\FieldRequiredHelperWithScopelessEvaluator;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\LooseAnswerEvaluator;
 
 /**
  * Behavior of UAMSWeb\Aether\Fieldtypes\Rules\FieldRequiredHelper's "is field required?" helpers shared
@@ -174,14 +176,38 @@ it('reads no rules when the field has no validate config', function (): void {
 
 it('refuses to guess a condition when the form settings add-on is missing', function (): void {
     expect(fn (): bool => FieldRequiredHelperWithoutEvaluator::sometimesConditionMet(['if' => ['status' => 'open']], ['status' => 'open'], 'field'))
-        ->toThrow(LogicException::class, 'needs the form settings add-on (uams-web/aether-form-settings)');
+        ->toThrow(LogicException::class, 'Evaluating a field condition needs the form settings add-on (uams-web/aether-form-settings), which provides No\Such\Evaluator.');
 });
 
 it('refuses an evaluator class that cannot evaluate', function (): void {
     expect(fn (): bool => FieldRequiredHelperWithScopelessEvaluator::sometimesConditionMet(['if' => ['status' => 'open']], ['status' => 'open'], 'field'))
-        ->toThrow(LogicException::class, 'no longer offers passes()');
+        ->toThrow(LogicException::class, 'UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\ScopelessEditingScope no longer offers passes(), which the required check reads.');
 });
 
 it('reads a field with no condition without needing the evaluator', function (): void {
     expect(FieldRequiredHelperWithoutEvaluator::sometimesConditionMet(['validate' => ['required']], [], 'field'))->toBeTrue();
 });
+
+it('lists every required rule prefix', function (): void {
+    expect(FieldRequiredHelper::REQUIRED_RULE_PREFIXES)->toBe([
+        'required',
+        'required_if',
+        'required_unless',
+        'required_if_accepted',
+        'required_if_declined',
+        'required_with',
+        'required_with_all',
+        'required_without',
+        'required_without_all',
+        'required_array',
+    ]);
+});
+
+it('reads an evaluator answer that is not a boolean as one', function (mixed $answer, bool $met): void {
+    LooseAnswerEvaluator::$answer = $answer;
+
+    expect(FieldRequiredHelperWithLooseEvaluator::sometimesConditionMet(['if' => ['status' => 'open']], ['status' => 'open'], 'field'))->toBe($met);
+})->with([
+    'a truthy answer' => [1, true],
+    'a falsy answer' => [0, false],
+]);

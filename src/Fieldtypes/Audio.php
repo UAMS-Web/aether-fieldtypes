@@ -34,6 +34,9 @@ class Audio extends BaseVideo
      *
      * @var array<string> Search keywords used to find this fieldtype in the Control Panel
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FieldtypePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $keywords = [
         'audio',
         'sound',

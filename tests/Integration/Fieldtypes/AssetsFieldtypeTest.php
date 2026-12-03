@@ -264,6 +264,7 @@ it('converts the file size bounds from decimal megabytes to the KiB core compare
     'a zero maximum is unset' => [['max_file_size' => '0'], []],
     'a negative maximum is unset' => [['max_file_size' => -1], []],
     'non-numeric bounds' => [['min_file_size' => 'small', 'max_file_size' => null], []],
+    'bounds with a leading number and a unit' => [['min_file_size' => '1MB', 'max_file_size' => '5MB'], []],
 ]);
 
 it('checks image dimensions only when a minimum is set and the field takes images alone', function (array $config, ?array $dimensions): void {
@@ -399,4 +400,14 @@ it('adds the file type and size scopes to the preload config', function (array $
     'a blank type before a real one' => [['file_type_restrictions' => 'mime_types', 'mime_types' => ['', 'image/png']], ['assets_by_file_type', 'assets_by_file_type_image_png']],
     'an unknown type before a real one' => [['file_type_restrictions' => 'mime_types', 'mime_types' => ['image/x-not-real', 'image/png']], ['assets_by_file_type', 'assets_by_file_type_image_png']],
     'a type and a size' => [['file_type_restrictions' => 'mime_categories', 'mime_categories' => ['video'], 'max_file_size' => 5], ['assets_by_file_type', 'assets_by_file_type_video', 'assets_by_file_size', 'assets_by_file_size_max_5000000']],
+]);
+
+it('passes the accept attribute to the public form', function (array $config, ?string $accept): void {
+    /** @var array<string, mixed> $typedConfig */
+    $typedConfig = $config;
+
+    expect(assetsFieldtype($typedConfig)->extraRenderableFieldData())->toBe(['accept_attribute' => $accept]);
+})->with([
+    'a category' => [['file_type_restrictions' => 'mime_categories', 'mime_categories' => ['image']], 'image/*'],
+    'no restriction' => [[], null],
 ]);

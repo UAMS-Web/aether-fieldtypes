@@ -214,6 +214,9 @@ final class DateBoundary implements DataAwareRule, ValidationRule
         $displayTimezone = config('statamic.system.display_timezone');
         $appTimezone = config('app.timezone');
 
+        // Coverage attributes no line to the match subject, so it reports this uncovered although
+        // tests/Integration/Fieldtypes/DateBoundaryValidationTest.php reads every arm.
+        // @pest-mutate-ignore: TrueToFalse
         return match (true) {
             \is_string($displayTimezone) && $displayTimezone !== '' => $displayTimezone,
             \is_string($appTimezone) && $appTimezone !== '' => $appTimezone,

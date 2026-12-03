@@ -172,3 +172,33 @@ it('apply ignores handles for a different scope prefix', function (): void {
         ]
     );
 });
+
+it('applies exactly the bounds the handles encode', function (mixed $queryScopes, array $expected): void {
+    $calls = [];
+    /** @var QueryBuilder&MockInterface $query */
+    $query = Mockery::mock(QueryBuilder::class);
+    $query->shouldReceive('where')->andReturnUsing(function (mixed ...$arguments) use (&$calls, $query): QueryBuilder {
+        $calls[] = $arguments;
+
+        return $query;
+    });
+
+    (new AssetsByFileSize)->apply($query, ['queryScopes' => $queryScopes]);
+
+    expect($calls)->toBe($expected);
+})->with([
+    'a minimum' => [['assets_by_file_size_min_1000000'], [['size', '>=', 1_000_000]]],
+    'a maximum' => [['assets_by_file_size_max_10000000'], [['size', '<=', 10_000_000]]],
+    'a larger minimum first' => [['assets_by_file_size_min_2000000', 'assets_by_file_size_min_1000000'], [['size', '>=', 2_000_000]]],
+    'a smaller maximum first' => [['assets_by_file_size_max_5000000', 'assets_by_file_size_max_10000000'], [['size', '<=', 5_000_000]]],
+    'a bound after an unusable one' => [['assets_by_file_size_min_abc', 'assets_by_file_size_min_7'], [['size', '>=', 7]]],
+    'a bound after another scope' => [['assets_by_file_type_image', 'assets_by_file_size_min_7'], [['size', '>=', 7]]],
+    'a bound after a value that is not a string' => [[5, 'assets_by_file_size_max_7'], [['size', '<=', 7]]],
+    'a bound after the bare prefix' => [['assets_by_file_size_', 'assets_by_file_size_max_7'], [['size', '<=', 7]]],
+    'an upper-case marker' => [['assets_by_file_size_MIN_7'], [['size', '>=', 7]]],
+    'one handle as a string' => ['assets_by_file_size_min_7', [['size', '>=', 7]]],
+    'a 19-digit bound below the largest integer' => [['assets_by_file_size_max_1000000000000000000'], [['size', '<=', 1_000_000_000_000_000_000]]],
+    'the largest integer' => [['assets_by_file_size_max_9223372036854775807'], [['size', '<=', PHP_INT_MAX]]],
+    'a 19-digit bound past the largest integer' => [['assets_by_file_size_max_9223372036854775808'], []],
+    'a bound with a sign' => [['assets_by_file_size_max_-5'], []],
+]);

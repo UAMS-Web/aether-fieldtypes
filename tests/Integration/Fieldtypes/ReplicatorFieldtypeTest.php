@@ -8,6 +8,8 @@ use Illuminate\Support\ViewErrorBag;
 use Statamic\Facades\Form;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Replicator;
+use UAMSWeb\Aether\Fieldtypes\Rules\ReplicatorMinSets;
+use UAMSWeb\Aether\Fieldtypes\Rules\ReplicatorRequireAtLeastOneEnabledSet;
 
 /**
  * Unit tests for the custom Replicator fieldtype (UAMSWeb\Aether\Fieldtypes\Fieldtypes\Replicator).
@@ -238,6 +240,14 @@ it('coerces each row enabled flag to a boolean when rebuilding rows (#675)', fun
     'boolean false' => [false, false],
     'boolean true' => [true, true],
     'string false' => ['false', false],
+    'string no' => ['no', false],
+    'string off in capitals with spaces' => [' OFF ', false],
+    'string off' => ['off', false],
+    'an empty string' => ['', false],
+    'string 00, which is not an off value' => ['00', true],
+    'string yes' => ['yes', true],
+    'integer 0' => [0, false],
+    'integer 1' => [1, true],
 ]);
 
 it('defaults a row with no enabled key to enabled', function (): void {
@@ -377,4 +387,151 @@ it('keeps reading old input for a replicator rendered with no form (#224)', func
     $rows = $data['replicator_rows'];
     expect($rows[0]['enabled'])->toBeFalse()
         ->and($rows[0]['set_values'])->toContain('Submitted');
+});
+
+/**
+ * Build a Replicator fieldtype over the given field config, merged into a one-set replicator.
+ *
+ * @param  array<string, mixed>  $config
+ */
+function replicatorFieldtypeWithConfig(array $config): Replicator
+{
+    $field = new Field('referrals', array_merge([
+        'type' => 'replicator',
+        'sets' => ['main' => ['sets' => ['contact' => ['display' => 'Contact', 'fields' => [
+            ['handle' => 'name', 'field' => ['type' => 'text']],
+        ]]]]],
+    ], $config));
+
+    /** @var Replicator $fieldtype */
+    $fieldtype = (new Replicator)->setField($field);
+
+    return $fieldtype;
+}
+
+it('declares the minimum sets setting whole', function (): void {
+    $method = new ReflectionMethod(Replicator::class, 'configFieldItems');
+    /** @var array<int, array<string, mixed>> $config */
+    $config = $method->invoke(new Replicator);
+    $section = array_find($config, fn (array $section): bool => ($section['display'] ?? null) === __('Boundaries & Limits'));
+
+    expect(data_get($section, 'fields.min_sets'))->toBe([
+        'display' => __('Minimum Sets'),
+        'instructions' => __('aether-fieldtypes::validation.replicator.min_sets_instructions'),
+        'type' => 'integer',
+    ]);
+});
+
+it('adds the set rules a required field and its minimum ask for', function (array $config, array $expected): void {
+    /** @var array<string, mixed> $typedConfig */
+    $typedConfig = $config;
+
+    $rules = replicatorFieldtypeWithConfig($typedConfig)->rules();
+    $added = array_values(array_map(fn (object $rule): string => $rule::class, array_filter($rules, is_object(...))));
+
+    expect($added)->toBe($expected);
+})->with([
+    'nothing' => [[], []],
+    'required' => [['validate' => ['required']], [ReplicatorRequireAtLeastOneEnabledSet::class]],
+    'a minimum of 2' => [['min_sets' => 2], [ReplicatorMinSets::class]],
+    'required with a minimum of 2' => [['validate' => ['required'], 'min_sets' => 2], [ReplicatorRequireAtLeastOneEnabledSet::class, ReplicatorMinSets::class]],
+    'a minimum of 1' => [['min_sets' => 1], [ReplicatorMinSets::class]],
+    'a minimum of 0' => [['min_sets' => 0], []],
+    'a minimum that is not a number' => [['min_sets' => 'abc'], []],
+    'a minimum that is not scalar' => [['min_sets' => [5]], []],
+]);
+
+it('stores each row enabled flag as a boolean, leaving a row without one alone', function (string $method): void {
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = replicatorFieldtypeWithConfig([])->{$method}([
+        ['type' => 'contact', 'enabled' => '0', 'name' => 'Ada'],
+        ['type' => 'contact', 'enabled' => '1', 'name' => 'Bo'],
+        ['type' => 'contact', 'name' => 'Cy'],
+    ]);
+
+    expect($rows[0]['enabled'])->toBeFalse()
+        ->and($rows[1]['enabled'])->toBeTrue()
+        ->and($rows[2])->not->toHaveKey('enabled');
+})->with(['process', 'preProcessValidatable']);
+
+it('renders the rows and set templates whole, with each subfield in the form', function (): void {
+    $data = replicatorFieldtypeWithValue([
+        ['type' => 'contact', 'enabled' => '1', 'name' => 'Ada/é'],
+    ], 'contact')->preProcessTagRenderable(['kept' => true], fn (Field $child): array => [
+        'name' => $child->handle(),
+        'form' => $child->form()?->handle(),
+    ]);
+
+    expect($data)->toBe([
+        'kept' => true,
+        'replicator_rows' => [[
+            'type' => 'contact',
+            'enabled' => true,
+            'index' => 0,
+            'fields' => [['name' => 'referrals[0][name]', 'form' => 'contact']],
+            'set_values' => '{&quot;name&quot;:&quot;Ada/é&quot;}',
+        ]],
+        'replicator_set_templates' => [[
+            'type' => 'contact',
+            'display' => 'Contact',
+            'fields' => [['name' => 'referrals[REPLICATORSETINDEX][name]', 'form' => 'contact']],
+            'set_values' => '{&quot;name&quot;:null}',
+        ]],
+        'replicator_min_sets' => 0,
+        'replicator_index_token' => Replicator::INDEX_TOKEN,
+    ]);
+});
+
+it('leaves the data alone for a field with no handle', function (): void {
+    /** @var Replicator $fieldtype */
+    $fieldtype = (new Replicator)->setField(new Field(null, ['type' => 'replicator']));
+
+    expect($fieldtype->preProcessTagRenderable(['kept' => true], fn (Field $child): array => []))->toBe(['kept' => true]);
+});
+
+it('names each set template from its display, or from its handle', function (): void {
+    $data = replicatorRenderable(replicatorFieldtypeWithConfig(['sets' => ['main' => ['sets' => [
+        'contact_card' => ['fields' => []],
+        '42' => ['fields' => []],
+        'seven' => ['display' => 7, 'fields' => []],
+    ]]]]));
+
+    /** @var array<int, array<string, mixed>> $templates */
+    $templates = $data['replicator_set_templates'];
+
+    // Core's flattenedSetsConfig() flattens the groups with flatMap(), which renumbers a numeric
+    // set handle from 0; the template still reads it as a string.
+    expect(array_map(fn (array $template): array => [$template['type'], $template['display']], $templates))
+        ->toBe([['contact_card', 'ContactCard'], ['0', '0'], ['seven', '7']]);
+});
+
+it('passes the minimum sets to the template as a non-negative integer', function (mixed $minSets, int $expected): void {
+    expect(replicatorRenderable(replicatorFieldtypeWithConfig(['min_sets' => $minSets]))['replicator_min_sets'])->toBe($expected);
+})->with([
+    'a numeric string' => ['3', 3],
+    'a negative number' => [-2, 0],
+    'zero' => [0, 0],
+    'not a number' => ['abc', 0],
+    'unset' => [null, 0],
+]);
+
+it('gives each nesting depth its own index token', function (string $handle, string $token): void {
+    expect(Replicator::indexTokenFor($handle))->toBe($token);
+})->with([
+    'top level' => ['blocks', Replicator::INDEX_TOKEN],
+    'one bracket' => ['blocks[0]', Replicator::INDEX_TOKEN],
+    'one level down' => ['blocks[0][items]', 'REPLICATOR-NESTED-1-INDEX'],
+    'two levels down' => ['blocks[0][items][1][rows]', 'REPLICATOR-NESTED-2-INDEX'],
+]);
+
+it('seeds no value for a subfield with an empty handle', function (): void {
+    $data = replicatorRenderable(replicatorFieldtypeWithConfig(['sets' => ['main' => ['sets' => ['contact' => ['fields' => [
+        ['handle' => '', 'field' => ['type' => 'text']],
+        ['handle' => 'name', 'field' => ['type' => 'text']],
+    ]]]]]]));
+
+    /** @var array<int, array{set_values: string}> $templates */
+    $templates = $data['replicator_set_templates'];
+
+    expect($templates[0]['set_values'])->toBe('{&quot;name&quot;:null}');
 });

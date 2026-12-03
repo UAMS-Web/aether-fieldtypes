@@ -1,6 +1,12 @@
 {
     "findings": [
         {
+            "path": "src/Fieldtypes/Audio.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=5"
+        },
+        {
             "path": "src/Fieldtypes/CssSelector.php",
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
