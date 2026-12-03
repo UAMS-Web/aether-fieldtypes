@@ -29,4 +29,14 @@ final readonly class Claim
         public string $kind,
         public string $name,
     ) {}
+
+    /**
+     * Scratch only: an untested method whose mutants must survive.
+     *
+     * @param  int  $value  Any integer.
+     */
+    public function scratchSurvivor(int $value): int
+    {
+        return $value + 1;
+    }
 }
