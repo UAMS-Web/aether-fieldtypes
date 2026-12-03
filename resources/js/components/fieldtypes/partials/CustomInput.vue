@@ -97,6 +97,7 @@ import IMaskMixin from '../mixins/IMaskMixin.js';
 // engine at `resources/js/calculation-engine.js`. Anything that's not Vue
 // reactivity glue should live in this lib, not inlined here.
 import * as Calc from '../../../lib/calculation.js';
+import { inputAttrsFromConfig } from '../../../lib/input-config-attrs.js';
 
 export default {
 	inheritAttrs: false,
@@ -325,15 +326,8 @@ export default {
 					fromAttrs[key] = attrs[key];
 				}
 			}
-			const fromConfig = {};
-			if (this.config?.maxlength != null) fromConfig.maxlength = this.config.maxlength;
-			if (this.config?.autocomplete != null) fromConfig.autocomplete = this.config.autocomplete;
-			// Keys the Control Panel offers and PHP preload passes through (`internal_when_hidden`
-			// in DefinesInputConfigFields.php); a fieldtype that hides one has it stripped from
-			// preload, so it is never set here.
-			['minlength', 'pattern', 'autocapitalize', 'autocorrect', 'inputmode'].forEach((key) => {
-				if (this.config?.[key] != null && this.config[key] !== '') fromConfig[key] = this.config[key];
-			});
+			// Attributes the field config sets, `min` and `max` only on the types they apply to
+			const fromConfig = inputAttrsFromConfig(this.config, this.type);
 			const raw = this.inputAttrs;
 			const normalized = typeof raw === 'string'
 				? raw.split(' ').filter((a) => a.length > 0).reduce((acc, a) => ({ ...acc, [a]: true }), {})

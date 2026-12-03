@@ -800,6 +800,7 @@ trait DefinesInputConfigFields
             'if' => [
                 'input_type' => 'contains_any date,datetime-local,month,number,range,time,week',
             ],
+            'internal_when_hidden' => true, // Stripped from preload only where a fieldtype hides this field
             'validate' => $overrides['min']['validate'] ?? null,
             'section' => 'constraints',
         ], 'minlength' => [
