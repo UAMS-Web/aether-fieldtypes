@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Fieldtypes\Fieldtypes;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\ViewErrorBag;
 use Statamic\Contracts\Forms\Form as FormContract;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
@@ -217,6 +218,24 @@ class Replicator extends BaseReplicator
     }
 
     /**
+     * Whether this render may read old input for the rows.
+     *
+     * True with no form, and for a form whose error bag (`form.{handle}`, the bag Statamic's form tag
+     * reads) holds errors, matching {@see RendersForms::getRenderableField()}. A form that was not
+     * the one submitted renders its bound rows instead.
+     */
+    private function readsOldInput(?FormContract $form): bool
+    {
+        if (! $form instanceof FormContract) {
+            return true;
+        }
+
+        $errors = session('errors');
+
+        return $errors instanceof ViewErrorBag && $errors->getBag('form.'.$form->handle())->isNotEmpty();
+    }
+
+    /**
      * Expose the data the public-form replicator template needs to render sets and add new ones (UAMS-Web/uams-statamic-archive#675).
      *
      * Statamic renders composite form fields by handing the fieldtype a callback that produces a
@@ -285,9 +304,14 @@ class Replicator extends BaseReplicator
                 ->all();
         };
 
-        // Existing rows: prefer old input (validation-error re-render) over any bound value.
+        // Existing rows: prefer old input (validation-error re-render) over any bound value, but only
+        // for the form that was submitted. Mirrors `RendersForms::getRenderableField()` at
+        // statamic/cms 6.43.2: a field with no form reads old input as before, and a field in a form
+        // reads it only when that form's error bag has errors, so a failed submission of one form
+        // does not fill the rows of another form that shares the handle.
         $bound = $field->value();
-        $value = old($handle, \is_array($bound) ? $bound : null);
+        $boundRows = \is_array($bound) ? $bound : null;
+        $value = $this->readsOldInput($form) ? old($handle, $boundRows) : $boundRows;
 
         $data['replicator_rows'] = collect(\is_array($value) ? $value : [])
             ->values()

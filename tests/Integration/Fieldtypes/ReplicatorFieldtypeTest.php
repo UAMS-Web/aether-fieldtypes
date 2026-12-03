@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+use Statamic\Facades\Form;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Replicator;
 
@@ -181,8 +184,9 @@ it('does not enforce min sets when field not required', function (): void {
  * Build a configured Replicator fieldtype (one `contact` set type) with the given bound value.
  *
  * @param  array<int, array<string, mixed>>  $value
+ * @param  string|null  $formHandle  Handle of the form the field belongs to, or null for a field with no form.
  */
-function replicatorFieldtypeWithValue(array $value): Replicator
+function replicatorFieldtypeWithValue(array $value, ?string $formHandle = null): Replicator
 {
     $config = [
         'type' => 'replicator',
@@ -199,6 +203,10 @@ function replicatorFieldtypeWithValue(array $value): Replicator
 
     $field = new Field('referrals', $config);
     $field->setValue($value);
+
+    if ($formHandle !== null) {
+        $field->setForm(Form::make($formHandle));
+    }
 
     /** @var Replicator $fieldtype */
     $fieldtype = (new Replicator)->setField($field);
@@ -291,4 +299,82 @@ it('seeds a multi-valued choice subfield as an empty list in each set scope (#26
     // A value the row already carries is kept, and only an absent one takes the empty list.
     expect(json_decode(html_entity_decode($rows[0]['set_values']), true))
         ->toBe(['name' => null, 'pets' => ['cat'], 'tags' => [], 'size' => null]);
+});
+
+/**
+ * Put a failed submission in the session: old input for `referrals`, and errors in one form's bag.
+ *
+ * @param  array<int, array<string, mixed>>  $rows
+ */
+function flashFailedReplicatorSubmission(array $rows, string $failedFormHandle): void
+{
+    request()->setLaravelSession(app('session.store'));
+    session()->put('_old_input', ['referrals' => $rows]);
+    session()->put('errors', (new ViewErrorBag)->put(
+        'form.'.$failedFormHandle,
+        new MessageBag(['referrals' => ['The referrals field is invalid.']]),
+    ));
+}
+
+it('renders the old input rows, disabled sets included, for the form whose error bag has errors (#224)', function (): void {
+    flashFailedReplicatorSubmission([
+        ['type' => 'contact', 'enabled' => '0', 'name' => 'Submitted'],
+    ], 'contact');
+
+    $data = replicatorRenderable(replicatorFieldtypeWithValue([
+        ['type' => 'contact', 'enabled' => true, 'name' => 'Bound'],
+    ], 'contact'));
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['enabled'])->toBeFalse()
+        ->and($rows[0]['set_values'])->toContain('Submitted')
+        ->and($rows[0]['set_values'])->not->toContain('Bound');
+});
+
+it('renders the bound rows, not the failed form old input, when only a different form failed (#224)', function (): void {
+    flashFailedReplicatorSubmission([
+        ['type' => 'contact', 'enabled' => '0', 'name' => 'Submitted'],
+    ], 'contact');
+
+    $data = replicatorRenderable(replicatorFieldtypeWithValue([
+        ['type' => 'contact', 'enabled' => true, 'name' => 'Bound'],
+    ], 'newsletter'));
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['enabled'])->toBeTrue()
+        ->and($rows[0]['set_values'])->toContain('Bound')
+        ->and($rows[0]['set_values'])->not->toContain('Submitted');
+});
+
+it('renders the bound rows for a form when the session holds old input and no errors (#224)', function (): void {
+    request()->setLaravelSession(app('session.store'));
+    session()->put('_old_input', ['referrals' => [['type' => 'contact', 'enabled' => '0', 'name' => 'Submitted']]]);
+
+    $data = replicatorRenderable(replicatorFieldtypeWithValue([
+        ['type' => 'contact', 'enabled' => true, 'name' => 'Bound'],
+    ], 'contact'));
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    expect($rows[0]['set_values'])->toContain('Bound')
+        ->and($rows[0]['set_values'])->not->toContain('Submitted');
+});
+
+it('keeps reading old input for a replicator rendered with no form (#224)', function (): void {
+    flashFailedReplicatorSubmission([
+        ['type' => 'contact', 'enabled' => '0', 'name' => 'Submitted'],
+    ], 'contact');
+
+    $data = replicatorRenderable(replicatorFieldtypeWithValue([
+        ['type' => 'contact', 'enabled' => true, 'name' => 'Bound'],
+    ]));
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    expect($rows[0]['enabled'])->toBeFalse()
+        ->and($rows[0]['set_values'])->toContain('Submitted');
 });
