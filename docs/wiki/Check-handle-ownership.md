@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 A Statamic install keeps one class per fieldtype handle, and the last registration wins, so two packages registering the same handle fail silently. The owner check reads what each installed add-on registers and fails when two packages register one name.
 

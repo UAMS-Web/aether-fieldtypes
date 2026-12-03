@@ -1,6 +1,6 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
-The validation rules in `src/Rules/` (namespace `UAMSWeb\Aether\Fieldtypes\Rules`) and the `AssetsByFileSize` query scope. Each fieldtype attaches its own rules from its `rules()` or `extraRules()` method, so a blueprint author gets them without configuring a rule by hand. This page records what each rule checks, what it is constructed with, where its message comes from, and which fieldtype uses it. For the fieldtypes themselves, see [Fieldtypes: text and numbers](Fieldtypes-text-and-numbers.md), [Fieldtypes: choices](Fieldtypes-choices.md), [Fieldtypes: dates and times](Fieldtypes-dates-and-times.md) and [Fieldtypes: composite, media and layout](Fieldtypes-composite-media-and-layout.md).
+The validation rules in `src/Rules/` (namespace `UAMSWeb\Aether\Fieldtypes\Rules`) and the `AssetsByFileSize` and `AssetsByFileType` query scopes. Each fieldtype attaches its own rules from its `rules()` or `extraRules()` method, so a blueprint author gets them without configuring a rule by hand. This page records what each rule checks, what it is constructed with, where its message comes from, and which fieldtype uses it. For the fieldtypes themselves, see [Fieldtypes: text and numbers](Fieldtypes-text-and-numbers.md), [Fieldtypes: choices](Fieldtypes-choices.md), [Fieldtypes: dates and times](Fieldtypes-dates-and-times.md) and [Fieldtypes: composite, media and layout](Fieldtypes-composite-media-and-layout.md).
 
 - [Messages and overrides](#messages-and-overrides)
 - [Rule summary](#rule-summary)
@@ -10,6 +10,7 @@ The validation rules in `src/Rules/` (namespace `UAMSWeb\Aether\Fieldtypes\Rules
 - [Latitude and Longitude](#latitude-and-longitude)
 - [InternationalPhone](#internationalphone)
 - [NationalPhone](#nationalphone)
+- [FullMatchPattern](#fullmatchpattern)
 - [IdentifierRegex](#identifierregex)
 - [DateBoundary](#dateboundary)
 - [AssetMinimumDimensions](#assetminimumdimensions)
@@ -17,12 +18,13 @@ The validation rules in `src/Rules/` (namespace `UAMSWeb\Aether\Fieldtypes\Rules
 - [ReplicatorRequireAtLeastOneEnabledSet](#replicatorrequireatleastoneenabledset)
 - [FieldRequiredHelper](#fieldrequiredhelper)
 - [AssetsByFileSize query scope](#assetsbyfilesize-query-scope)
+- [AssetsByFileType query scope](#assetsbyfiletype-query-scope)
 
 ## Messages and overrides
 
 Messages that come from the add-on's translation file are read through the `aether-fieldtypes` namespace, for example `__('aether-fieldtypes::validation.zip_code')`. The file is `resources/lang/en/validation.php`. Its header states the override: publish it to `lang/vendor/aether-fieldtypes/en/validation.php` in the host application and edit the message there.
 
-Every rule except `IdentifierRegex` reads its message from that file, so a host can reword it. `IdentifierRegex` takes its message from its constructor. Up to v0.3.0, `InternationalPhone`, `NationalPhone`, `DateBoundary` and `AssetMinimumDimensions` built their messages in PHP, and the lang file could not change them; the keys below ship with the next release. The rule-summary table shows the key each one reads.
+Every rule except `IdentifierRegex` reads its message from that file, so a host can reword it. `IdentifierRegex` takes its message from its constructor. Before v0.5.0, `InternationalPhone`, `NationalPhone`, `DateBoundary` and `AssetMinimumDimensions` built their messages in PHP, and the lang file could not change them. The rule-summary table shows the key each one reads.
 
 The keys in `validation.php` that are not used by a class in `src/Rules/` are:
 
@@ -54,7 +56,7 @@ The keys in `validation.php` that are not used by a class in `src/Rules/` are:
 Before the child runs, `validate()` prepares the value:
 
 - An empty value (`null`, `false`, the empty string or an empty array) is skipped, so a rule such as `required` decides whether emptiness is an error.
-- The integer `0` and the string `'0'` are values, not empty: they reach `validateValue()` and are checked like any other. Up to v0.3.0 they were skipped as falsy; the change ships with the next release.
+- The integer `0` and the string `'0'` are values, not empty: they reach `validateValue()` and are checked like any other. Before v0.5.0 they were skipped as falsy.
 - An array value fails with the English message `The value must be a string, not an array.` This message is hard-coded and is not in the lang file.
 - Any other value is cast to a string and passed to `validateValue()`.
 
@@ -98,7 +100,7 @@ Checks that a value is a valid phone number in international form. Input is clea
 | Item | Value |
 | --- | --- |
 | Constructor input | None |
-| Failure message | Hard-coded: ``Enter a valid international phone number (e.g., `+1-555-555-5555`).`` |
+| Failure message | `validation.international_phone`: ``Enter a valid international phone number (e.g., `+1-555-555-5555`).`` |
 | Public methods | `validate()`, `passes($attribute, mixed $value): bool`, `message(): string` |
 | Used by | `Phone` fieldtype when its `preset` config is `tel` |
 
@@ -114,9 +116,23 @@ Checks that a value is a valid phone number for one country.
 | --- | --- | --- | --- |
 | `$country` | `string` | `'US'` | Country code the number must be valid for |
 
-The failure message is built in PHP: `Enter a valid national phone number for <country name> (e.g., <example>).`, or the same without the example clause when no example number is available. The country name comes from the `UAMSWeb\Aether\Enums\Country` enum (`sentenceName()`) and falls back to the code when the enum has no match. That enum is not part of this add-on.
+The failure message is `validation.national_phone.with_example` (`Enter a valid national phone number for <country name> (e.g., <example>).`), or `validation.national_phone.generic` (the same without the example clause) when no example number is available. The country name comes from the `UAMSWeb\Aether\Enums\Country` enum (`sentenceName()`) and falls back to the code when the enum has no match. That enum is not part of this add-on.
 
 Used by the `Phone` fieldtype when its `preset` config is `tel-national` (the default preset), with the field's `country` config (default `US`).
+
+## FullMatchPattern
+
+Requires the whole value to match a configured `pattern`, the meaning a browser gives the HTML `pattern` attribute, so a direct POST cannot bypass the attribute. The pattern is compiled as `^(?:pattern)$` with the `D` and `u` modifiers, and an unescaped `~` in the pattern is escaped for the delimiter. An unanchored pattern such as `[a-z]+` therefore still has to match the entire value.
+
+| Parameter | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `$pattern` | `string` | none | The configured pattern, without delimiters |
+
+- A value that does not match fails with `validation.pattern_mismatch` (`The value does not match the required format.`). A value that is not valid UTF-8 fails the same way.
+- A pattern that cannot be compiled fails every non-empty value with `validation.pattern_invalid` (`The pattern configured for this field is not a valid regular expression, so the value cannot be checked.`) and logs an error with the field, the pattern and the PCRE error, so a mistyped pattern is found instead of accepting every value.
+- An empty value is skipped, as for the other `BaseValidationRule` children.
+
+Used by the `Password`, `Username` and `Phone` fieldtypes, which add it from `rules()` when `pattern` is set. `Phone` skips a `pattern` that is the preset's own default and matches a custom one against the normalized value that is stored. The shared trait helper `getInputValidationRules()` builds the rule.
 
 ## IdentifierRegex
 
@@ -147,12 +163,12 @@ Comparison is by calendar day. For a `time_enabled` field the day is read in the
 
 The rule implements `DataAwareRule`, so Laravel supplies the full data bag through `setData()`.
 
-Failure messages are hard-coded English strings, passed through `__()` as JSON-key translations rather than lang-file keys:
+Failure messages are read from the lang file under `validation.date_boundary`:
 
-- `This date must be on or after :date.`
-- `This date must be on or before :date.`
-- `This date falls on a day of the week that is not allowed.`
-- `This date falls within a period that is not available.`
+- `on_or_after`: `This date must be on or after :date.`
+- `on_or_before`: `This date must be on or before :date.`
+- `weekday_not_allowed`: `This date falls on a day of the week that is not allowed.`
+- `period_unavailable`: `This date falls within a period that is not available.`
 
 Used by the `Date` fieldtype, added to its `rules()` only when a boundary is configured, so an unconstrained date field gets no extra rule.
 
@@ -172,11 +188,11 @@ An asset is skipped, never rejected, when:
 - the asset is an SVG;
 - its width or height is not numeric or is zero or less (for example, an image the driver could not measure).
 
-The first failing asset ends the check. The message names the file and the requirement, and is hard-coded English:
+The first failing asset ends the check. The message names the file and the requirement, and is read from the lang file under `validation.asset_minimum_dimensions`:
 
-- `<file> must be at least <w> pixels wide; it is <n>.` (height minimum is 0)
-- `<file> must be at least <h> pixels tall; it is <n>.` (width minimum is 0)
-- `<file> must be at least <w>x<h> pixels; it is <w>x<h>.` (both set)
+- `width`: `<file> must be at least <w> pixels wide; it is <n>.` (height minimum is 0)
+- `height`: `<file> must be at least <h> pixels tall; it is <n>.` (width minimum is 0)
+- `both`: `<file> must be at least <w>x<h> pixels; it is <w>x<h>.` (both set)
 
 Used by the `Assets` fieldtype. It adds the rule when `min_width` or `min_height` is greater than 0 and the field is restricted to images only. The `min_width` and `min_height` config fields are shown in the field's settings only when the file type restriction is not "all".
 
@@ -227,6 +243,12 @@ Normal use needs no code. The `Assets` fieldtype writes the handles into the fie
 ```
 
 The same `min_file_size` and `max_file_size` values are also enforced on save by the `Assets` fieldtype's own validation rules (core's `MinRule` and `MaxRule`, in decimal megabytes), and the scope's own docblock calls that server-side check the authoritative one. The scope only narrows what the asset browser lists.
+
+## AssetsByFileType query scope
+
+`UAMSWeb\Aether\Fieldtypes\Scopes\AssetsByFileType` is a Statamic query scope with the handle `assets_by_file_type`. It filters an asset query by the asset's `mime_type` column and mirrors `AssetsByFileSize`: the allowed types travel in the scope handles, as `assets_by_file_type_<suffix>`. A suffix is either a MIME category (the first segment of a MIME type, for example `image`) or the lowercased value of a `UAMSWeb\Aether\Enums\MimeType` case, which names one exact MIME type. The allowed types are a union: an asset is kept when its MIME type begins with any allowed category or equals any allowed exact type. A suffix that is neither a known category nor a known case is ignored, and with no usable suffix the scope does nothing. The encoded handles are deliberately not registered as aliases.
+
+The `Assets` fieldtype writes the handles into the field's `query_scopes` config when `file_type_restrictions` is `mime_types` or `mime_categories`. The scope only narrows what the asset browser lists; the save-time check is the `Assets` fieldtype's own validation rules.
 
 ## Internal helper
 

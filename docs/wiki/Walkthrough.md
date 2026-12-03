@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 By the end of this page a Statamic form has a field from this add-on in its blueprint, and the field renders through the add-on's public partial.
 

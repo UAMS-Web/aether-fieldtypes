@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 The owner check finds fieldtype handles and Control Panel component names that more than one installed package registers. Statamic keeps one class per fieldtype handle and one component per Control Panel name, so a second registration silently replaces the first, and which one wins depends on boot order. The check reads each package's declared registrations before that replacement hides them. This page is a reference for developers of packages that register fieldtypes, and for host applications that assert the result. The classes live in `src/Ownership/` (namespace `UAMSWeb\Aether\Fieldtypes\Ownership`). Nothing in the add-on's own source calls the check, so a host or a package calls it.
 
@@ -29,7 +29,7 @@ To inspect rather than assert, use the data methods: `conflicts()`, `unreadable(
 For each package, the check reads:
 
 1. The package's `composer.json`, for the service providers listed under `extra.laravel.providers`. A single string is accepted as well as a list. Only classes that extend `Statamic\Providers\AddonServiceProvider` are kept.
-2. For each such provider, the fieldtype classes it lists in its `$fieldtypes` property, plus every `*.php` file in a `Fieldtypes` folder beside the provider class (the same autoload convention the provider uses). Abstract classes and classes that do not extend `Statamic\Fields\Fieldtype` are skipped. A concrete fieldtype becomes a claim on its handle (`handle()`).
+2. For each such provider, the fieldtype classes it lists in its `$fieldtypes` property, plus every `*.php` file in a `Fieldtypes` folder beside the provider class (the same autoload convention the provider uses). Abstract classes and classes that do not extend `Statamic\Fields\Fieldtype` are skipped. A file in the `Fieldtypes` folder that declares a trait or an interface is neither a claim nor an unreadable finding, because Statamic skips it when it autoloads the folder; a trait or interface named in `$fieldtypes` is still reported, because Statamic fails on a listed class it cannot load. A concrete fieldtype becomes a claim on its handle (`handle()`).
 3. The Control Panel entry files the provider declares in its `$vite['input']` property, limited to script extensions (`js`, `mjs`, `cjs`, `jsx`, `ts`, `tsx`, `vue`) and to files that exist. In those files, and in the files they reach through relative imports, it looks for `Statamic.$components.register('<name>'` and `Statamic.component('<name>'` calls with a string literal name. Comments are removed first, so a commented-out call is not claimed.
 
 ## OwnerMap
