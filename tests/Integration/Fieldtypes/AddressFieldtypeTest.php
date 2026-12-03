@@ -7,6 +7,7 @@ use UAMSWeb\Aether\Enums\CanadianProvince;
 use UAMSWeb\Aether\Enums\Country;
 use UAMSWeb\Aether\Enums\State;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Address;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\AddressCountingOptionSources;
 
 covers(Address::class);
 
@@ -14,7 +15,7 @@ covers(Address::class);
  * Unit tests for UAMSWeb\Aether\Fieldtypes\Fieldtypes\Address::process preset persistence and the
  * subfield validation rules contributed via the HasSubfields trait.
  *
- * Mutation: 100% on UAMSWeb\Aether\Fieldtypes\Fieldtypes\Address (185 mutants, --covered-only).
+ * Mutation: the survivors recorded on #67 (Linux run 47150131198, without --covered-only) are killed here; the confirming run is #68.
  *
  * @command  vendor/bin/pest tests/Integration/Fieldtypes/AddressFieldtypeTest.php
  */
@@ -496,4 +497,19 @@ it('exposes select maps on the form-field template scope', function (): void {
         ->and($extra['state_options_american'])->toHaveKey('AR')
         ->and($extra['state_options_canadian'])->toHaveKey('ON')
         ->and($extra['country_options'])->toHaveKey('US');
+});
+
+it('builds each option list at most once across repeated subfield definitions', function (): void {
+    AddressCountingOptionSources::$builds = ['countries' => 0, 'states' => 0, 'provinces' => 0];
+    $address = new AddressCountingOptionSources;
+
+    $first = $address->definitions();
+    $second = $address->definitions();
+
+    // The lists live in static variables the class shares, so an earlier test in this
+    // worker may have built them already: at most one build each, never one per call.
+    expect($second)->toBe($first)
+        ->and(AddressCountingOptionSources::$builds['countries'])->toBeLessThanOrEqual(1)
+        ->and(AddressCountingOptionSources::$builds['states'])->toBeLessThanOrEqual(1)
+        ->and(AddressCountingOptionSources::$builds['provinces'])->toBeLessThanOrEqual(1);
 });

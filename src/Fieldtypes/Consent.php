@@ -18,6 +18,9 @@ class Consent extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype can have a default value
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $defaultable = false;
 
     /**

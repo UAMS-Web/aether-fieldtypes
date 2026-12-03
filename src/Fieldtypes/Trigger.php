@@ -20,6 +20,9 @@ class Trigger extends Fieldtype
      *
      * @var array<string> Categories this fieldtype belongs to in the Statamic fieldtype selector.
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $categories = [
         'controls',
         'special',
@@ -30,6 +33,9 @@ class Trigger extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in collection blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectable = false;
 
     /**
@@ -37,6 +43,9 @@ class Trigger extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in form blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectableInForms = false;
 
     /**
@@ -44,6 +53,9 @@ class Trigger extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype's value can be localized
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $localizable = false;
 
     /**
@@ -51,6 +63,9 @@ class Trigger extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype's value can be validated
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $validatable = false;
 
     /**
@@ -58,6 +73,9 @@ class Trigger extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype can have a default value
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $defaultable = false;
 
     /**

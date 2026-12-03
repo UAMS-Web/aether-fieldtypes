@@ -48,6 +48,9 @@ class Gps extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in collection blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: TrueToFalse
     protected $selectable = true;
 
     /**
@@ -57,6 +60,9 @@ class Gps extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in form blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectableInForms = false;
 
     /**
@@ -71,6 +77,9 @@ class Gps extends Fieldtype
      *
      * @var array<string> Categories this fieldtype belongs to in the Statamic fieldtype selector
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $categories = ['special'];
 
     /**
@@ -78,6 +87,9 @@ class Gps extends Fieldtype
      *
      * @var array<string> Search keywords used to find this fieldtype in the Control Panel
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $keywords = [
         'coordinates',
         'geo',
