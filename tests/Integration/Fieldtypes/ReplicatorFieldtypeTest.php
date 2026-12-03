@@ -423,7 +423,10 @@ it('declares the minimum sets setting whole', function (): void {
 });
 
 it('adds the set rules a required field and its minimum ask for', function (array $config, array $expected): void {
-    $rules = replicatorFieldtypeWithConfig($config)->rules();
+    /** @var array<string, mixed> $typedConfig */
+    $typedConfig = $config;
+
+    $rules = replicatorFieldtypeWithConfig($typedConfig)->rules();
     $added = array_values(array_map(fn (object $rule): string => $rule::class, array_filter($rules, is_object(...))));
 
     expect($added)->toBe($expected);
