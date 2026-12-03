@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 One entry per symptom, as it is met: the message or behavior, its cause, and the fix.
 
@@ -17,9 +17,9 @@ The GPS field shows a search box, and a search ends with:
 Address search is unavailable right now. Try again shortly.
 ```
 
-**Cause:** the box appears only on a field with `enable_address_search` turned on. It requests the Control Panel URL `gps/nominatim-search`, and release `v0.3.0` registers no handler for that URL (`config/maps.php` describes it as an endpoint the host provides). Without one, the request fails.
+**Cause:** the box appears only on a field with `enable_address_search` turned on. It requests the Control Panel URL `gps/nominatim-search`, and the request failed: the egress guard refused the URL, the Nominatim fetch failed or answered with an error (`502`), or the one-request-per-second limit was hit (`429`).
 
-**Fix:** turn `enable_address_search` off on the field (it defaults to off), or provide the endpoint in the host. The [Address search endpoint](Address-search-endpoint.md) page describes the endpoint a later release adds. The picker settings are in [Map settings](Map-settings.md).
+**Fix:** read the status of the request to `gps/nominatim-search` and follow the matching entry on [Address search endpoint](Address-search-endpoint.md#troubleshooting). Turn `enable_address_search` off on the field (it defaults to off) to hide the box. The picker settings are in [Map settings](Map-settings.md).
 
 ## A named validation rule fails at validation time
 
@@ -44,11 +44,11 @@ The owner check could not read every registration, so a clean result would not c
 
 ## An Assets field accepts a file of the wrong type or size
 
-An `assets` field configured with file type restrictions or size limits accepts a selection that breaks them.
+An `assets` field configured with file type restrictions or size limits accepted a selection that broke them. This affected releases before v0.5.0.
 
-**Cause:** at `v0.3.0` the type and size settings narrow what the asset browser offers through query scopes, but they are not wired into the field's validation rules. Only the minimum image dimensions are validated.
+**Cause:** before v0.5.0 the type and size settings narrowed what the asset browser offered through query scopes, but were not wired into the field's validation rules. Only the minimum image dimensions were validated.
 
-**Fix:** none in the add-on at this release; enforce the limit on the container or in the host's own validation. Details are under Assets in [Composite, media and layout fieldtypes](Fieldtypes-composite-media-and-layout.md).
+**Fix:** upgrade to v0.5.0 or later, where `rules()` returns core's asset-aware `MimetypesRule`, `MimesRule`, `MinRule` and `MaxRule`. Details are under Assets in [Composite, media and layout fieldtypes](Fieldtypes-composite-media-and-layout.md#assets).
 
 ## A submission is refused with a choice-limit message
 

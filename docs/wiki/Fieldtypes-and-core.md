@@ -1,4 +1,4 @@
-Written against v0.3.0. Statamic behavior is named with the version it was read at.
+Written against v0.5.0. Statamic behavior is named with the version it was read at.
 
 This page records why the add-on's fieldtypes are shaped the way they are, and how they relate to Statamic's own fieldtypes and to the form fieldtypes that Statamic 6.44 adds. The per-fieldtype reference (handles, options, stored values, partials) stays on the fieldtype pages; this page links to it rather than repeating it.
 
@@ -35,7 +35,7 @@ The fieldtype pages are the reference for each row; the table only shows where e
 
 **The same aim extends to the element's other attributes, where an attribute is applicable, reasonable and feasible to support.** That is why the shared schema carries options such as `minlength`, `maxlength`, `pattern`, `min`, `max`, `step`, `inputmode`, `autocomplete`, `autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint` and the global attributes, and why many of them are hidden on a given fieldtype: an attribute that does not apply to a fieldtype's input type, or that the fieldtype sets itself, is not offered there.
 
-Some attribute options are not yet wired through: they are flagged `internal` in the schema, so their values are removed before they reach the Control Panel component. See [`maxlength` and `minlength` set on `Text` never reach the input](https://github.com/UAMS-Web/aether-fieldtypes/issues/131), which lists every flagged option.
+An option that a fieldtype offers reaches the Control Panel input. `autocapitalize`, `autocorrect`, `inputmode`, `minlength`, `max`, `maxlength` and `pattern` are flagged `internal_when_hidden` in the schema: their values are removed before they reach the component only on a fieldtype that hides the option, so a value left in a blueprint for a hidden option has no effect.
 
 The shared config schema (`src/Traits/DefinesInputConfigFields.php`) is written against 22 input types: each attribute option carries an `if` condition naming the input types it applies to, and across those conditions the schema names `button`, `checkbox`, `color`, `date`, `datetime-local`, `email`, `file`, `hidden`, `image`, `month`, `number`, `password`, `radio`, `range`, `reset`, `search`, `submit`, `tel`, `text`, `time`, `url` and `week`. So an option such as `minlength` shows only on fieldtypes whose input type it applies to.
 
@@ -107,8 +107,8 @@ Which of the overlapping fieldtypes to keep, retire or hide is open: see [Decide
 
 Measured on `main` at `2614c3a` against Statamic `v6.42.0`:
 
-- **Number casting.** Core's `Text` stores a number when its input type is `number`. The add-on's Text replaces that step ([Value processing](Fieldtypes-text-and-numbers.md#value-processing)), so a value is stored as entered. With the input type fixed at `text`, this matters only for a blueprint that sets `input_type: number` by hand; numbers belong to Integer and Decimal Number.
-- **Character limit.** Core offers **Character Limit** (`character_limit`). The add-on's Text does not offer `character_limit`, though its Control Panel component and front-end partial both honor it when a blueprint sets it. It offers `maxlength`, also labeled "Character Limit", which currently has no effect: see [`maxlength` and `minlength` set on `Text` never reach the input](https://github.com/UAMS-Web/aether-fieldtypes/issues/131).
+- **Number casting.** Core's `Text` stores a number when its input type is `number`. The add-on's Text replaces that step ([Value processing](Fieldtypes-text-and-numbers.md#value-processing)), so a value is stored as entered. With the input type fixed at `text`, this matters only for a blueprint that sets `input_type: number` by hand; numbers belong to Integer and Decimal Number, which cast a numeric value to an `int` or a `float` as core's own fieldtypes do.
+- **Character limit.** Core offers **Character Limit** (`character_limit`). The add-on's Text does not offer `character_limit`, though its Control Panel component and front-end partial both honor it when a blueprint sets it. It offers `maxlength`, also labeled "Character Limit", which reaches both the Control Panel input and the form partial; the partial emits one `maxlength` attribute, and `character_limit` wins when a blueprint sets both. Before the fix tracked in [`maxlength` and `minlength` set on `Text` never reach the input](https://github.com/UAMS-Web/aether-fieldtypes/issues/131), the value was removed before it reached either.
 - **Added options.** The input mask, case transform, dynamic default value, debounce and the HTML input attributes described under [Shared behavior of the input fieldtypes](Fieldtypes-text-and-numbers.md#shared-behavior-of-the-input-fieldtypes) have no core counterpart. Core's Control Panel component reads `debounce` but offers no option for it.
 
 The full comparison, with file and line references for both versions, is on [Compare the `Text` fieldtype with core before and after Statamic 6.44](https://github.com/UAMS-Web/aether-fieldtypes/issues/114).

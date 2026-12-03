@@ -1,6 +1,6 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
-The add-on ships 30 Antlers partials under `resources/views/forms/fields/`, one for each form field type it renders on the front end, plus a shared width helper. This page lists what each partial renders, the variables it reads, the markup and data attributes it emits, and how a host application overrides one. The Alpine components and engines the partials depend on are described in [Alpine-helper.md](Alpine-helper.md).
+The add-on ships 31 Antlers partials under `resources/views/forms/fields/`, one for each form field type it renders on the front end, plus a shared width helper. This page lists what each partial renders, the variables it reads, the markup and data attributes it emits, and how a host application overrides one. The Alpine components and engines the partials depend on are described in [Alpine-helper.md](Alpine-helper.md).
 
 - [How the partials are loaded](#how-the-partials-are-loaded)
 - [Overriding a partial](#overriding-a-partial)
@@ -55,14 +55,14 @@ Where a partial supports calculation, `calculation_query == true` adds `data-cal
 
 | Partial | Renders | Variables read besides the shared set | Emitted markup |
 | --- | --- | --- | --- |
-| `default` | a generic `<input>` | `input_type` (default `text`), `placeholder`, `character_limit`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode`, `min`, `max`, `minlength`, `maxlength`, `pattern`, `step`, `spellcheck`, `transform_case`, `type` | `class="form-control"` (plus `is-invalid`), `id`, `type`, `name`, `value`, those attributes when set, `data-transform-case` from `transform_case`, the calculation attributes, then a trailing HTML comment `<!-- form-field default render: type="..." handle="..." -->` |
-| `text` | `<input>` for the text field type | `input_type` (default `text`), `placeholder`, `character_limit`, `maxlength`, `minlength`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode` | same shape as `default` with the shorter attribute list (`placeholder`, `maxlength` from `character_limit` or else `maxlength`, `minlength`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode`) and no trailing comment |
-| `integer` | `<input type="number">` | `placeholder`, `character_limit`, `autocomplete`, `min`, `max`, `step` | `type="number"`, calculation attributes as in `text` |
+| `default` | a generic `<input>` | `input_type` (default `text`), `placeholder`, `character_limit`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode`, `min`, `max`, `minlength`, `maxlength`, `pattern`, `step`, `spellcheck`, `transform_case`, `type` | `class="form-control"` (plus `is-invalid`), `id`, `type`, `name`, `value`, those attributes when set (the string `'null'` counts as unset for `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode`, `spellcheck` and `transform_case`, so no `inputmode="null"` or similar is rendered), `data-transform-case` from `transform_case`, the calculation attributes, then a trailing HTML comment `<!-- form-field default render: type="..." handle="..." -->` |
+| `text` | `<input>` for the text field type | `input_type` (default `text`), `placeholder`, `character_limit`, `maxlength`, `minlength`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode` | same shape as `default` with the shorter attribute list (`placeholder`, `maxlength` from `character_limit` or else `maxlength`, `minlength`, `autocomplete`, `autocapitalize`, `autocorrect`, `inputmode`) and no trailing comment; the `autocomplete`, `autocapitalize`, `autocorrect` and `inputmode` attributes are skipped when the value is the string `'null'` |
+| `integer` | `<input type="number">` | `placeholder`, `character_limit`, `autocomplete`, `min`, `max`, `step` | `type="number"`, `autocomplete` skipped when it is the string `'null'`, calculation attributes as in `text` |
 | `hidden` | `<input type="hidden">` | `value`, `js_driver`, `js_attributes` | `id`, `name`, `value`; no class, no required, no error attributes |
-| `files` | `<input type="file">` | `max_files` | `class="form-control-file"`; `name` gets a `[]` suffix and the `multiple` attribute is emitted when `max_files` is not `1`; `required` when the rule is present; `disabled` when read-only |
+| `files` | `<input type="file">` | `max_files`, `accept_attribute` | `class="form-control-file"`; `name` gets a `[]` suffix and the `multiple` attribute is emitted when `max_files` is not `1`; `accept` from `accept_attribute` when it is set (the `assets` fieldtype supplies it from its file type restrictions, and it narrows the browser's file picker without enforcing anything); `required` when the rule is present; `disabled` when read-only |
 | `assets` | the same input as `files` | same as `files` | the file contains only `{{ partial:statamic::forms/fields/files }}` |
 
-`default` adds `data-transform-case` by way of `{{ transform_case | attribute:data-transform-case }}`; the other partials do not read `transform_case`.
+`default` adds `data-transform-case` by way of `{{ transform_case | attribute:data-transform-case }}` when `transform_case` is set and is not the string `'null'`; the other partials do not read `transform_case`.
 
 Accessibility in these partials: when `error` is set the input carries `aria-invalid="true"` and `aria-describedby="<id>-error"`; otherwise, when `instructions` is set, `aria-describedby="<id>-instructions"`. `hidden` carries neither. The `files` partial emits the `required` keyword directly rather than through the `attribute` modifier.
 
@@ -79,6 +79,7 @@ These partials contain a single include of `default`. They render exactly what `
 | `url` | `{{ partial:statamic::forms/fields/default }}` | same |
 | `username` | `{{ partial:statamic::forms/fields/default }}` | same |
 | `time` | `{{ partial:statamic::forms/fields/default input_type="time" }}` | forces `type="time"` |
+| `range` | `{{ partial:statamic::forms/fields/default input_type="range" }}` | forces `type="range"`, so the `min`, `max` and `step` of the `range` fieldtype are emitted |
 
 `date` also delegates to `default` for its single mode; see [Composite partials](#composite-partials).
 
