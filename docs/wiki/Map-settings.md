@@ -1,4 +1,4 @@
-Written against v0.5.0.
+Written against v0.5.1.
 
 The GPS fieldtype and its Control Panel map picker read their starting position, tile source and aerial layer from a `maps` configuration group, which the add-on ships in `config/maps.php`. This page lists every key, the environment variable that sets it, its default and what reads it. It also states what the add-on's own `config/aether-fieldtypes.php` holds at this version.
 
@@ -89,7 +89,7 @@ A value that is not numeric after resolution is sent as `0`.
 
 ## The add-on config file
 
-`config/aether-fieldtypes.php` holds no settings at v0.5.0. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
+`config/aether-fieldtypes.php` holds no settings at v0.5.1. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
 
 ```
 php artisan vendor:publish --tag=aether-fieldtypes-config
