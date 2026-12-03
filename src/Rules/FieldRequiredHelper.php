@@ -34,6 +34,9 @@ class FieldRequiredHelper
      *
      * @var array<int, string>
      */
+    // A class constant holds no executable line, so coverage links no test to it although
+    // tests/Integration/Rules/FieldRequiredHelperTest.php pins the list whole.
+    // @pest-mutate-ignore: RemoveArrayItem
     public const array REQUIRED_RULE_PREFIXES = [
         'required',
         'required_if',
