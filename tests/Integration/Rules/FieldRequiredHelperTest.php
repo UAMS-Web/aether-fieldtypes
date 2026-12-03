@@ -94,6 +94,8 @@ it('gates the check by each condition key the way it gates visibility (#2890)', 
     'unless_any, none met' => ['unless_any', 'x', 'x', true],
     'hide_when, both met' => ['hide_when', 'a', 'b', false],
     'hide_when, none met' => ['hide_when', 'x', 'x', true],
+    'hide_when_any, one met' => ['hide_when_any', 'a', 'x', false],
+    'hide_when_any, none met' => ['hide_when_any', 'x', 'x', true],
 ]);
 
 it("reads a nested replicator's condition against its own set's values", function (): void {
