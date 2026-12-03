@@ -150,7 +150,7 @@ class Assets extends BaseAssets
                 'image_dimensions_section' => [
                     'display' => __('Image Dimensions'),
                     'type' => 'subsection',
-                    'instructions' => __('Minimum pixel dimensions for uploaded **images**. Only enforced when the field is restricted to images (the browser reads image dimensions with `getimagesize`).'),
+                    'instructions' => __('Minimum pixel dimensions for uploaded **images**. Only enforced when the field is restricted to images (the dimensions come from the stored asset metadata).'),
                     'if' => [
                         'file_type_restrictions' => 'not all',
                     ],

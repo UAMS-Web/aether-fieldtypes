@@ -66,16 +66,26 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.23.1
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
       # A pull request mutates the whole of every changed file, and `src/Traits/DefinesInputConfigFields.php`
       # is about 1,800 lines of config-field arrays: its run was cancelled at the default 45 minutes
-      # on UAMS-Web/aether-fieldtypes#144. A scheduled or dispatched run takes
-      # `mutate-full-timeout-minutes` instead.
-      mutate-timeout-minutes: 180
+      # on UAMS-Web/aether-fieldtypes#144, at 180 minutes on UAMS-Web/aether-fieldtypes#207 with 1330 of its
+      # 1773 mutants run at about 7.9 seconds each, and at 300 minutes on the same pull request with 1729 run
+      # at about 10.2 seconds each (UAMS-Web/aether-fieldtypes#213); at 360 it finished in 2 h 56 min at about
+      # 5.8 seconds each. 360 is GitHub's cap for a hosted job, and the chain clamps any higher value to it.
+      # A scheduled or dispatched run takes `mutate-full-timeout-minutes` instead.
+      mutate-timeout-minutes: 360
+      # Passes `--parallel` to `composer mutate` in every mode, so the mutants run across the runner's CPUs
+      # instead of one at a time (UAMS-Web/uams-ci-workflows#103, UAMS-Web/aether-fieldtypes#213). It relies
+      # on two `uams-web/patches-pest-plugin-mutate` patches in `patches.json`: one drops the parallel
+      # runner's options from each mutant child, and one sizes each mutant's time limit from the serial work
+      # a parallel initial suite stands for. The 360 above stays until a parallel run over that file is
+      # measured (UAMS-Web/aether-fieldtypes#218).
+      mutate-parallel: true
       # A scheduled or dispatched run splits the full pass into this many jobs, balanced by file size, each
       # under `mutate-full-timeout-minutes` (default 180). As one job it could not finish: run 46373924699
       # created 10063 mutants in 83 files and was cancelled at 180 minutes with 6973 run

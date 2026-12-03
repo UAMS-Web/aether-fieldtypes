@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 This page covers the composite fieldtypes (`address`, `name`, `gps`, `product`, `total`, `signature`), the media fieldtypes (`assets`, `audio`, `video`) and the layout fieldtypes (`replicator`, `section`, `subsection`, `html`). Handles are derived by Statamic from the class name in snake case; none of these classes sets `$handle`. Where a fieldtype extends a Statamic core fieldtype, only what the add-on adds or changes is described; the core options are inherited unchanged.
 
@@ -135,7 +135,7 @@ The map defaults, tile source and aerial layer come from `config/maps.php`; see 
 
 The component offers a Street and Aerial layer toggle, a paste box for coordinates (decimal, DMS, `geo:` URI and UTM formats are accepted per its on-screen instructions), a draggable marker, reset and center controls, and read-only generated latitude and longitude values.
 
-When `enable_address_search` is on and the field is not read-only, a search box is shown. At v0.3.0 the box requests the Control Panel URL `gps/nominatim-search` with the query as a `q` parameter, after a 400 ms debounce and only once the query reaches the minimum length (`maps.nominatim.min_query_length`, default `3`). It expects a JSON response with a `results` list of `{ lat, lng, label }`. The add-on's own code does not register a handler for that URL: `config/maps.php` describes it as "an endpoint the host provides". If the host does not provide one, the request fails and the box shows "Address search is unavailable right now. Try again shortly." Choosing a result drops the pin and stores its coordinates with the current zoom.
+When `enable_address_search` is on and the field is not read-only, a search box is shown. The box requests the Control Panel URL `gps/nominatim-search` with the query as a `q` parameter, after a 400 ms debounce and only once the query reaches the minimum length (`maps.nominatim.min_query_length`, default `3`). It expects a JSON response with a `results` list of `{ lat, lng, label }`. The add-on registers a handler for that URL, which fetches the results from a Nominatim service through an egress guard a host can replace; see [Address search endpoint](Address-search-endpoint.md). When the request fails, the box shows "Address search is unavailable right now. Try again shortly." Choosing a result drops the pin and stores its coordinates with the current zoom.
 
 ### Stored value
 
@@ -179,15 +179,13 @@ In a new `File Restrictions` section:
 
 In a form blueprint only, an `attach_to_email` toggle (default `false`) is added to the core `Appearance` section, with instructions that the form's email notification settings must also have attachments enabled.
 
-### Validation and enforcement at v0.3.0
+### Validation and enforcement
 
 - `rules()` adds one asset-aware rule, `AssetMinimumDimensions`, when `min_width` or `min_height` is above zero and the field is restricted to images only (every allowed category is `image`, or every allowed MIME type starts with `image/`). It reads the dimensions stored in asset metadata, and an asset whose dimensions could not be measured is skipped rather than rejected. See [Validation rules](Validation-rules.md).
 - `getValidationRules()` builds Statamic core's asset-aware rules for the type and size settings: `MimetypesRule` for the MIME types, `MimesRule` for the extensions of the listed categories, and `MinRule` and `MaxRule` for the size bounds. `rules()` returns them, so a selection that holds an asset outside the configured types, or outside the size bounds, fails validation. Each rule reads the selected asset's stored MIME type, extension or size. Size bounds are decimal megabytes (1 MB = 1,000,000 bytes), passed to core's rules as the equivalent KiB value, and a bound of zero or less counts as unset. No Laravel string upload rule is added, because those would reject an array of asset references.
 - `preload()` adds query scopes to the field config so the asset browser can filter: `assets_by_file_type` plus encoded `assets_by_file_type_<category-or-mime-case>` handles when types are restricted, and `assets_by_file_size` plus encoded `assets_by_file_size_min_<bytes>` and `assets_by_file_size_max_<bytes>` handles (1 MB = 1,000,000 bytes) when a size bound is set. Both handles resolve to scope classes: `AssetsByFileSize` (`src/Scopes/AssetsByFileSize.php`) and `AssetsByFileType` (`src/Scopes/AssetsByFileType.php`). `AssetsByFileType` keeps an asset when its MIME type belongs to any encoded category or equals any encoded MIME type, and does nothing when no handle names a known type.
-- `getAcceptAttribute()` builds an `accept` string (MIME types, or `<category>/*`) but no template in this release calls it.
+- `getAcceptAttribute()` builds an `accept` string (MIME types, or `<category>/*`, comma-separated, or `null` when no types are restricted). `extraRenderableFieldData()` passes it to the public form as `accept_attribute`, and `files.antlers.html` (which `assets.antlers.html` renders) outputs it as the file input's `accept` attribute. The attribute narrows the browser's file picker and enforces nothing; the validation rules above do.
 - No add-on code in this release reads `attach_to_email`; the option is stored in the blueprint only.
-
-`src/Fieldtypes/Assets_docs.md` describes type and size restrictions as validated automatically; the code above is what v0.3.0 does.
 
 ```yaml
 -

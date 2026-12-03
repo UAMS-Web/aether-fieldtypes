@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 This page covers the date and time fieldtypes the add-on ships: `date` (an extension of the Statamic core date fieldtype), its Control Panel helper `date_field_select`, `partial_date`, `month`, `week` and `time`. For each it lists the handle, where it can be selected, the Control Panel config options, the value that is stored, the validation it adds and the form partial that renders it. The server rules behind the date boundary options are summarized here and described further in [Validation rules](Validation-rules.md); the public form markup is described in [Form field partials](Form-field-partials.md).
 
@@ -31,6 +31,7 @@ Section "Boundaries & Limits" (the options before the core options in that secti
 | `latest_date_custom` | date | none | The latest allowed date. Shown and required when type is `custom`. |
 | `latest_date_field` | `date_field_select` | none | Handle of another `date` field in the blueprint. Shown and required when type is `field`. |
 | `latest_date_field_offset` | grid, one row | none | Offset applied to the referenced field's date. Shown when type is `field`. |
+| `latest_date_today_offset` | grid, one row | none | Offset applied to the current date, labeled "Current Date Offset". Shown when type is `today`. |
 
 The two subsections `earliest_date_section` and `latest_date_section` are headings only. The Control Panel labels the type choices "None", "Custom Date", "Current Date" and "Date From a Form Field".
 
@@ -67,8 +68,6 @@ Two surfaces enforce this:
 - **Control Panel**: when a boundary is configured and `time_enabled` is off, the field uses the `custom_date` component (`resources/js/components/fieldtypes/DateFieldtype.vue`), which disables out-of-range days, disallowed weekdays and blackout dates. Every other `date` field, including every `time_enabled` field, keeps the core `date` component.
 - **Server**: see [Validation](#validation).
 
-Note that the server engine reads `latest_date_today_offset` for a latest boundary of type `today`, but this class defines no config field with that name (only `earliest_date_today_offset` exists). A latest boundary of type `today` therefore has no offset editor in the Control Panel; any offset would have to be written into the blueprint YAML by hand.
-
 ### Stored value
 
 The stored shape follows the core fieldtype: a string for `mode: single`, and an object with `start` and `end` for `mode: range`. The save format comes from `format`; when `format` is absent it is `Y-m-d H:i`, or `Y-m-d H:i:s` when `time_seconds_enabled` is on in single mode, and `Y-m-d H:i` in range mode. A date-only field with the default format therefore stores a time component; set `format: Y-m-d` for true calendar-day storage.
@@ -92,7 +91,7 @@ For an existing entry in a dated collection, the top-level field with the handle
 
 - The core date validation still applies. The class converts the Control Panel's single-date array payload (`date` and optional `time`) into an ISO string before the core rule runs. If `date` is empty and the field's `validate` list has a rule starting with `required`, a `validation.required` error is raised under the field path.
 - When a boundary is configured, `rules()` appends the `DateBoundary` rule (`UAMSWeb\Aether\Fieldtypes\Rules\DateBoundary`), which re-derives the bounds with `UAMSWeb\Aether\Fieldtypes\Support\DateBoundaryEngine` (the PHP mirror of `resources/js/date-boundary-engine.js`). It runs for `time_enabled` fields too, where it is the only boundary enforcement. A single value or both range endpoints are checked by calendar day; an unreadable endpoint is left to the format and required rules.
-- Failure messages (English text used as the translation key): "This date must be on or after :date.", "This date must be on or before :date.", "This date falls on a day of the week that is not allowed." and "This date falls within a period that is not available.". `:date` is formatted `Y-m-d`.
+- Failure messages, read from the add-on's `aether-fieldtypes::validation.date_boundary.*` translation keys (`on_or_after`, `on_or_before`, `weekday_not_allowed` and `period_unavailable`): "This date must be on or after :date.", "This date must be on or before :date.", "This date falls on a day of the week that is not allowed." and "This date falls within a period that is not available.". `:date` is formatted `Y-m-d`.
 - For a `field`-relative boundary the sibling value is read from the submitted data at the same nesting level, so a sibling in the same replicator or grid set resolves.
 - Fields with no boundary configured get no extra rule.
 
@@ -140,9 +139,9 @@ Section "Date Parts":
 | Option | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `included_parts` | select | `year_month_day` | Which parts editors see and which are stored. Values: `year_only`, `year_month`, `year_month_day`, `month_only`, `month_day`. |
-| `required_parts_year_month_day` | select: `year_only`, `year_month`, `year_month_day` | `year_only` | When the field is required, which parts must be filled. Shown when `included_parts` is `year_month_day`. |
-| `required_parts_year_month` | select: `year_only`, `year_month` | `year_only` | Same, shown when `included_parts` is `year_month`. |
-| `required_parts_month_day` | select: `month_only`, `month_day` | `month_only` | Same, shown when `included_parts` is `month_day`. |
+| `required_parts_year_month_day` | select: `year_only`, `year_month`, `year_month_day` | `year_month_day` | When the field is required, which parts must be filled. Shown when `included_parts` is `year_month_day`. |
+| `required_parts_year_month` | select: `year_only`, `year_month` | `year_month` | Same, shown when `included_parts` is `year_month`. |
+| `required_parts_month_day` | select: `month_only`, `month_day` | `month_day` | Same, shown when `included_parts` is `month_day`. |
 | `year_default` | integer | none | Pre-filled year. Shown when the mode includes a year. |
 | `year_min` | integer | none | Minimum year. Shown when the mode includes a year. |
 | `year_max` | integer | none | Maximum year. Shown when the mode includes a year. |

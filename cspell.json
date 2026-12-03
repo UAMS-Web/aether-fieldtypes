@@ -22,7 +22,7 @@
         },
         // HTML attribute names, verbatim: the attributes the input config exposes.
         {
-            "filename": ["resources/js/components/fieldtypes/mixins/InputAttributes.js", "src/Traits/DefinesInputConfigFields.php", "tests/Integration/Traits/*.php", "docs/wiki/Fieldtypes-text-and-numbers.md", "resources/js/components/fieldtypes/partials/CustomInput*.vue"],
+            "filename": ["resources/js/components/fieldtypes/mixins/InputAttributes.js", "src/Traits/DefinesInputConfigFields.php", "tests/Integration/Traits/*.php", "docs/wiki/Fieldtypes-text-and-numbers.md", "resources/js/components/fieldtypes/partials/CustomInput*.vue", "resources/js/lib/input-config-attrs*.js"],
             "words": ["accesskeys", "almon", "autocorrection", "autoselect", "bday", "computeds", "contenteditable", "enterkeyhint", "exportparts", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "impp", "inputmode", "itemids", "itemprop", "itemprop's", "itemref", "itemscope", "itemtype", "itemtype's", "maxlength", "microdata", "popovertarget", "popovertargetaction", "sandboxed", "sectionable", "writingsuggestions"]
         },
         // Map provider, Nominatim and Leaflet names, verbatim.

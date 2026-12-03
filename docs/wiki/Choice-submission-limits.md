@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 Per-choice submission limits cap how many form submissions may select a given choice, for example "the first 30 sign-ups for the Tuesday session". This page covers how a limit is configured on a choice field, how a full choice is shown in the rendered form, how the cap is enforced when a form is posted, what counts toward it, and the limits of the check. The fieldtypes that carry the setting are described in [Fieldtypes: choices](Fieldtypes-choices.md), and the partial templates in [Form field partials](Form-field-partials.md).
 

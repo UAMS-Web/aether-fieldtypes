@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 The GPS fieldtype and its Control Panel map picker read their starting position, tile source and aerial layer from a `maps` configuration group, which the add-on ships in `config/maps.php`. This page lists every key, the environment variable that sets it, its default and what reads it. It also states what the add-on's own `config/aether-fieldtypes.php` holds at this version.
 
@@ -59,13 +59,20 @@ In the picker, the aerial layer and its button are created only when `aerialUrl`
 
 ## Address search
 
-Group `nominatim`.
+Group `nominatim`. The box geocodes an address through the Control Panel route `gps/nominatim-search`, which the add-on's service provider registers. The route fetches the endpoint below through the egress guard bound to `UAMSWeb\Aether\Fieldtypes\Contracts\EgressGuard`.
 
 | Key | Environment variable | Type | Default | Effect |
 | --- | --- | --- | --- | --- |
+| `maps.nominatim.endpoint` | `MAP_NOMINATIM_ENDPOINT` | string | `https://nominatim.openstreetmap.org/search` | the search URL; the one host the default egress guard allows |
+| `maps.nominatim.user_agent` | `MAP_NOMINATIM_USER_AGENT` | string | empty | the `User-Agent` sent to the service; empty sends the application name and URL |
+| `maps.nominatim.email` | `MAP_NOMINATIM_EMAIL` | string | empty | a contact email added to each request when set |
+| `maps.nominatim.max_requests_per_second` | `MAP_NOMINATIM_MAX_RPS` | int | `1` | the application-wide ceiling on outbound requests |
+| `maps.nominatim.limit` | `MAP_NOMINATIM_LIMIT` | int | `5` | the most results requested per search |
 | `maps.nominatim.min_query_length` | `MAP_NOMINATIM_MIN_QUERY_LENGTH` | int | `3` | shortest query the picker's address-search box sends; `Gps::preload()` sends `max(1, value)` as `addressSearchMinLength`, and the picker compares the trimmed query length against it |
+| `maps.nominatim.country_codes` | `MAP_NOMINATIM_COUNTRY_CODES` | string | `us` | comma-separated ISO 3166-1 alpha-2 codes that bias results |
+| `maps.nominatim.timeout` | `MAP_NOMINATIM_TIMEOUT` | int | `5` | the outbound request timeout in seconds |
 
-The config comment says the search itself is answered by an endpoint the host provides in the Control Panel, with its own settings under this key. The add-on's service provider registers no route, so the search box needs that host endpoint to return results. The box is shown only when a field turns on `enable_address_search` (see below); the setting is false by default.
+The endpoint's behavior, limits and the guard are described in [Address search endpoint](Address-search-endpoint.md). The config comment points a high-volume deployment at a dedicated or self-hosted Nominatim instance through `MAP_NOMINATIM_ENDPOINT`. The box is shown only when a field turns on `enable_address_search` (see below); the setting is false by default.
 
 ## Per-field settings that override the defaults
 
@@ -82,7 +89,7 @@ A value that is not numeric after resolution is sent as `0`.
 
 ## The add-on config file
 
-`config/aether-fieldtypes.php` holds no settings at v0.3.0. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
+`config/aether-fieldtypes.php` holds no settings at v0.5.0. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
 
 ```
 php artisan vendor:publish --tag=aether-fieldtypes-config

@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.5.0.
 
 This page documents the single-value text and number fieldtypes in `src/Fieldtypes/`: Text, Email, URL, Password, Username, Hidden, Identifier, CSS Selector, XPath, Mask Field, ZIP Code, Phone, Integer, Decimal Number (`Floatval`), Range and Currency. For each one it gives the handle, whether the fieldtype can be picked in form blueprints, the Control Panel options it leaves editable, the value it stores, the validation it adds and the public form partial that renders it. The behavior shared by most of them (the options and the input mask) is described once in the first section.
 
@@ -63,9 +63,9 @@ Where `input_mask` is editable, it is a toggle (default `false`) that enables IM
 
 1. The field config is merged over the defaults from the fieldtype's overrides, additional fields and default preset.
 2. If `input_mask` is exactly `true`, the value goes through the input mask path. When the Vue component sends a structure with both `masked` and `unmasked` keys, the `unmasked` text is stored if `input_mask_store_unmasked` is `true`, and the `masked` text otherwise. A plain (non-structured) value is stored as given. When `input_mask_class` is `MaskedNumber` or `MaskedRange` and the chosen value is a numeric string, it is converted to a float.
-3. Otherwise the value goes to `normalizeValue()`, which returns the value unchanged unless a fieldtype overrides it. Of the fieldtypes on this page, only ZIP Code and Phone override it.
+3. Otherwise the value goes to `normalizeValue()`, which returns the value unchanged unless a fieldtype overrides it. Of the fieldtypes on this page, ZIP Code, Phone, Integer and Decimal Number override it.
 
-Because the trait's `process()` replaces the parent's, Integer and Decimal Number do not cast the stored value to a number in this add-on's own code; they rely on the validation rules listed in their sections.
+Because the trait's `process()` replaces the parent's, Integer and Decimal Number restore the cast in their own `normalizeValue()`, as described in their sections.
 
 ### `pattern` and server-side validation
 
@@ -81,7 +81,7 @@ Single-line text input that extends Statamic's core `Text` fieldtype and adds th
 - Selectable in form blueprints: yes (inherited `$selectableInForms = true` from Statamic's `Text`).
 - Control Panel component: `custom_text`. Icon: `form-text-field`, taken from the parent.
 - `input_type` default: `text`; `calculation_type` default: `text`.
-- Editable options: `placeholder`, `default`, `prepend`, `append`, `antlers`, `minlength`, `maxlength`, `autocapitalize` and `autocapitalize_setting`, `autocomplete_query` and `autocomplete`, `autocorrect`, `inputmode`, `spellcheck`, `translate`, `virtualkeyboardpolicy`, `writingsuggestions`, `debounce` (stored value updates after typing pauses instead of on every keystroke; the code comments describe it as used only by this fieldtype), `transform_case`, the dynamic default value group and the whole input mask group. `minlength`, `maxlength`, `autocapitalize`, `autocorrect` and `inputmode` reach the Control Panel input and the form partial; up to v0.3.0 the Control Panel offered them and neither applied them, and the change ships with the next release. `autocomplete_query` only decides whether `autocomplete` shows and is not passed on to the input.
+- Editable options: `placeholder`, `default`, `prepend`, `append`, `antlers`, `minlength`, `maxlength`, `autocapitalize` and `autocapitalize_setting`, `autocomplete_query` and `autocomplete`, `autocorrect`, `inputmode`, `spellcheck`, `translate`, `virtualkeyboardpolicy`, `writingsuggestions`, `debounce` (stored value updates after typing pauses instead of on every keystroke; the code comments describe it as used only by this fieldtype), `transform_case`, the dynamic default value group and the whole input mask group. `minlength`, `maxlength`, `autocapitalize`, `autocorrect` and `inputmode` reach the Control Panel input and the form partial; before v0.5.0 the Control Panel offered them and neither applied them. `autocomplete_query` only decides whether `autocomplete` shows and is not passed on to the input.
 - Stored value: the text entered. With the input mask on, the masked or unmasked text as described in [Value processing](#value-processing).
 - Validation: `rules()` returns an empty list; the add-on adds no rule of its own.
 - Form partial: `resources/views/forms/fields/text.antlers.html`. It renders an `<input>` whose `type` comes from `input_type` (default `text`), and emits `placeholder`, `maxlength` (from `character_limit`, else from `maxlength`, once), `minlength`, `autocomplete`, `autocapitalize`, `autocorrect` and `inputmode` attributes (the last three only when set to something other than `null`), the calculation attributes when `calculation_query` is on, `readonly` for `visibility: read_only`, and `required` when the field's `validate` contains `required`.
@@ -322,7 +322,7 @@ Whole-number input. It extends Statamic's core `Integer` fieldtype.
 - Defaults: `input_type` `number`, `inputmode` `numeric`, `calculation_type` `math`, `calculation_decimals` `0`. The `default`, `min`, `max` and `step` options are integer-typed.
 - Allowed autocomplete values: `bday-day`, `bday-month`, `bday-year`, `tel`, `tel-country-code`, `tel-national`, `tel-area-code`, `tel-local`, `tel-local-prefix`, `tel-local-suffix`, `tel-extension`, `postal-code`, `cc-number`, `cc-exp-month`, `cc-exp-year`, `cc-csc` and `one-time-code`.
 - Editable options: `min`, `max`, `step`, `placeholder`, `default`, `prepend`, `append`, `autocomplete_query`, `autocomplete` and the dynamic default value group (`calculation_decimals` is hidden).
-- Stored value: the add-on's value pipeline returns the submitted value unchanged. No cast to an integer happens in this class's own code.
+- Stored value: `normalizeValue()` casts a whole number, typed or as a string such as `'42'`, to an `int`, as core's `Integer` does, and an empty value to `null`. A value that is not a whole number (`'abc'`, `'1.5'`) is returned untouched so that the `integer` rule can reject it.
 - Validation: `rules()` returns `integer`, plus `between:<min>,<max>` when both `min` and `max` are set, `min:<min>` when only `min` is set, or `max:<max>` when only `max` is set. An empty string counts as not set.
 - Form partial: `resources/views/forms/fields/integer.antlers.html`, which renders `<input type="number">` with `min`, `max`, `step`, `placeholder`, `autocomplete` and the calculation attributes. Its comment states that server-side `Integer::rules()` remains the authority.
 
@@ -346,7 +346,7 @@ Decimal number input. It extends Statamic's core `Floatval` fieldtype, whose own
 - Defaults: `input_type` `number`, `inputmode` `decimal`, `calculation_type` `math`. The `default`, `min`, `max` and `step` options are float-typed. The only allowed autocomplete value is `transaction-amount`.
 - Search keywords: the parent's plus `float`, `number`, `numeric`, `decimal` and `floatval`.
 - Editable options: `min`, `max`, `step`, `placeholder`, `default`, `prepend`, `append`, `autocomplete_query`, `autocomplete` and the dynamic default value group including `calculation_decimals`.
-- Stored value: the submitted value unchanged, as for Integer.
+- Stored value: `normalizeValue()` casts a numeric value, typed or as a string, to a `float` and an empty value to `null`. A non-numeric value is returned untouched so that the `numeric` rule can reject it.
 - Validation: `rules()` returns `numeric`, plus `between`, `min` or `max` from the configured bounds exactly as Integer does.
 - Form partial: `resources/views/forms/fields/float.antlers.html`, which delegates to `default.antlers.html` (the partial name follows the `float` handle).
 
@@ -386,7 +386,7 @@ Monetary amount input with a currency chosen in the config. The currency symbol 
 - `currency_type`: a required select whose options are the cases of the `UAMSWeb\Aether\Enums\Currency` enum (not part of this tree), keyed by the enum value, default `USD`.
 - Defaults: `input_type` `text`, `inputmode` `decimal`, `spellcheck` `false`, `writingsuggestions` `false`, `autocomplete_query` `off`, `calculation_type` `math`, and a preconfigured number mask: `input_mask` `true`, `input_mask_class` `MaskedNumber`, `input_mask_store_unmasked` `true`, `input_mask_eager` `false`, `input_mask_normalizeZeros` `true`, `input_mask_overwrite` `false`, `input_mask_padFractionalZeros` `true`, `input_mask_radix` `.`, `input_mask_skipInvalid` `true`, `input_mask_thousandsSeparator` `,`. The `default` option is float-typed.
 - Editable options: `currency_type`, `placeholder`, `default`, the dynamic default value group (without `calculation_decimals`), `input_mask_store_unmasked`, `input_mask_min` and `input_mask_max`. Both bounds are float-typed.
-- Preload behavior: when `currency_type` is a valid enum value, the config sent to the component sets `prepend` to the currency code, sets `input_mask_scale` to the currency's minor unit (for example `0` for JPY), and, if the currency has a symbol, enables prepended text (placement `before`) or appended text (placement `after`), with a separating space when the enum says so. When `calculation_formula` is exactly `true`, `calculation_decimals` is set to the minor unit. An invalid `currency_type` leaves these values unset. The config also carries the field `handle`, and the preload result includes `fieldtype_handle`.
+- Preload behavior: when `currency_type` is a valid enum value, the config sent to the component sets `prepend` to the currency code, sets `input_mask_scale` to the currency's minor unit (for example `0` for JPY), and, if the currency has a symbol, enables prepended text (placement `before`) or appended text (placement `after`), with a separating space when the enum says so. When `calculation_query` is `true` and `calculation_type` is `math`, `calculation_decimals` is set to the minor unit. An invalid `currency_type` leaves these values unset. The config also carries the field `handle`, and the preload result includes `fieldtype_handle`.
 - Stored value: because `input_mask_store_unmasked` defaults to `true` and the mask class is `MaskedNumber`, a numeric unmasked value is stored as a float (for example `1234.5`). With `input_mask_store_unmasked` off, the masked text (for example `1,234.50`) is stored; a numeric string is converted to a float, and a string with a thousands separator is not numeric, so it stays text.
 - Validation: the class defines no `rules()`, so the add-on adds none.
 
