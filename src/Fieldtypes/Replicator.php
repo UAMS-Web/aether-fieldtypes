@@ -232,7 +232,7 @@ class Replicator extends BaseReplicator
 
         $errors = session('errors');
 
-        return $errors instanceof ViewErrorBag && $errors->getBag('form.'.$form->handle())->any();
+        return $errors instanceof ViewErrorBag && $errors->getBag('form.'.$form->handle())->isNotEmpty();
     }
 
     /**
