@@ -73,11 +73,13 @@ jobs:
       linux-only: true
       # A pull request mutates the whole of every changed file, and `src/Traits/DefinesInputConfigFields.php`
       # is about 1,800 lines of config-field arrays: its run was cancelled at the default 45 minutes
-      # on UAMS-Web/aether-fieldtypes#144, and at 180 minutes on UAMS-Web/aether-fieldtypes#207, with 1330
-      # of its 1773 mutants run at about 7.9 seconds each, which projects to about 238 minutes in all
-      # (UAMS-Web/aether-fieldtypes#213). GitHub caps a hosted job at 360. A scheduled or dispatched run
-      # takes `mutate-full-timeout-minutes` instead.
-      mutate-timeout-minutes: 300
+      # on UAMS-Web/aether-fieldtypes#144, at 180 minutes on UAMS-Web/aether-fieldtypes#207 with 1330 of its
+      # 1773 mutants run at about 7.9 seconds each, and at 300 minutes on the same pull request with 1729 run
+      # at about 10.2 seconds each (UAMS-Web/aether-fieldtypes#213). 360 is GitHub's cap for a hosted job,
+      # and the chain clamps any higher value to it. It is a stopgap until the chain can run the mutants in
+      # parallel (UAMS-Web/uams-ci-workflows#103). A scheduled or dispatched run takes
+      # `mutate-full-timeout-minutes` instead.
+      mutate-timeout-minutes: 360
       # A scheduled or dispatched run splits the full pass into this many jobs, balanced by file size, each
       # under `mutate-full-timeout-minutes` (default 180). As one job it could not finish: run 46373924699
       # created 10063 mutants in 83 files and was cancelled at 180 minutes with 6973 run
