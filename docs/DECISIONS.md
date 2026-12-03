@@ -95,3 +95,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Requiring the package: it forces the dependency on every install. Moving the two namespaces into this repository: it duplicates code another package owns. Sanitizing the `html` partial: the content is not submitted by form respondents. An idiom cleanup of the `files` partial: the rendered output is identical, so there is nothing to fix.
 
 **Companion.** `UAMS-Web/aether-fieldtypes#128`; follow-up `#180`.
+
+## 2026-12-03: `Assets` drops the `attach_to_email` setting (#171, #228)
+
+**Decision.** The `attach_to_email` toggle is removed from the `Assets` fieldtype, along with its docs and wiki lines. Whether a form email attaches uploads stays with the email's own `attachments` setting, which applies to every `assets` and `files` field. This settles the open point the #125 entry left for research. `FormBlueprintContext`, which only `Assets` used and only for this toggle, is removed with it; `uams-web/aether-form-settings` keeps its own copy.
+
+**Why.** Nothing reads the setting. Statamic's form email (`statamic/cms` `v6.43.2`, `src/Forms/Email.php`, `addAttachments()`) attaches every `assets` and `files` field when `attachments` is on and never reads a per-field setting. So the toggle claims to choose which uploads are attached and has no effect. #171 traced it to the port, where it mirrored Formidable Forms' per-file-field attach flag.
+
+**Rejected.** Wiring it as a per-field filter: that would replace core's `addAttachments()`, and no consumer has asked for it. Relabeling it: a relabeled toggle still does nothing.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#228` (the removal); research in `#171`; the importer stops writing the key in `UAMS-Web/aether-wordpress-importer#658`.

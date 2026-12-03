@@ -157,7 +157,7 @@ A half-coordinate is therefore rejected. See [Validation rules](Validation-rules
 
 ## Assets
 
-The Statamic Assets fieldtype with file type restrictions, file size limits, minimum image dimensions and an email attachment toggle. It extends `Statamic\Fieldtypes\Assets\Assets`, so every core option (container, max files, folder, and so on) and the core icon are unchanged.
+The Statamic Assets fieldtype with file type restrictions, file size limits and minimum image dimensions. It extends `Statamic\Fieldtypes\Assets\Assets`, so every core option (container, max files, folder, and so on) and the core icon are unchanged.
 
 - Handle: `assets`
 - Selectable in form blueprints: yes (inherited from the core fieldtype)
@@ -177,15 +177,13 @@ In a new `File Restrictions` section:
 | `min_width` | integer | unset | Minimum image width in pixels; shown when `file_type_restrictions` is not `all`. |
 | `min_height` | integer | unset | Minimum image height in pixels; shown when `file_type_restrictions` is not `all`. |
 
-In a form blueprint only, an `attach_to_email` toggle (default `false`) is added to the core `Appearance` section, with instructions that the form's email notification settings must also have attachments enabled.
-
 ### Validation and enforcement
 
 - `rules()` adds one asset-aware rule, `AssetMinimumDimensions`, when `min_width` or `min_height` is above zero and the field is restricted to images only (every allowed category is `image`, or every allowed MIME type starts with `image/`). It reads the dimensions stored in asset metadata, and an asset whose dimensions could not be measured is skipped rather than rejected. See [Validation rules](Validation-rules.md).
 - `getValidationRules()` builds Statamic core's asset-aware rules for the type and size settings: `MimetypesRule` for the MIME types, `MimesRule` for the extensions of the listed categories, and `MinRule` and `MaxRule` for the size bounds. `rules()` returns them, so a selection that holds an asset outside the configured types, or outside the size bounds, fails validation. Each rule reads the selected asset's stored MIME type, extension or size. Size bounds are decimal megabytes (1 MB = 1,000,000 bytes), passed to core's rules as the equivalent KiB value, and a bound of zero or less counts as unset. No Laravel string upload rule is added, because those would reject an array of asset references.
 - `preload()` adds query scopes to the field config so the asset browser can filter: `assets_by_file_type` plus encoded `assets_by_file_type_<category-or-mime-case>` handles when types are restricted, and `assets_by_file_size` plus encoded `assets_by_file_size_min_<bytes>` and `assets_by_file_size_max_<bytes>` handles (1 MB = 1,000,000 bytes) when a size bound is set. Both handles resolve to scope classes: `AssetsByFileSize` (`src/Scopes/AssetsByFileSize.php`) and `AssetsByFileType` (`src/Scopes/AssetsByFileType.php`). `AssetsByFileType` keeps an asset when its MIME type belongs to any encoded category or equals any encoded MIME type, and does nothing when no handle names a known type.
 - `getAcceptAttribute()` builds an `accept` string (MIME types, or `<category>/*`, comma-separated, or `null` when no types are restricted). `extraRenderableFieldData()` passes it to the public form as `accept_attribute`, and `files.antlers.html` (which `assets.antlers.html` renders) outputs it as the file input's `accept` attribute. The attribute narrows the browser's file picker and enforces nothing; the validation rules above do.
-- No add-on code in this release reads `attach_to_email`; the option is stored in the blueprint only.
+- The fieldtype adds no setting for email attachments. When an email in a form's settings has `attachments` enabled, Statamic attaches the files from every `assets` and `files` field to it.
 
 ```yaml
 -

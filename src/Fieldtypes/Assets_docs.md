@@ -2,7 +2,7 @@
 
 ## Overview
 
-The custom Assets fieldtype extends Statamic's base Assets fieldtype to add file type restrictions and email attachment functionality. This fieldtype provides all the standard asset management features while adding configuration options to restrict allowed file types and specify whether files should be attached to email notifications.
+The custom Assets fieldtype extends Statamic's base Assets fieldtype to add file type, file size and minimum image dimension restrictions. This fieldtype provides all the standard asset management features while adding configuration options to restrict the files a selection may hold.
 
 ## Features
 
@@ -10,8 +10,7 @@ The custom Assets fieldtype extends Statamic's base Assets fieldtype to add file
 - **File Type Restrictions**: Configurable options to restrict allowed file types by MIME types or categories
 - **File Size Restrictions**: Configurable minimum and maximum file size limits with automatic validation
 - **Query Scopes**: When file type restrictions are set, the field adds the `assets_by_file_type` query scope and params so the asset browser can filter by type when scope params are passed (e.g. by a future Statamic mechanism). Until then, only server-side validation applies for the browser.
-- **Email Attachment Toggle**: Configurable option to attach files to email notifications
-- **Form Integration**: Designed to work with Statamic forms and email notifications
+- **Form Integration**: Works in form blueprints; whether a form email attaches the uploaded files is the form's own `attachments` email setting, which Statamic applies to every assets field
 
 ## Configuration
 
@@ -59,30 +58,18 @@ The fieldtype adds file size restriction controls in the "File Restrictions" sec
 
 **Note**: File sizes are specified in megabytes (MB) and are validated by core's asset-aware size rules. Both fields are optional - you can set only minimum, only maximum, or both values.
 
-### Email Attachment Setting
-
-The fieldtype adds an "Attach to Email" toggle in the "Appearance & Behavior" section of the field configuration:
-
-- **Display Name**: "Attach to Email"
-- **Type**: Toggle
-- **Default**: `false`
-- **Instructions**: "Attach files from this field to email notifications when used in forms. Note: Email notification settings in the form configuration must have 'Attachments' enabled for files to be attached."
-
-**Note**: This configuration field is only available when the Assets fieldtype is used within form blueprints. It will not appear in collection, taxonomy, or other blueprint contexts.
-
 ## Usage
 
 ### In Blueprints
 
-When creating a blueprint, you can now use the custom Assets fieldtype which will include the email attachment configuration option. The email attachment configuration is only available in form blueprints and will not appear in collection, taxonomy, or other blueprint contexts.
+When creating a blueprint, you can use the custom Assets fieldtype, which adds the "File Restrictions" section in every blueprint context.
 
 ### In Forms
 
 When this fieldtype is used in a form:
 
-1. The "Attach to Email" toggle must be enabled for the field
-2. The form's email notification settings must have "Attachments" enabled
-3. Files uploaded through this field will be automatically attached to email notifications
+1. The file restrictions validate the submitted files
+2. When an email in the form's settings has "Attachments" enabled, Statamic attaches the files from every assets field to it; there is no per-field setting
 
 ### Example Blueprint Configuration
 
@@ -94,11 +81,10 @@ fields:
     field:
       type: assets
       display: Documents
-      instructions: Upload documents that will be attached to email notifications
+      instructions: Upload up to five documents
       config:
         container: files
         max_files: 5
-        attach_to_email: true
 ```
 
 #### With File Type Restrictions
@@ -178,14 +164,14 @@ fields:
 
 - **Namespace**: `App\Fieldtypes`
 - **Base Class**: `Statamic\Fieldtypes\Assets\Assets`
-- **Traits Used**: `ConfigSectionWrapper`, `FormBlueprintContext`
+- **Traits Used**: `FieldtypeValidationRules`
 
 ### Method Overrides
 
 The fieldtype overrides several methods to add functionality:
 
 #### `configFieldItems()`
-Adds file type restriction controls to a new "File Type Restrictions" section and the email attachment configuration field to the existing "Appearance & Behavior" section.
+Appends a "File Restrictions" section holding the file type, file size and minimum image dimension controls after the core sections, and leaves the core sections as core builds them.
 
 #### `getValidationRules()`
 Generates Laravel validation rules based on the file type restrictions and file size restrictions:
@@ -203,10 +189,6 @@ Generates the HTML `accept` attribute value from file type restrictions: the MIM
 #### `preload()`
 Adds the full config to preload. When file type restrictions are set, merges `query_scopes` to include `assets_by_file_type` and adds `query_scope_params` (categories for mime_categories, mime_types for mime_types) so the asset browser can filter when scope params are passed. Does not add `accept` to config (no consumer in the CP).
 
-### Context Detection
-
-The fieldtype uses the `FormBlueprintContext` trait to detect whether it's being configured within a form blueprint context. This allows the email attachment configuration to only appear when the field is used in forms, not in collections or other blueprint types.
-
 ### MIME Type Integration
 
 The fieldtype integrates with the `UAMSWeb\Aether\Enums\MimeType` enum to:
@@ -218,9 +200,8 @@ The fieldtype integrates with the `UAMSWeb\Aether\Enums\MimeType` enum to:
 The fieldtype includes comprehensive unit tests that verify:
 - The file type restriction configuration fields are properly added
 - The file size restriction configuration fields are properly added
-- The email attachment configuration field is properly added
+- The core sections are left as core builds them, with no attach-to-email setting in any blueprint context
 - The fieldtype correctly extends the base Assets fieldtype
-- The ConfigSectionWrapper trait is properly used
 - Validation rules are generated correctly for different restriction types
 - File size validation rules are generated correctly for different size configurations
 - Accept attributes are generated correctly for browser file filtering
@@ -230,17 +211,14 @@ The fieldtype includes comprehensive unit tests that verify:
 
 - Statamic CMS
 - Laravel Framework
-- `UAMSWeb\Aether\Fieldtypes\Traits\ConfigSectionWrapper` trait
-- `UAMSWeb\Aether\Fieldtypes\Traits\FormBlueprintContext` trait (from `uams-web/aether-form-settings`)
+- `UAMSWeb\Aether\Fieldtypes\Traits\FieldtypeValidationRules` trait
 - `UAMSWeb\Aether\Enums\MimeType` enum
 
 ## Notes
 
 - This fieldtype is designed to work with Statamic's form system
-- Email attachment functionality requires proper configuration in both the field and the form's email notification settings
 - File type restrictions are enforced on the backend via Laravel validation. The CP uses Statamic’s core Assets fieldtype; there is no `accept` on the CP upload input or client-side drag-drop validation. The public form's file input carries `accept`, which narrows the browser's file picker but enforces nothing. The asset browser can filter by type when the `assets_by_file_type` scope receives params (e.g. when Statamic or another mechanism passes them).
 - File size restrictions are enforced through Laravel validation on the backend
 - The fieldtype maintains full compatibility with all existing Assets fieldtype features
-- The email attachment configuration is only available in form blueprints and will not appear in other blueprint contexts
 - File type and size restrictions are available in all blueprint contexts (collections, taxonomies, forms, etc.)
 - File sizes are specified in megabytes (MB) in the configuration but are validated by core's asset-aware size rules, as decimal megabytes

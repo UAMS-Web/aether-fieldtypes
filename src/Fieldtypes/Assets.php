@@ -13,30 +13,19 @@ use Statamic\Fieldtypes\Assets\MinRule;
 use UAMSWeb\Aether\Enums\MimeType;
 use UAMSWeb\Aether\Fieldtypes\Rules\AssetMinimumDimensions;
 use UAMSWeb\Aether\Fieldtypes\Scopes\AssetsByFileSize;
-use UAMSWeb\Aether\Fieldtypes\Traits\ConfigSectionWrapper;
 use UAMSWeb\Aether\Fieldtypes\Traits\FieldtypeValidationRules;
-use UAMSWeb\Aether\Fieldtypes\Traits\FormBlueprintContext;
 
 /**
- * Custom Assets fieldtype that extends Statamic's Assets to support email
- * attachment configuration.
+ * Custom Assets fieldtype that extends Statamic's Assets with file type, file
+ * size and minimum image dimension restrictions.
  *
- * This fieldtype adds an "Attach to Email" toggle to the config panel, allowing
- * users to specify whether files from this assets field should be attached to
- * email notifications. It uses the ConfigSectionWrapper trait to inject the
- * custom config field into the existing Statamic Assets fieldtype configuration.
+ * The restrictions are configured in a "File Restrictions" section appended to
+ * the core config, and they validate a selection through Statamic's asset-aware
+ * rules. Whether a form email attaches the uploaded files is the form's own
+ * `attachments` setting, which core applies to every assets field.
  */
 class Assets extends BaseAssets
 {
-    /**
-     * Trait for wrapping and extending Statamic fieldtype config sections.
-     *
-     * Provides helper methods to inject or modify configuration fields in the parent
-     * fieldtype's config, allowing for clean extension and organization of config
-     * options without duplicating parent logic.
-     */
-    use ConfigSectionWrapper;
-
     /**
      * Trait for integrating custom validation rules with Statamic's validation system.
      *
@@ -45,15 +34,6 @@ class Assets extends BaseAssets
      * method.
      */
     use FieldtypeValidationRules;
-
-    /**
-     * Trait for detecting form blueprint context in fieldtypes.
-     *
-     * Provides methods to determine if a fieldtype is being configured within a form
-     * blueprint context, allowing for conditional configuration based on the
-     * blueprint type (forms vs collections vs other blueprint types).
-     */
-    use FormBlueprintContext;
 
     /**
      * The icon for this fieldtype.
@@ -73,9 +53,8 @@ class Assets extends BaseAssets
      * Extend the config to add additional configuration fields available for this
      * fieldtype in the blueprint.
      *
-     * Adds the following config fields:
-     *   - File type restriction controls in a new 'File Type Restrictions' section
-     *   - Email attachment toggle in the 'Appearance' section (form context only)
+     * Appends a 'File Restrictions' section holding the file type, file size and
+     * minimum image dimension controls after the core sections.
      *
      * @return array<int, mixed> The configuration field items
      */
@@ -83,11 +62,8 @@ class Assets extends BaseAssets
     protected function configFieldItems(): array
     {
         // Get parent configuration
-        /** @var array<array<string, mixed>> $parentConfig */
+        /** @var array<int, array<string, mixed>> $parentConfig */
         $parentConfig = parent::configFieldItems();
-
-        // Initialize array for fields to add to existing sections
-        $fieldsToAdd = [];
 
         // Initialize array for new sections
         $newSections = [];
@@ -174,40 +150,8 @@ class Assets extends BaseAssets
             ],
         ];
 
-        // Check if the fieldtype is being configured within a Form blueprint context.
-        // Section key must match Statamic v6 base Assets: "Appearance".
-        if ($this->isFormBlueprintContext()) {
-            // Add email attachment field to the end of Appearance section
-            $fieldsToAdd[__('Appearance')] = [
-                'attach_to_email' => [
-                    'display' => __('Attach to Email'),
-                    'instructions' => __('Attach files from this field to email notifications. Note: Email notification settings in the form configuration must have "Attachments" enabled for files to be attached.'),
-                    'type' => 'toggle',
-                    'default' => false,
-                ],
-            ];
-        }
-
-        // Add fields to existing sections using the trait method
-        /** @var array<int, mixed> $result */
-        $result = $this->addFieldsToExistingSections(
-            $fieldsToAdd,
-            $parentConfig
-        );
-
-        // Loop through new sections and add them to the result array
-        foreach ($newSections as $section) {
-            // Add the new section to the result
-            $result[] = $section;
-        }
-
-        // Clean up variables to free up memory
-        unset(
-            $newSections
-        );
-
-        // Return the result
-        return $result;
+        // Append the new sections after the core sections
+        return [...$parentConfig, ...$newSections];
     }
 
     /**
