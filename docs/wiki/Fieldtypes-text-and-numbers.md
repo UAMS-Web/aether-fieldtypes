@@ -343,7 +343,7 @@ Decimal number input. It extends Statamic's core `Floatval` fieldtype, whose own
 - Handle: `float`. Class: `UAMSWeb\Aether\Fieldtypes\Fieldtypes\Floatval`. Title: Decimal Number. Icon: taken from the parent.
 - Selectable in form blueprints: yes.
 - Control Panel component: `custom_floatval`.
-- Defaults: `input_type` `number`, `inputmode` `numeric`, `calculation_type` `math`. The `default`, `min`, `max` and `step` options are float-typed. The only allowed autocomplete value is `transaction-amount`.
+- Defaults: `input_type` `number`, `inputmode` `decimal`, `calculation_type` `math`. The `default`, `min`, `max` and `step` options are float-typed. The only allowed autocomplete value is `transaction-amount`.
 - Search keywords: the parent's plus `float`, `number`, `numeric`, `decimal` and `floatval`.
 - Editable options: `min`, `max`, `step`, `placeholder`, `default`, `prepend`, `append`, `autocomplete_query`, `autocomplete` and the dynamic default value group including `calculation_decimals`.
 - Stored value: the submitted value unchanged, as for Integer.

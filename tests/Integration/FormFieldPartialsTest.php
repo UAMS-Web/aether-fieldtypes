@@ -107,6 +107,58 @@ it('renders a hidden input with no label markup, and honors the value', function
         ->not->toContain('form-control');
 });
 
+/**
+ * Render a public form partial the way Statamic's form renderer hands it a field.
+ *
+ * @param  string  $partial  The partial's file name, without `.antlers.html`
+ * @param  array<mixed>  $config  The field config the partial receives
+ */
+function renderFormPartial(string $partial, array $config): string
+{
+    return (string) Antlers::parse(
+        file_get_contents(__DIR__.'/../../resources/views/forms/fields/'.$partial.'.antlers.html') ?: '',
+        ['handle' => 'code', 'id' => 'form-code', 'type' => 'text', 'visibility' => 'visible', 'validate' => [], 'value' => 'abc'] + $config,
+        true,
+    );
+}
+
+it('renders no attribute for a config that is unset or "Not Specified"', function (string $partial, string $key, string $attribute, array $config): void {
+    // Render with the config left at its default, which the Control Panel stores as the string `null`
+    $html = renderFormPartial($partial, $config);
+
+    // Expect the input and none of the attribute, so the browser never sees the literal `null`
+    expect($html)->toContain('name="code"')
+        ->not->toContain($attribute.'=')
+        ->not->toContain('"null"');
+})->with(function (): Generator {
+    $attributes = [
+        'default' => ['autocomplete' => 'autocomplete', 'spellcheck' => 'spellcheck', 'transform_case' => 'data-transform-case'],
+        'integer' => ['autocomplete' => 'autocomplete'],
+        'text' => ['autocomplete' => 'autocomplete'],
+    ];
+
+    foreach ($attributes as $partial => $keys) {
+        foreach ($keys as $key => $attribute) {
+            yield $partial.' '.$key.' unset' => [$partial, $key, $attribute, []];
+            yield $partial.' '.$key.' Not Specified' => [$partial, $key, $attribute, [$key => 'null']];
+        }
+    }
+});
+
+it('renders the attribute when the config carries a real value', function (string $partial, string $key, string $attribute, string $value): void {
+    // Render with a value the blueprint set
+    $html = renderFormPartial($partial, [$key => $value]);
+
+    // Expect the attribute with that value
+    expect($html)->toContain($attribute.'="'.$value.'"');
+})->with([
+    'default autocomplete' => ['default', 'autocomplete', 'autocomplete', 'email'],
+    'default spellcheck' => ['default', 'spellcheck', 'spellcheck', 'false'],
+    'default transform_case' => ['default', 'transform_case', 'data-transform-case', 'uppercase'],
+    'integer autocomplete' => ['integer', 'autocomplete', 'autocomplete', 'off'],
+    'text autocomplete' => ['text', 'autocomplete', 'autocomplete', 'username'],
+]);
+
 it('registers a Control Panel component for every input fieldtype that has one of its own', function (): void {
     // Read this add-on's claims through the add-ons the test application booted
     $own = array_map(

@@ -200,7 +200,7 @@ class Floatval extends BaseFloatval
             //     'default' => null,
             // ],
             'inputmode' => [
-                'default' => 'numeric',
+                'default' => 'decimal',
             ],
             // 'append' => [
             //     'default' => null,

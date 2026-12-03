@@ -92,7 +92,7 @@ it('pins every config field override exactly', function (): void {
             'type' => 'float',
         ],
         'inputmode' => [
-            'default' => 'numeric',
+            'default' => 'decimal',
         ],
         'calculation_type' => [
             'default' => 'math',

@@ -14,7 +14,7 @@
 	value="{{ value | sanitize }}"
 	{{ placeholder | attribute:placeholder }}
 	{{ character_limit | attribute:maxlength }}
-	{{ autocomplete | attribute:autocomplete }}
+	{{ if autocomplete && autocomplete !== 'null' }}{{ autocomplete | attribute:autocomplete }}{{ /if }}
 	{{# min/max/step config (Integer fieldtype, via the Input trait) so the
 		browser enforces the configured bounds and stepper — server-side
 		Integer::rules() remains the authority. Mirrors default.antlers.html. #}}
