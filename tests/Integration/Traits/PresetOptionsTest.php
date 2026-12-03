@@ -55,6 +55,16 @@ function presetOptionsAsStatamic(array $options): array
     return $converted;
 }
 
+/**
+ * A digest of a value, for comparing lists with thousands of entries. It differs when a key, a value, a type or the
+ * order differs, and a failed assertion on it renders at once: PHPUnit's diff of two such lists takes minutes, which a
+ * mutation run scores as a timeout instead of a kill.
+ */
+function presetOptionsDigest(mixed $value): string
+{
+    return hash('sha256', serialize($value));
+}
+
 /** The manual options the harness falls back to. */
 const PRESET_OPTIONS_MANUAL = [['value' => 'x', 'label' => 'X']];
 
@@ -173,8 +183,13 @@ it('lists every country and currency from its enum', function (): void {
         $currencies[$currency->value] = $currency->name();
     }
 
-    expect(presetOptionsHarness(['preset' => 'countries'])->options())->toBe(presetOptionsAsStatamic($countries))
-        ->and(presetOptionsHarness(['preset' => 'currencies'])->options())->toBe(presetOptionsAsStatamic($currencies));
+    $countryOptions = presetOptionsHarness(['preset' => 'countries'])->options();
+    $currencyOptions = presetOptionsHarness(['preset' => 'currencies'])->options();
+
+    expect(count($countryOptions))->toBe(count($countries))
+        ->and(presetOptionsDigest($countryOptions))->toBe(presetOptionsDigest(presetOptionsAsStatamic($countries)))
+        ->and(count($currencyOptions))->toBe(count($currencies))
+        ->and(presetOptionsDigest($currencyOptions))->toBe(presetOptionsDigest(presetOptionsAsStatamic($currencies)));
 });
 
 it('filters the U.S. states by the configured state types', function (array $config, array $types): void {
@@ -219,9 +234,11 @@ it('filters the languages by the configured scope and standard', function (array
         }
     }
 
-    expect($expected)->not->toBe([])
-        ->and(presetOptionsHarness(['preset' => 'languages', ...$typedConfig])->options())
-        ->toBe(presetOptionsAsStatamic($expected));
+    $options = presetOptionsHarness(['preset' => 'languages', ...$typedConfig])->options();
+
+    expect(count($expected))->toBeGreaterThan(0)
+        ->and(count($options))->toBe(count($expected))
+        ->and(presetOptionsDigest($options))->toBe(presetOptionsDigest(presetOptionsAsStatamic($expected)));
 })->with([
     'individual ISO 639 by default' => [[], 'iso639', ['Individual']],
     'a single scope as a string' => [['language_scope' => 'collective'], 'iso639', ['Collective']],
@@ -233,8 +250,10 @@ it('filters the languages by the configured scope and standard', function (array
 ]);
 
 it('keeps the manual options when no ISO 639 language has a null scope', function (): void {
-    expect(presetOptionsHarness(['preset' => 'languages', 'language_scope' => ['all']])->options())
-        ->toBe(PRESET_OPTIONS_MANUAL);
+    $options = presetOptionsHarness(['preset' => 'languages', 'language_scope' => ['all']])->options();
+
+    expect(count($options))->toBe(count(PRESET_OPTIONS_MANUAL))
+        ->and($options)->toBe(PRESET_OPTIONS_MANUAL);
 });
 
 it('maps each user-facing language scope to the enum scope', function (?string $scope, string $enumClass, ?string $expected): void {
@@ -259,8 +278,11 @@ it('filters the MIME types by the configured categories', function (array $confi
     /** @var list<string> $typedCategories */
     $typedCategories = $categories;
 
-    expect(presetOptionsHarness(['preset' => 'mime_types', ...$typedConfig])->options())
-        ->toBe(presetOptionsAsStatamic(presetOptionsMimeTypes($typedCategories)));
+    $options = presetOptionsHarness(['preset' => 'mime_types', ...$typedConfig])->options();
+    $expected = presetOptionsAsStatamic(presetOptionsMimeTypes($typedCategories));
+
+    expect(count($options))->toBe(count($expected))
+        ->and(presetOptionsDigest($options))->toBe(presetOptionsDigest($expected));
 })->with([
     'the eight standard categories by default' => [[], ['application', 'audio', 'font', 'image', 'message', 'model', 'text', 'video']],
     'a single category as a string' => [['mime_type_categories' => 'x-shader'], ['x-shader']],
