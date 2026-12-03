@@ -192,14 +192,15 @@ it('appends a file restrictions section to the parent config', function (): void
 
 it('describes the minimum dimensions as read from stored asset metadata, never getimagesize', function (): void {
     $sections = assetsConfigSections();
-    $fields = end($sections)['fields'];
+    /** @var array<string, array{instructions?: string}> $fields */
+    $fields = array_merge(...array_column($sections, 'fields'));
     $texts = array_map(
-        static fn (string $handle): string => (string) $fields[$handle]['instructions'],
+        static fn (string $handle): string => $fields[$handle]['instructions'] ?? '',
         ['image_dimensions_section', 'min_width', 'min_height'],
     );
 
     expect(implode(' ', $texts))->not->toContain('getimagesize')
-        ->and($fields['image_dimensions_section']['instructions'])->toContain('stored asset metadata');
+        ->and($fields['image_dimensions_section']['instructions'] ?? '')->toContain('stored asset metadata');
 });
 
 it('offers attach to email only in a form blueprint', function (string $path, bool $attaches): void {
