@@ -24,6 +24,9 @@ class Option extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in collection blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: TrueToFalse
     protected $selectable = true;
 
     /**
@@ -31,6 +34,9 @@ class Option extends Fieldtype
      *
      * @var bool Indicates whether the fieldtype is selectable in form blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: TrueToFalse
     protected $selectableInForms = true;
 
     /**
@@ -246,10 +252,11 @@ class Option extends Fieldtype
 
         $inputType = $this->config('input_type', 'select');
 
+        // findOption() matched the row on its key, so the key is the label's fallback.
         return [
             'input_type' => \is_scalar($inputType) ? (string) $inputType : '',
             'key' => $key,
-            'label' => $option['label'] ?? $option['key'] ?? $key,
+            'label' => $option['label'] ?? $key,
             'price' => $price,
             'line_total' => round($price, 2),
         ];
@@ -287,9 +294,10 @@ class Option extends Fieldtype
             $price = \is_numeric($rawPrice) ? (float) $rawPrice : 0.0;
             $lineTotal += $price;
 
+            // findOption() matched the row on its key, so the key is the label's fallback.
             $selections[] = [
                 'key' => $key,
-                'label' => $option['label'] ?? $option['key'] ?? $key,
+                'label' => $option['label'] ?? $key,
                 'price' => $price,
             ];
         }

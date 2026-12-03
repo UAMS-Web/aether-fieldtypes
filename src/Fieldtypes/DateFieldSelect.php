@@ -33,6 +33,9 @@ class DateFieldSelect extends Fieldtype
      *
      * @var bool Whether the fieldtype is selectable in collection blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectable = false;
 
     /**
@@ -40,5 +43,8 @@ class DateFieldSelect extends Fieldtype
      *
      * @var bool Whether the fieldtype is selectable in form blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectableInForms = false;
 }

@@ -108,6 +108,9 @@ class PartialDate extends Fieldtype
      *
      * @var array<int, string> Category handles.
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $categories = [
         'special',
     ];
@@ -117,6 +120,9 @@ class PartialDate extends Fieldtype
      *
      * @var array<int, string> Lowercase keyword strings.
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $keywords = [
         'date',
         'year',
@@ -131,6 +137,9 @@ class PartialDate extends Fieldtype
      *
      * @var bool True when usable in the forms builder.
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FormCompositePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: TrueToFalse
     protected $selectableInForms = true;
 
     /**

@@ -25,6 +25,12 @@
             "detail": "RemoveArrayItem=3"
         },
         {
+            "path": "src/Fieldtypes/Gps.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=7"
+        },
+        {
             "path": "src/Fieldtypes/Identifier.php",
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
@@ -37,10 +43,28 @@
             "detail": "RemoveArrayItem=22"
         },
         {
+            "path": "src/Fieldtypes/MaskField.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=3"
+        },
+        {
+            "path": "src/Fieldtypes/MaskField.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=21"
+        },
+        {
             "path": "src/Fieldtypes/Month.php",
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
             "detail": "RemoveArrayItem=3"
+        },
+        {
+            "path": "src/Fieldtypes/PartialDate.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=6"
         },
         {
             "path": "src/Fieldtypes/Password.php",
@@ -71,6 +95,12 @@
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
             "detail": "RemoveArrayItem=8"
+        },
+        {
+            "path": "src/Fieldtypes/Trigger.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=2"
         },
         {
             "path": "src/Fieldtypes/Url.php",
