@@ -15,6 +15,7 @@ use Statamic\Fieldtypes\Entries as BaseEntries;
 use Statamic\Query\Builder as QueryBuilder;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\EntriesWithMissingScope;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\EntriesWithOutOfScopeOnlyClass;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\EntriesWithScopelessClass;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\EntriesWithStubScope;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\StubPeopleEditingScope;
@@ -142,5 +143,10 @@ it('applies no scope in a host without the people add-on', function (): void {
 
 it('refuses a scope class that cannot answer, rather than offering every person', function (): void {
     expect(fn (): array => peoplePickerIds(EntriesWithScopelessClass::class, ['people']))
+        ->toThrow(LogicException::class, 'no longer offers appliesTo() and outOfScopeEntryIds()');
+});
+
+it('refuses a scope class that offers only one of the two methods', function (): void {
+    expect(fn (): array => peoplePickerIds(EntriesWithOutOfScopeOnlyClass::class, ['people']))
         ->toThrow(LogicException::class, 'no longer offers appliesTo() and outOfScopeEntryIds()');
 });

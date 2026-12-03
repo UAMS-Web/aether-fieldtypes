@@ -138,8 +138,7 @@ it('applies only a width minimum when no height minimum is set', function (): vo
 
     Asset::shouldReceive('find')->with('assets::toonarrow.jpg')->andReturn(assetStub(700, 5000));
     $failures = runAssetMinDimensions(new AssetMinimumDimensions(800, 0), ['assets::toonarrow.jpg']);
-    expect($failures)->toHaveCount(1);
-    expect($failures[0])->toContain('at least 800 pixels wide')->toContain('it is 700.');
+    expect($failures)->toBe(['photo.jpg must be at least 800 pixels wide; it is 700.']);
 });
 
 it('applies only a height minimum when no width minimum is set', function (): void {
@@ -150,8 +149,7 @@ it('applies only a height minimum when no width minimum is set', function (): vo
 
     Asset::shouldReceive('find')->with('assets::tooshort.jpg')->andReturn(assetStub(5000, 700));
     $failures = runAssetMinDimensions(new AssetMinimumDimensions(0, 800), ['assets::tooshort.jpg']);
-    expect($failures)->toHaveCount(1);
-    expect($failures[0])->toContain('at least 800 pixels tall')->toContain('it is 700.');
+    expect($failures)->toBe(['photo.jpg must be at least 800 pixels tall; it is 700.']);
 });
 
 it('resolves a bare-path reference through the configured containers', function (): void {

@@ -48,6 +48,9 @@ class Replicator extends BaseReplicator
      *
      * @var bool Indicates whether the fieldtype is selectable in form blueprints
      */
+    // A property default holds no executable line, so coverage reports it uncovered although
+    // tests/Integration/Fieldtypes/FieldtypePropertyDefaultsTest.php pins the value.
+    // @pest-mutate-ignore: TrueToFalse
     protected $selectableInForms = true;
 
     /**
@@ -187,6 +190,9 @@ class Replicator extends BaseReplicator
      */
     private function withNormalizedEnabled(mixed $rows): mixed
     {
+        // Unreachable: core's process() and preProcessValidatable() both return collect()->all(),
+        // an array, so the early return never runs.
+        // @pest-mutate-ignore: RemoveEarlyReturn
         if (! \is_array($rows)) {
             return $rows;
         }
@@ -206,10 +212,6 @@ class Replicator extends BaseReplicator
      */
     private function normalizeEnabled(mixed $value): bool
     {
-        if (\is_bool($value)) {
-            return $value;
-        }
-
         if (\is_string($value)) {
             return ! \in_array(strtolower(trim($value)), ['0', 'false', 'no', 'off', ''], true);
         }
@@ -265,20 +267,25 @@ class Replicator extends BaseReplicator
         }
 
         $form = $field->form();
-        $form = $form instanceof FormContract ? $form : null;
 
         $rawSetsConfig = $this->flattenedSetsConfig();
+        // Equivalent: core's flattenedSetsConfig() always builds a Collection; the guard only types it.
+        // @pest-mutate-ignore: InstanceOfToTrue
         $setsConfig = $rawSetsConfig instanceof Collection ? $rawSetsConfig : collect();
 
         // Render a set's subfields under a given row-index token, namespacing each handle so the
         // form tag emits `{handle}[{index}][{subfield}]` — the shape process() expects.
         $renderSet = function (mixed $fields, string|int $indexToken) use ($recursiveCallback, $form, $handle): array {
+            // Equivalent: core's fields() always returns Fields; the guard only types it.
+            // @pest-mutate-ignore: InstanceOfToTrue
             if (! $fields instanceof Fields) {
                 return [];
             }
 
             return $fields->all()
                 ->map(function (mixed $child) use ($form, $handle, $indexToken, $recursiveCallback): ?array {
+                    // Equivalent: Fields holds only Field instances; the guard only types it.
+                    // @pest-mutate-ignore: InstanceOfToTrue
                     if (! $child instanceof Field) {
                         return null;
                     }
@@ -324,6 +331,8 @@ class Replicator extends BaseReplicator
 
                 $setFields = $this->fields($type, $index);
 
+                // Equivalent: core's fields() always returns Fields; the guard only types it.
+                // @pest-mutate-ignore: InstanceOfToTrue
                 if (! $setFields instanceof Fields) {
                     return null;
                 }
@@ -353,16 +362,18 @@ class Replicator extends BaseReplicator
 
         // A blank template per set type, keyed on the placeholder index for client-side cloning.
         $data['replicator_set_templates'] = $setsConfig
-            ->map(function (mixed $set, int|string $type) use ($renderSet, $indexToken): array {
-                $display = \is_array($set) && \is_scalar($set['display'] ?? null) ? (string) $set['display'] : Str::studly((string) $type);
+            ->map(function (mixed $set, int|string $key) use ($renderSet, $indexToken): array {
+                // A numeric set handle comes back as an integer array key
+                $type = (string) $key;
+                $display = \is_array($set) && \is_scalar($set['display'] ?? null) ? (string) $set['display'] : Str::studly($type);
 
                 // Seeded before rendering, for the same handle-rewrite reason as the rows above.
-                $setValues = self::setValuesJson($this->fields((string) $type), []);
+                $setValues = self::setValuesJson($this->fields($type), []);
 
                 return [
-                    'type' => (string) $type,
+                    'type' => $type,
                     'display' => $display,
-                    'fields' => $renderSet($this->fields((string) $type), $indexToken),
+                    'fields' => $renderSet($this->fields($type), $indexToken),
                     'set_values' => $setValues,
                 ];
             })
@@ -413,6 +424,8 @@ class Replicator extends BaseReplicator
      */
     private static function setValuesJson(mixed $fields, array $row): string
     {
+        // Unreachable: core's fields() always returns Fields; the guard only types it.
+        // @pest-mutate-ignore: InstanceOfToTrue, RemoveEarlyReturn
         if (! $fields instanceof Fields) {
             return '{}';
         }
@@ -420,6 +433,8 @@ class Replicator extends BaseReplicator
         $values = [];
 
         foreach ($fields->all() as $child) {
+            // Unreachable: Fields holds only Field instances; the guard only types it.
+            // @pest-mutate-ignore: InstanceOfToTrue, ContinueToBreak
             if (! $child instanceof Field) {
                 continue;
             }

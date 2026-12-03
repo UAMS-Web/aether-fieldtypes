@@ -181,8 +181,9 @@ class Assets extends BaseAssets
 
             // Check if there are allowed MIME types
             if (! empty($allowedMimeTypes)) {
-                // Add core's asset-aware MIME type rule (it reads each selected asset's MIME type)
-                $rules[] = new MimetypesRule(array_values($allowedMimeTypes));
+                // Add core's asset-aware MIME type rule (it reads each selected asset's MIME type;
+                // it reads the list with in_array() and implode(), so its keys do not matter)
+                $rules[] = new MimetypesRule($allowedMimeTypes);
             }
         } elseif ($restrictionType === 'mime_categories') { // Check if the restriction type is MIME categories
             // Get the allowed MIME categories
@@ -220,8 +221,10 @@ class Assets extends BaseAssets
 
                 // Check if there are allowed extensions
                 if ($allowedExtensions !== []) {
-                    // Add core's asset-aware extension rule (it reads each selected asset's guessed extension)
-                    $rules[] = new MimesRule(array_values(array_unique($allowedExtensions)));
+                    // Add core's asset-aware extension rule (it reads each selected asset's guessed
+                    // extension; it reads the list with in_array() and implode(), so the gaps
+                    // array_unique() leaves do not matter)
+                    $rules[] = new MimesRule(array_unique($allowedExtensions));
                 }
 
                 // Clean up variables to free up memory
@@ -302,6 +305,9 @@ class Assets extends BaseAssets
         }
 
         // Convert decimal megabytes to bytes, then to KiB
+        // Equivalent: is_numeric() has passed, so the arithmetic gives the same value without
+        // the cast, and an integer result is widened to float by the return type.
+        // @pest-mutate-ignore: RemoveDoubleCast
         $sizeInKiB = (float) $megabytes * 1_000_000 / 1024;
 
         // Treat a zero or negative bound as unset
@@ -463,10 +469,11 @@ class Assets extends BaseAssets
         /** @var array<string, mixed> $config */
         $config = $field->config();
 
-        return [
-            ...parent::extraRenderableFieldData(),
-            'accept_attribute' => $this->getAcceptAttribute($config),
-        ];
+        // Start from core's renderable data (none for assets today), then add the accept attribute
+        $data = parent::extraRenderableFieldData();
+        $data['accept_attribute'] = $this->getAcceptAttribute($config);
+
+        return $data;
     }
 
     /**

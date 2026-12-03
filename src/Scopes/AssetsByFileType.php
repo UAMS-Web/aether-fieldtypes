@@ -111,6 +111,9 @@ class AssetsByFileType extends Scope
         // Resolve each suffix as a category or an enum case value.
         foreach ($this->encodedScopeSuffixes($values) as $suffix) {
             // A known category allows every MIME type under it.
+            // Equivalent: the suffix and every category are non-numeric strings, so a loose
+            // comparison matches exactly what the strict one does.
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($suffix, $knownCategories, true)) {
                 // Record the category once.
                 $categories[] = $suffix;
@@ -129,8 +132,10 @@ class AssetsByFileType extends Scope
             }
         }
 
-        // Return both allow-lists, deduplicated.
+        // Return both allow-lists, deduplicated (case-folded handles can repeat a type).
         return [
+            // Equivalent: apply() only iterates the categories, so their keys are never read.
+            // @pest-mutate-ignore: UnwrapArrayValues
             array_values(array_unique($categories)),
             array_values(array_unique($mimeTypes)),
         ];
@@ -175,20 +180,12 @@ class AssetsByFileType extends Scope
                 continue;
             }
 
-            // Extract the suffix portion from the query scope.
-            $suffix = substr($queryScope, \strlen($prefix));
-
-            // Skip empty suffixes.
-            if ($suffix === '') {
-                // Nothing encoded.
-                continue;
-            }
-
-            // Add the lowercased suffix to the collection.
-            $suffixes[] = strtolower($suffix);
+            // Add the lowercased suffix to the collection (an empty one names no category
+            // and no MIME type, so it resolves to nothing).
+            $suffixes[] = strtolower(substr($queryScope, \strlen($prefix)));
         }
 
-        // Dedupe suffixes for stable parsing.
-        return array_values(array_unique($suffixes));
+        // Return the suffixes; allowedTypesFromScopeHandles() dedupes what they resolve to.
+        return $suffixes;
     }
 }

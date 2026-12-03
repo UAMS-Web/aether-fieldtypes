@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
 use Statamic\Assets\Asset;
 use Statamic\Assets\AssetContainer as StatamicAssetContainer;
 use Statamic\Assets\QueryBuilder;
@@ -121,4 +122,38 @@ it('leaves the query alone when no usable type is encoded', function (array $que
     'only the base handle' => [['assets_by_file_type']],
     'an unknown suffix' => [['assets_by_file_type_not_a_mime_type']],
     'an unrelated handle' => [['assets_by_file_size_max_1000']],
+]);
+
+it('narrows the query with exactly the types the handles encode', function (mixed $queryScopes, array $expected): void {
+    $calls = [];
+    /** @var QueryBuilder&MockInterface $group */
+    $group = Mockery::mock(QueryBuilder::class);
+    $group->shouldReceive('orWhere', 'orWhereIn')->andReturnUsing(function (mixed ...$arguments) use (&$calls, $group): QueryBuilder {
+        $calls[] = $arguments;
+
+        return $group;
+    });
+    /** @var QueryBuilder&MockInterface $query */
+    $query = Mockery::mock(QueryBuilder::class);
+    $query->shouldReceive('where')->andReturnUsing(function (Closure $narrow) use ($group, $query): QueryBuilder {
+        $narrow($group);
+
+        return $query;
+    });
+
+    (new AssetsByFileType)->apply($query, ['queryScopes' => $queryScopes]);
+
+    expect($calls)->toBe($expected);
+})->with([
+    'a category' => [['assets_by_file_type_image'], [['mime_type', 'like', 'image/%']]],
+    'an upper-case category' => [['assets_by_file_type_IMAGE'], [['mime_type', 'like', 'image/%']]],
+    'a category twice' => [['assets_by_file_type_image', 'assets_by_file_type_IMAGE'], [['mime_type', 'like', 'image/%']]],
+    'a MIME type repeated before another' => [
+        ['assets_by_file_type_image_png', 'assets_by_file_type_IMAGE_PNG', 'assets_by_file_type_application_pdf'],
+        [['mime_type', ['image/png', 'application/pdf']]],
+    ],
+    'a type after a value that is not a string' => [[5, 'assets_by_file_type_image'], [['mime_type', 'like', 'image/%']]],
+    'a type after another scope' => [['assets_by_file_size_min_5', 'assets_by_file_type_image'], [['mime_type', 'like', 'image/%']]],
+    'a type after the bare prefix' => [['assets_by_file_type_', 'assets_by_file_type_image'], [['mime_type', 'like', 'image/%']]],
+    'one handle as a string' => ['assets_by_file_type_video', [['mime_type', 'like', 'video/%']]],
 ]);
