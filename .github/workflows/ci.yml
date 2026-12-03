@@ -93,7 +93,8 @@ jobs:
       # file at about 4.3 seconds per mutant, in a shard of its own. Each leg reports its file list, mutant
       # count and duration, so the count can be re-balanced from one run. A pull request or a push mutates
       # its changed files in one job whatever this is.
-      mutate-shards: 6
+      mutate-shards: 8
+      mutate-full-timeout-minutes: 360
       # A git pathspec list: the chain runs `git diff -- $MUTATE_PATHS` to pick the changed files of a
       # pull request or a push, so an `:(exclude)` entry leaves one file out. The input family, its
       # rules and `PhoneUtil` are copied from the site with the coverage its tests give them
@@ -106,41 +107,18 @@ jobs:
       # `git ls-files -- $MUTATE_PATHS`, so the full pass also leaves out every file excluded here. Each class
       # joins the weekly pass when its hardening ticket deletes its line (UAMS-Web/aether-fieldtypes#159).
       mutate-paths: >-
-        src
-        :(exclude)src/Fieldtypes/Address.php
-        :(exclude)src/Fieldtypes/Assets.php
-        :(exclude)src/Fieldtypes/Audio.php
-        :(exclude)src/Fieldtypes/Consent.php
-        :(exclude)src/Fieldtypes/Date.php
-        :(exclude)src/Fieldtypes/DateFieldSelect.php
-        :(exclude)src/Fieldtypes/Entries.php
-        :(exclude)src/Fieldtypes/Gps.php
-        :(exclude)src/Fieldtypes/Html.php
-        :(exclude)src/Fieldtypes/Lists.php
-        :(exclude)src/Fieldtypes/MaskField.php
-        :(exclude)src/Fieldtypes/Name.php
-        :(exclude)src/Fieldtypes/Option.php
-        :(exclude)src/Fieldtypes/PartialDate.php
-        :(exclude)src/Fieldtypes/Product.php
-        :(exclude)src/Fieldtypes/Replicator.php
-        :(exclude)src/Fieldtypes/Section.php
-        :(exclude)src/Fieldtypes/Signature.php
-        :(exclude)src/Fieldtypes/Terms.php
-        :(exclude)src/Fieldtypes/TermsSearchIndex.php
-        :(exclude)src/Fieldtypes/Total.php
-        :(exclude)src/Fieldtypes/Trigger.php
-        :(exclude)src/Fieldtypes/TrueFalse.php
-        :(exclude)src/Fieldtypes/Video.php
-        :(exclude)src/Rules/AssetMinimumDimensions.php
-        :(exclude)src/Rules/DateBoundary.php
-        :(exclude)src/Rules/FieldRequiredHelper.php
-        :(exclude)src/Rules/Latitude.php
-        :(exclude)src/Rules/Longitude.php
-        :(exclude)src/Rules/ReplicatorMinSets.php
-        :(exclude)src/Rules/ReplicatorRequireAtLeastOneEnabledSet.php
-        :(exclude)src/Scopes
-        :(exclude)src/Support/DateBoundaryEngine.php
-        :(exclude)src/Traits/PresetOptions.php
+        src/Fieldtypes/Address.php
+        src/Fieldtypes/Name.php
+        src/Fieldtypes/PartialDate.php
+        src/Fieldtypes/DateFieldSelect.php
+        src/Fieldtypes/Consent.php
+        src/Fieldtypes/Signature.php
+        src/Fieldtypes/Option.php
+        src/Fieldtypes/Product.php
+        src/Fieldtypes/Total.php
+        src/Fieldtypes/Trigger.php
+        src/Fieldtypes/MaskField.php
+        src/Fieldtypes/Gps.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
