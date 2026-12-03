@@ -203,25 +203,20 @@ it('describes the minimum dimensions as read from stored asset metadata, never g
         ->and($fields['image_dimensions_section']['instructions'] ?? '')->toContain('stored asset metadata');
 });
 
-it('offers attach to email only in a form blueprint', function (string $path, bool $attaches): void {
+it('leaves the core sections as core builds them and offers no attach to email setting', function (string $path): void {
     app()->instance('request', Request::create($path));
 
-    $appearance = collect(assetsConfigSections())->firstWhere('display', 'Appearance');
-    $fields = is_array($appearance) ? $appearance['fields'] : [];
+    $sections = assetsConfigSections();
+    /** @var array<int, array{display: string, fields: array<string, mixed>}> $core */
+    $core = new ReflectionMethod(BaseAssets::class, 'configFieldItems')->invoke(new BaseAssets);
+    $handles = array_merge(...array_map(static fn (array $section): array => array_keys($section['fields']), $sections));
 
-    expect(array_key_exists('attach_to_email', $fields))->toBe($attaches);
-
-    if ($attaches) {
-        expect($fields['attach_to_email'])->toBe([
-            'display' => 'Attach to Email',
-            'instructions' => 'Attach files from this field to email notifications. Note: Email notification settings in the form configuration must have "Attachments" enabled for files to be attached.',
-            'type' => 'toggle',
-            'default' => false,
-        ]);
-    }
+    expect(array_slice($sections, 0, count($core)))->toBe($core)
+        ->and(array_column(array_slice($sections, count($core)), 'display'))->toBe(['File Restrictions'])
+        ->and($handles)->not->toContain('attach_to_email');
 })->with([
-    'a form blueprint' => ['/cp/forms/contact/blueprint', true],
-    'a collection blueprint' => ['/cp/collections/pages/blueprints/page/edit', false],
+    'a form blueprint' => ['/cp/forms/contact/blueprint'],
+    'a collection blueprint' => ['/cp/collections/pages/blueprints/page/edit'],
 ]);
 
 it('adds no extra rules', function (): void {

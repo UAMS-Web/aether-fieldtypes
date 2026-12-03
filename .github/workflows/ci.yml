@@ -140,7 +140,6 @@ jobs:
         :(exclude)src/Rules/ReplicatorRequireAtLeastOneEnabledSet.php
         :(exclude)src/Scopes
         :(exclude)src/Support/DateBoundaryEngine.php
-        :(exclude)src/Traits/FormBlueprintContext.php
         :(exclude)src/Traits/PresetOptions.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
