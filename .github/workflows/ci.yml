@@ -100,7 +100,9 @@ jobs:
       # (UAMS-Web/aether-fieldtypes#22 hardens them, one slice at a time, and each slice deletes its
       # own lines below). The assets, date and structure classes are copied the same way
       # (UAMS-Web/aether-fieldtypes#28), and `Entries` and `FieldRequiredHelper` carry the one edit that
-      # replaces a dependency on a sibling add-on. The form composite classes were copied the same way
+      # replaces a dependency on a sibling add-on; they left this list once run 47206590266 showed them
+      # clean (UAMS-Web/aether-fieldtypes#66), and `Video` and `PresetOptions` stay until their own run
+      # does. The form composite classes were copied the same way
       # (UAMS-Web/aether-fieldtypes#29); their fieldtypes left this list once run 47187296371 showed them
       # clean (UAMS-Web/aether-fieldtypes#68), and the `Latitude` and `Longitude` rules stay until their own
       # run does. Every other changed file in `src` still needs 100%. A scheduled or
@@ -109,27 +111,9 @@ jobs:
       # joins the weekly pass when its hardening ticket deletes its line (UAMS-Web/aether-fieldtypes#159).
       mutate-paths: >-
         src
-        :(exclude)src/Fieldtypes/Assets.php
-        :(exclude)src/Fieldtypes/Audio.php
-        :(exclude)src/Fieldtypes/Date.php
-        :(exclude)src/Fieldtypes/Entries.php
-        :(exclude)src/Fieldtypes/Html.php
-        :(exclude)src/Fieldtypes/Lists.php
-        :(exclude)src/Fieldtypes/Replicator.php
-        :(exclude)src/Fieldtypes/Section.php
-        :(exclude)src/Fieldtypes/Terms.php
-        :(exclude)src/Fieldtypes/TermsSearchIndex.php
-        :(exclude)src/Fieldtypes/TrueFalse.php
         :(exclude)src/Fieldtypes/Video.php
-        :(exclude)src/Rules/AssetMinimumDimensions.php
-        :(exclude)src/Rules/DateBoundary.php
-        :(exclude)src/Rules/FieldRequiredHelper.php
         :(exclude)src/Rules/Latitude.php
         :(exclude)src/Rules/Longitude.php
-        :(exclude)src/Rules/ReplicatorMinSets.php
-        :(exclude)src/Rules/ReplicatorRequireAtLeastOneEnabledSet.php
-        :(exclude)src/Scopes
-        :(exclude)src/Support/DateBoundaryEngine.php
         :(exclude)src/Traits/PresetOptions.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
