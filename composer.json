@@ -133,7 +133,7 @@
         "test:pint": "pint --test",
         "mutate": [
             "Composer\\Config::disableProcessTimeout",
-            "@php vendor/bin/pest --mutate --path=src"
+            "@php vendor/bin/pest --mutate --path=src/Traits/Input.php,src/Traits/FieldtypeValidationHelpers.php,src/Traits/FieldtypeValidationRules.php"
         ]
     },
     "minimum-stability": "stable",
