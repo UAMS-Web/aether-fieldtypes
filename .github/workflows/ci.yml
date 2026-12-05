@@ -103,8 +103,9 @@ jobs:
       # own lines below). The assets, date and structure classes are copied the same way
       # (UAMS-Web/aether-fieldtypes#28), and `Entries` and `FieldRequiredHelper` carry the one edit that
       # replaces a dependency on a sibling add-on; they left this list once run 47206590266 showed them
-      # clean (UAMS-Web/aether-fieldtypes#66), and `Video` and `PresetOptions` stay until their own run
-      # does. The form composite classes were copied the same way
+      # clean (UAMS-Web/aether-fieldtypes#66), and `Video` stays until its own run does. `PresetOptions`
+      # left this list once run 47440251748 showed it clean (UAMS-Web/aether-fieldtypes#64). The form
+      # composite classes were copied the same way
       # (UAMS-Web/aether-fieldtypes#29); their fieldtypes left this list once run 47187296371 showed them
       # clean (UAMS-Web/aether-fieldtypes#68), and the `Latitude` and `Longitude` rules stay until their own
       # run does. Every other changed file in `src` still needs 100%. A scheduled or
@@ -116,7 +117,6 @@ jobs:
         :(exclude)src/Fieldtypes/Video.php
         :(exclude)src/Rules/Latitude.php
         :(exclude)src/Rules/Longitude.php
-        :(exclude)src/Traits/PresetOptions.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
