@@ -96,13 +96,6 @@ jobs:
       # count and duration, so the count can be re-balanced from one run. A pull request or a push mutates
       # its changed files in one job whatever this is.
       mutate-shards: 6
-      # A git pathspec list: the chain runs `git diff -- $MUTATE_PATHS` to pick the changed files of a
-      # pull request or a push, and its shard plan lists a scheduled or dispatched run's files with
-      # `git ls-files -- $MUTATE_PATHS`. Every file in `src` is selected and needs 100%. The files that
-      # moved in from the site were excluded until their tests were shown to catch every mutant
-      # (UAMS-Web/aether-fieldtypes#22); the last of those exclusions left once run 47567238569 showed
-      # `Latitude` and `Longitude` clean and that `Video` produces no mutants
-      # (UAMS-Web/aether-fieldtypes#241).
       mutate-paths: >-
         src
 
