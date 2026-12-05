@@ -97,26 +97,14 @@ jobs:
       # its changed files in one job whatever this is.
       mutate-shards: 6
       # A git pathspec list: the chain runs `git diff -- $MUTATE_PATHS` to pick the changed files of a
-      # pull request or a push, so an `:(exclude)` entry leaves one file out. The input family, its
-      # rules and `PhoneUtil` are copied from the site with the coverage its tests give them
-      # (UAMS-Web/aether-fieldtypes#22 hardens them, one slice at a time, and each slice deletes its
-      # own lines below). The assets, date and structure classes are copied the same way
-      # (UAMS-Web/aether-fieldtypes#28), and `Entries` and `FieldRequiredHelper` carry the one edit that
-      # replaces a dependency on a sibling add-on; they left this list once run 47206590266 showed them
-      # clean (UAMS-Web/aether-fieldtypes#66), and `Video` stays until its own run does. `PresetOptions`
-      # left this list once run 47440251748 showed it clean (UAMS-Web/aether-fieldtypes#64). The form
-      # composite classes were copied the same way
-      # (UAMS-Web/aether-fieldtypes#29); their fieldtypes left this list once run 47187296371 showed them
-      # clean (UAMS-Web/aether-fieldtypes#68), and the `Latitude` and `Longitude` rules stay until their own
-      # run does. Every other changed file in `src` still needs 100%. A scheduled or
-      # dispatched run is sharded (`mutate-shards` below), and the chain's shard plan lists its files with
-      # `git ls-files -- $MUTATE_PATHS`, so the full pass also leaves out every file excluded here. Each class
-      # joins the weekly pass when its hardening ticket deletes its line (UAMS-Web/aether-fieldtypes#159).
+      # pull request or a push, and its shard plan lists a scheduled or dispatched run's files with
+      # `git ls-files -- $MUTATE_PATHS`. Every file in `src` is selected and needs 100%. The files that
+      # moved in from the site were excluded until their tests were shown to catch every mutant
+      # (UAMS-Web/aether-fieldtypes#22); the last of those exclusions left once run 47567238569 showed
+      # `Latitude` and `Longitude` clean and that `Video` produces no mutants
+      # (UAMS-Web/aether-fieldtypes#241).
       mutate-paths: >-
         src
-        :(exclude)src/Fieldtypes/Video.php
-        :(exclude)src/Rules/Latitude.php
-        :(exclude)src/Rules/Longitude.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
