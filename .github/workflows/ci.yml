@@ -95,7 +95,7 @@ jobs:
       # file at about 4.3 seconds per mutant, in a shard of its own. Each leg reports its file list, mutant
       # count and duration, so the count can be re-balanced from one run. A pull request or a push mutates
       # its changed files in one job whatever this is.
-      mutate-shards: 2
+      mutate-shards: 3
       # A git pathspec list: the chain runs `git diff -- $MUTATE_PATHS` to pick the changed files of a
       # pull request or a push, so an `:(exclude)` entry leaves one file out. The input family, its
       # rules and `PhoneUtil` are copied from the site with the coverage its tests give them
