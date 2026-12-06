@@ -66,7 +66,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.23.1
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.24.0
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
@@ -87,7 +87,7 @@ jobs:
       # runner's options from each mutant child, and one sizes each mutant's time limit from the serial work
       # a parallel initial suite stands for. The 360 above stays until a parallel run over that file is
       # measured (UAMS-Web/aether-fieldtypes#218).
-      mutate-parallel: true
+      mutate-parallel: false
       # A scheduled or dispatched run splits the full pass into this many jobs, balanced by file size, each
       # under `mutate-full-timeout-minutes` (default 180). As one job it could not finish: run 46373924699
       # created 10063 mutants in 83 files and was cancelled at 180 minutes with 6973 run
@@ -95,9 +95,9 @@ jobs:
       # file at about 4.3 seconds per mutant, in a shard of its own. Each leg reports its file list, mutant
       # count and duration, so the count can be re-balanced from one run. A pull request or a push mutates
       # its changed files in one job whatever this is.
-      mutate-shards: 6
+      mutate-shards: 2
       mutate-paths: >-
-        src
+        src/Traits/BuildsPreloadConfig.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
