@@ -166,14 +166,32 @@ class TermsSearchIndex extends Terms
         // relationship-fieldtype (e.g., 'appendedComponents' errors). 'default' mode
         // reliably works with the existing search index logic and Statamic's built-in
         // relationship-fieldtype.
+        //
+        // Core keeps 'mode' in the 'Appearance' section, not in the first one, so it is
+        // removed from whichever section holds it. A section left with no field is
+        // dropped so the Control Panel does not show an empty heading.
         // ---
-        unset($fields['mode']);
 
-        // Write the modified fields back into the config section.
+        // Write the modified fields back into the first config section.
         $config[0]['fields'] = $fields;
 
+        // Remove 'mode' from every section and drop the sections it leaves empty.
+        $sections = [];
+        foreach ($config as $section) {
+            /** @var array<string, mixed> $sectionFields */
+            $sectionFields = $section['fields'] ?? [];
+            unset($sectionFields['mode']);
+
+            if ($sectionFields === []) {
+                continue;
+            }
+
+            $section['fields'] = $sectionFields;
+            $sections[] = $section;
+        }
+
         // Return the configuration
-        return $config;
+        return $sections;
     }
 
     /**

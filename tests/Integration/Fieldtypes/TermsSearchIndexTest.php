@@ -371,7 +371,7 @@ it('adds a search index setting to the first config section', function (): void 
     /** @var array<int, array<string, mixed>> $items */
     $items = new ReflectionMethod(TermsSearchIndex::class, 'configFieldItems')->invoke(new TermsSearchIndex);
 
-    expect(array_column($items, 'display'))->toBe(['Input Behavior', 'Appearance', 'Boundaries & Limits', 'Advanced'])
+    expect(array_column($items, 'display'))->toBe(['Input Behavior', 'Boundaries & Limits', 'Advanced'])
         ->and(array_keys((array) $items[0]['fields']))->toBe(['taxonomies', 'create', 'search_index'])
         ->and(data_get($items, '0.fields.search_index'))->toBe([
             'display' => 'Search Index',
@@ -379,6 +379,16 @@ it('adds a search index setting to the first config section', function (): void 
             'type' => 'text',
             'default' => null,
         ]);
+});
+
+it('offers no mode setting in any config section', function (): void {
+    /** @var array<int, array<string, mixed>> $items */
+    $items = new ReflectionMethod(TermsSearchIndex::class, 'configFieldItems')->invoke(new TermsSearchIndex);
+
+    $handles = array_merge(...array_map(static fn (array $section): array => array_keys((array) $section['fields']), $items));
+
+    expect($handles)->not->toContain('mode')
+        ->and($handles)->toContain('max_items', 'search_index');
 });
 
 it('limits the query to the requested taxonomies that are also configured and viewable', function (array $input, array $taxonomies): void {
