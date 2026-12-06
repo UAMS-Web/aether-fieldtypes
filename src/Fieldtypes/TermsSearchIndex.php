@@ -180,10 +180,9 @@ class TermsSearchIndex extends Terms
         foreach ($config as $section) {
             /** @var array<string, mixed> $sectionFields */
             $sectionFields = $section['fields'] ?? [];
-            $hadMode = array_key_exists('mode', $sectionFields);
             unset($sectionFields['mode']);
 
-            if ($hadMode && $sectionFields === []) {
+            if ($sectionFields === []) {
                 continue;
             }
 
