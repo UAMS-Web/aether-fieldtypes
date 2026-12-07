@@ -34,9 +34,14 @@ updates:
     # Statamic Forms 2.0 questions are settled (decided 2026-12-02). Updates through 6.43.x still
     # arrive. Removing this entry resumes updates; an ignored dependency also leaves its group, so
     # `composer-minor-and-patch` no longer carries it while the entry stands.
+    # `uams-web/aether-form-settings` stops at 0.5.x until its 0.6 move, which carries the
+    # `statamic/cms` 6.44 Forms 2 work, is taken under UAMS-Web/aether-fieldtypes#256. That
+    # ticket removes this entry.
     ignore:
       - dependency-name: "statamic/cms"
         versions: [">= 6.44.0"]
+      - dependency-name: "uams-web/aether-form-settings"
+        versions: [">= 0.6.0"]
     groups:
       composer-minor-and-patch:
         update-types:
