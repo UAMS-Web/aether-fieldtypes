@@ -15,8 +15,8 @@
 </template>
 
 <script>
-import { parsePhoneNumberFromString, AsYouType } from 'libphonenumber-js';
 import { FieldtypeMixin as Fieldtype } from '@statamic/cms';
+import { phoneDisplayValue, phoneStoredValue } from '../../lib/phone-field.js';
 import CustomTextInputFieldtypeMixin from './mixins/CustomTextInputFieldtypeMixin.js';
 
 export default {
@@ -28,24 +28,7 @@ export default {
 	},
 	computed: {
 		displayValue() {
-			if (!this.internalValue) return '';
-
-			const parseAsPhone = this.effectiveConfig.parse_as_phone !== false;
-			if (!parseAsPhone) {
-				return this.internalValue;
-			}
-
-			const country = this.effectiveConfig.country || 'US';
-			const autocomplete = this.effectiveConfig.autocomplete || 'tel-national';
-			const phone = parsePhoneNumberFromString(this.internalValue, country);
-
-			if (autocomplete === 'tel') {
-				return phone ? phone.formatInternational() : new AsYouType(country).input(this.internalValue);
-			}
-			if (autocomplete === 'tel-national') {
-				return phone ? phone.formatNational() : new AsYouType(country).input(this.internalValue);
-			}
-			return phone ? phone.formatInternational() : new AsYouType(country).input(this.internalValue);
+			return phoneDisplayValue(this.internalValue, this.effectiveConfig);
 		}
 	},
 	watch: {
@@ -55,18 +38,8 @@ export default {
 	},
 	methods: {
 		onInput(val) {
-			const parseAsPhone = this.effectiveConfig.parse_as_phone !== false;
-			if (!parseAsPhone) {
-				this.internalValue = val;
-				this.update(val);
-				return;
-			}
-
-			const country = this.effectiveConfig.country || 'US';
-			const phone = parsePhoneNumberFromString(val, country);
-			const e164 = phone ? phone.number : val;
 			this.internalValue = val;
-			this.update(e164);
+			this.update(phoneStoredValue(val, this.effectiveConfig));
 		}
 	}
 };
