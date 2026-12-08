@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 This page covers the fieldtypes that let a user pick from choices or relate to other content: Checkboxes, Radio, Select, Option, True/False, Consent, Trigger, Terms, Terms w/ Search Index, Entries and Lists. Each section lists the handle, whether the fieldtype can be selected in form blueprints, the Control Panel config options, the stored value and the form partial. Config options that Statamic's own fieldtype already provides are not repeated; only what this add-on adds or changes is listed.
 
 - [Shared options for the choice fieldtypes](#shared-options-for-the-choice-fieldtypes)

@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 This page covers the composite fieldtypes (`address`, `name`, `gps`, `product`, `total`, `signature`), the media fieldtypes (`assets`, `audio`, `video`) and the layout fieldtypes (`replicator`, `section`, `subsection`, `html`). Handles are derived by Statamic from the class name in snake case; none of these classes sets `$handle`. Where a fieldtype extends a Statamic core fieldtype, only what the add-on adds or changes is described; the core options are inherited unchanged.
 
 - [Address](#address)

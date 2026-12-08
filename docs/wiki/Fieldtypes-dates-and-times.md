@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 This page covers the date and time fieldtypes the add-on ships: `date` (an extension of the Statamic core date fieldtype), its Control Panel helper `date_field_select`, `partial_date`, `month`, `week` and `time`. For each it lists the handle, where it can be selected, the Control Panel config options, the value that is stored, the validation it adds and the form partial that renders it. The server rules behind the date boundary options are summarized here and described further in [Validation rules](Validation-rules.md); the public form markup is described in [Form field partials](Form-field-partials.md).
 
 - [Date (`date`)](#date)

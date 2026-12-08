@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 The GPS fieldtype's address-search box finds a place by name and moves the marker to it. The box asks a Control Panel endpoint, `gps/nominatim-search`, which the add-on provides. The endpoint fetches results from a Nominatim service, and the fetch goes through an egress guard that the host can replace. This page covers the endpoint, its settings and the guard seam.
 
 ## The endpoint

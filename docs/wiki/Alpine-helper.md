@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 The add-on exposes a public JavaScript entry for front-end forms, `resources/js/alpine.js`. It is a set of registration functions that a host application calls to wire the form partials' Alpine components and engines into its own Alpine instance. This page covers what the entry exports, how a page loads it, each registered Alpine data component and each element engine, and which form partials use them. The partials are described in [Form-field-partials.md](Form-field-partials.md). The Control Panel Vue components are loaded separately through `resources/js/cp.js` and are not covered here.
 
 - [How a page loads the helper](#how-a-page-loads-the-helper)

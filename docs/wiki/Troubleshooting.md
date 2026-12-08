@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 One entry per symptom, as it is met: the message or behavior, its cause, and the fix.
 
 - [The GPS address search says it is unavailable](#the-gps-address-search-says-it-is-unavailable)

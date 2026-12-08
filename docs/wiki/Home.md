@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 Aether Fieldtypes is the shared fieldtype add-on for UAMS Statamic sites. It supplies the form fieldtypes, their Control Panel components, the public form partials, the validation rules, the Alpine helper that the partials rely on, and an owner check that keeps each fieldtype handle with exactly one package.
 
 This wiki holds the long-form documentation: a walkthrough, task guides, troubleshooting and a reference for everything release `v0.5.1` ships. The [README](https://github.com/UAMS-Web/aether-fieldtypes#readme) keeps the overview, the requirements and installation.

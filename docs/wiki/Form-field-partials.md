@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 The add-on ships 31 Antlers partials under `resources/views/forms/fields/`, one for each form field type it renders on the front end, plus a shared width helper. This page lists what each partial renders, the variables it reads, the markup and data attributes it emits, and how a host application overrides one. The Alpine components and engines the partials depend on are described in [Alpine-helper.md](Alpine-helper.md).
 
 - [How the partials are loaded](#how-the-partials-are-loaded)
