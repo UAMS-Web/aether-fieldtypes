@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 This page documents the single-value text and number fieldtypes in `src/Fieldtypes/`: Text, Email, URL, Password, Username, Hidden, Identifier, CSS Selector, XPath, Mask Field, ZIP Code, Phone, Integer, Decimal Number (`Floatval`), Range and Currency. For each one it gives the handle, whether the fieldtype can be picked in form blueprints, the Control Panel options it leaves editable, the value it stores, the validation it adds and the public form partial that renders it. The behavior shared by most of them (the options and the input mask) is described once in the first section.
 
 - [Shared behavior of the input fieldtypes](#shared-behavior-of-the-input-fieldtypes)

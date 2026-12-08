@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 The GPS fieldtype and its Control Panel map picker read their starting position, tile source and aerial layer from a `maps` configuration group, which the add-on ships in `config/maps.php`. This page lists every key, the environment variable that sets it, its default and what reads it. It also states what the add-on's own `config/aether-fieldtypes.php` holds at this version.
 
 - [How the settings are loaded](#how-the-settings-are-loaded)

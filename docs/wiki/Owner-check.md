@@ -1,5 +1,3 @@
-Written against v0.5.1.
-
 The owner check finds fieldtype handles and Control Panel component names that more than one installed package registers. Statamic keeps one class per fieldtype handle and one component per Control Panel name, so a second registration silently replaces the first, and which one wins depends on boot order. The check reads each package's declared registrations before that replacement hides them. This page is a reference for developers of packages that register fieldtypes, and for host applications that assert the result. The classes live in `src/Ownership/` (namespace `UAMSWeb\Aether\Fieldtypes\Ownership`). Nothing in the add-on's own source calls the check, so a host or a package calls it.
 
 - [Calling the check](#calling-the-check)

@@ -1,4 +1,4 @@
-Written against v0.5.1. Statamic behavior is named with the version it was read at.
+Statamic behavior is named with the version it was read at.
 
 This page records why the add-on's fieldtypes are shaped the way they are, and how they relate to Statamic's own fieldtypes and to the form fieldtypes that Statamic 6.44 adds. The per-fieldtype reference (handles, options, stored values, partials) stays on the fieldtype pages; this page links to it rather than repeating it.
 
