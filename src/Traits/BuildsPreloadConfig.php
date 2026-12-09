@@ -176,6 +176,7 @@ trait BuildsPreloadConfig
         // --- Begin: Resolved config values for frontend ---
 
         // Convert 'null' values to null for consistent processing
+        /** @var array<string, mixed> $config */
         $config = \array_map(
             fn ($value) => ($value === 'null') ? null : $value,
             $config
