@@ -157,6 +157,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # cspell:ignore PKSA vvnd
+      # Temporary, remove with #280: these two ranges match every `laravel/framework` release,
+      # patched ones included (laravel/framework#62881). Every other advisory still fails.
+      # The setting is written to `composer.json` in the runner only.
+      - run: composer config --json --merge policy.advisories.ignore-id '["PKSA-4hy6-m98j-dz9f","PKSA-8qx3-n5y5-vvnd"]'
+
       # Reads `composer.lock`, so it needs no install. It fails on any advisory in a locked
       # package, on a pull request and on the weekly schedule. `--abandoned=ignore` leaves
       # abandoned-package reports out: the command's default fails on them, and they are not
@@ -274,8 +280,10 @@ jobs:
         with:
           php-version: '8.4'
 
+      # Test-only resolve of the oldest allowed versions, which advisories would otherwise
+      # rule out. Nothing installed here ships; every other install still blocks them.
       - name: Lower statamic/cms and its dependencies to their lowest allowed versions
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-security-blocking --no-interaction --no-progress
 
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'

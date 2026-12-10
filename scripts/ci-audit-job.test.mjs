@@ -1,3 +1,4 @@
+// cspell:ignore PKSA vvnd
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -20,7 +21,11 @@ describe('the composer audit job', () => {
     it('audits the lock file and leaves abandoned packages out', () => {
         const commands = WORKFLOW.jobs.audit.steps.map((step) => step.run).filter(Boolean)
 
-        expect(commands).toEqual(['composer audit --locked --abandoned=ignore'])
+        // The one ignore is temporary and names these two advisories and no others
+        expect(commands).toEqual([
+            `composer config --json --merge policy.advisories.ignore-id '["PKSA-4hy6-m98j-dz9f","PKSA-8qx3-n5y5-vvnd"]'`,
+            'composer audit --locked --abandoned=ignore',
+        ])
     })
 
     it('keeps the name the required-checks list is built from', () => {
