@@ -157,6 +157,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # cspell:ignore PKSA vvnd
       # Temporary, remove with #280: these two ranges match every `laravel/framework` release,
       # patched ones included (laravel/framework#62881). Every other advisory still fails.
       # The setting is written to `composer.json` in the runner only.
