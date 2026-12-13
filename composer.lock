@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8cddfe72a3c74db74321b825675102b4",
+    "content-hash": "577f72888eb82a3012187f5dc152a83e",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9415,16 +9415,16 @@
         },
         {
             "name": "uams-web/aether-enums",
-            "version": "v0.2.3",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-enums.git",
-                "reference": "d62b7e85e61d08a62ad1e597d9b0da503eeaae73"
+                "reference": "29106a0bc3b5556a19ebb660493f7a5b1d7c1e8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/d62b7e85e61d08a62ad1e597d9b0da503eeaae73",
-                "reference": "d62b7e85e61d08a62ad1e597d9b0da503eeaae73",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/29106a0bc3b5556a19ebb660493f7a5b1d7c1e8b",
+                "reference": "29106a0bc3b5556a19ebb660493f7a5b1d7c1e8b",
                 "shasum": ""
             },
             "require": {
@@ -9486,7 +9486,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-enums/issues",
                 "source": "https://github.com/UAMS-Web/aether-enums"
             },
-            "time": "2026-12-03T18:52:07+00:00"
+            "time": "2026-12-13T04:20:54+00:00",
+            "published-time": "2026-12-13T04:30:05+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
