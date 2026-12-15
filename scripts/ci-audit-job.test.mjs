@@ -24,7 +24,7 @@ describe('the composer audit job', () => {
         expect(commands).toEqual(['composer audit --locked --abandoned=ignore'])
     })
 
-    it('keeps the name the required-checks list is built from', () => {
+    it('keeps the name its check reports under', () => {
         expect(WORKFLOW.jobs.audit.name).toBe('Composer audit (locked packages)')
     })
 

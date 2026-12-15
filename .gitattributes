@@ -60,3 +60,8 @@
 /.cursor/ export-ignore
 /AGENTS.md export-ignore
 /.gitignore export-ignore
+# Test files sit beside the sources they test under resources/js; the download ships the
+# sources only (#300). `scripts/check-download-archive.mjs` fails on a file nobody expected.
+*.test.js export-ignore
+/cspell.json export-ignore
+/project-words.txt export-ignore

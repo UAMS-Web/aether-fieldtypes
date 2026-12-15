@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -105,3 +105,33 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Wiring it as a per-field filter: that would replace core's `addAttachments()`, and no consumer has asked for it. Relabeling it: a relabeled toggle still does nothing.
 
 **Companion.** `UAMS-Web/aether-fieldtypes#228` (the removal); research in `#171`; the importer stops writing the key in `UAMS-Web/aether-wordpress-importer#658`.
+
+## 2026-12-14: The weekly full mutation pass covers all of `src` (#296)
+
+**Decision.** The weekly sharded pass mutates every file under `src`. This updates the #159 entry, which said the pass left out the classes excluded while they were hardened: `mutate-paths` is `src`, and no exclusion is left.
+
+**Why.** The #159 entry described the path list at that time; the list in `ci.yml` is now `src` alone, so its sentence about excluded classes no longer describes the pass. The entry's other reasons hold: the six shards took between 11 and 90 minutes in the run read for #291, against a limit of 180.
+
+**Rejected.** Editing the #159 entry in place: the log records decisions as they were made, and a later entry is how one changes.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#296`; the audit in `#291`.
+
+## 2026-12-14: The `Pest` job runs on Windows as well as Linux, and on no macOS runner (#298, #301)
+
+**Decision.** `ci.yml` passes `windows-jobs: 'pest'` to the shared chain, so the `Pest` job runs on Ubuntu and Windows. No other job gets a Windows leg, and no job a macOS one.
+
+**Why.** `src/Ownership/OwnerMap.php` strips and compares paths with `DIRECTORY_SEPARATOR` and `realpath`, so a hard-coded `/` there would pass every Linux run. Windows is the only supported platform whose separator differs. No code in `src/` was found that only macOS would exercise. The job takes under a minute on Linux, and runner minutes are free in a public repository.
+
+**Rejected.** Linux only: the separator handling goes untested where it differs. Windows and macOS (`all-platform-jobs: 'pest'`): a second extra job per run for a platform that behaves like Linux in every path this repository handles.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#298` (decided by the repository owner); built in `#301`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#302)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`. The README and the wiki's walkthrough state the same minimum.
+
+**Why.** Decided by the repository owner for every repository. The locked `statamic/cms` is `v6.43.2` and is held on the 6.43 line, so only the `Compatibility (lowest statamic/cms)` job ran the older releases the old constraint allowed (it tested `v6.35.0`). With the floor at the locked version, that job now tests `v6.43.2` with its dependencies lowered.
+
+**Rejected.** Keeping `^6.35`: it promises releases nothing tests.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#302`.
