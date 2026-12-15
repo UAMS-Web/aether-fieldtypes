@@ -71,7 +71,8 @@ describe('tarFilePaths', () => {
     })
 })
 
-describe('the command', () => {
+// Each case spawns git four times and node once, which takes seconds on a loaded runner.
+describe('the command', { timeout: 30000 }, () => {
     let root
 
     afterEach(() => {
@@ -85,7 +86,12 @@ describe('the command', () => {
             mkdirSync(join(root, path, '..'), { recursive: true })
             writeFileSync(join(root, path), content)
         }
-        const git = (...args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root })
+        // A fixture commit that failed would leave no HEAD, and the empty-archive case would then
+        // pass on git's failure rather than on an empty archive, so each step must succeed.
+        const git = (...args) => {
+            const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root, encoding: 'utf8' })
+            expect(result.status, result.stderr).toBe(0)
+        }
         git('init', '-q')
         git('add', '.')
         git('commit', '-q', '-m', 'fixture')

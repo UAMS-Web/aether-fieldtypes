@@ -130,7 +130,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Decision.** `composer.json` requires `statamic/cms` `^6.43.2`. The README and the wiki's walkthrough state the same minimum.
 
-**Why.** Decided by the repository owner for every repository. `uams-web/patches-statamic-cms` pins an exact 6.43 release, and the version in use is on the 6.43 line or later, so the releases from 6.35 to 6.43.1 the old constraint allowed were never the ones installed or tested.
+**Why.** Decided by the repository owner for every repository. The locked `statamic/cms` is `v6.43.2` and is held on the 6.43 line, so only the `Compatibility (lowest statamic/cms)` job ran the older releases the old constraint allowed (it tested `v6.35.0`). With the floor at the locked version, that job now tests `v6.43.2` with its dependencies lowered.
 
 **Rejected.** Keeping `^6.35`: it promises releases nothing tests.
 
