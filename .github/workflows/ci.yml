@@ -104,6 +104,11 @@ jobs:
       mutate-shards: 6
       mutate-paths: >-
         src
+      # The directories the `Changed tests against base` job compares. Both run without a host
+      # application: `tests/Integration` boots Testbench from `tests/TestCase.php`. `tests/Feature`
+      # is host-bound and stays out. The root support files (`tests/Pest.php`, `tests/TestCase.php`)
+      # are reverted to the base branch with the source, UAMS-Web/uams-claude-skills#1215.
+      changed-tests-paths: tests/Unit tests/Integration
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
