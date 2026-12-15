@@ -1,6 +1,6 @@
 By the end of this page a Statamic form has a field from this add-on in its blueprint, and the field renders through the add-on's public partial.
 
-It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-fieldtypes#installation)) in a Statamic 6.35 or later site on PHP 8.4 or later.
+It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-fieldtypes#installation)) in a Statamic 6.43.2 or later site on PHP 8.4 or later.
 
 ## 1. Check which fieldtypes the add-on supplies
 

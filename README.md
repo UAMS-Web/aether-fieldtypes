@@ -14,7 +14,7 @@ The shared fieldtype add-on for UAMS Statamic sites. It holds the traits, the Co
 
 ## Requirements
 
-PHP 8.4 or later and Statamic 6.35 or later.
+PHP 8.4 or later and Statamic 6.43.2 or later.
 
 ## Installation
 
