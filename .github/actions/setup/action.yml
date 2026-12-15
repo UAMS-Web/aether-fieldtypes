@@ -20,9 +20,10 @@ runs:
         php-version: ${{ inputs.php-version }}
         coverage: ${{ inputs.coverage }}
         # Composer checks the lock against the installed extensions, and the Windows runner image of
-        # setup-php enables neither of these by default. league/flysystem-local needs ext-fileinfo;
-        # the spreadsheet library that uams-web/aether-enums pulls in through maatwebsite/excel needs ext-gd.
-        extensions: fileinfo, gd
+        # setup-php enables none of these by default. league/flysystem-local needs ext-fileinfo; the
+        # spreadsheet library that uams-web/aether-enums pulls in through maatwebsite/excel needs
+        # ext-gd and ext-zip.
+        extensions: fileinfo, gd, zip
         tools: composer:v2
 
     - name: Determine Composer cache directory
