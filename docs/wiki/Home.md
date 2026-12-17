@@ -18,7 +18,7 @@ This wiki holds the long-form documentation: a walkthrough, task guides, trouble
 - [Text and number fieldtypes](Fieldtypes-text-and-numbers.md): `text`, `email`, `url`, `password`, `username`, `hidden`, `identifier`, `css_selector`, `xpath`, `mask_field`, `zip_code`, `phone`, `integer`, `float`, `range`, `currency`.
 - [Choice fieldtypes](Fieldtypes-choices.md): `checkboxes`, `radio`, `select`, `option`, `true_false`, `consent`, `trigger`, `terms`, `terms_search_index`, `entries`, `list`.
 - [Date and time fieldtypes](Fieldtypes-dates-and-times.md): `date`, `date_field_select`, `partial_date`, `month`, `week`, `time`.
-- [Composite, media and layout fieldtypes](Fieldtypes-composite-media-and-layout.md): `address`, `gps`, `name`, `assets`, `audio`, `video`, `signature`, `replicator`, `section`, `subsection`, `html`, `product`, `total`.
+- [Composite, media and layout fieldtypes](Fieldtypes-composite-media-and-layout.md): `address`, `gps`, `name`, `quantitative_value`, `assets`, `audio`, `video`, `signature`, `replicator`, `section`, `subsection`, `html`, `product`, `total`.
 
 ## Reference
 

@@ -1,8 +1,9 @@
-This page covers the composite fieldtypes (`address`, `name`, `gps`, `product`, `total`, `signature`), the media fieldtypes (`assets`, `audio`, `video`) and the layout fieldtypes (`replicator`, `section`, `subsection`, `html`). Handles are derived by Statamic from the class name in snake case; none of these classes sets `$handle`. Where a fieldtype extends a Statamic core fieldtype, only what the add-on adds or changes is described; the core options are inherited unchanged.
+This page covers the composite fieldtypes (`address`, `name`, `gps`, `quantitative_value`, `product`, `total`, `signature`), the media fieldtypes (`assets`, `audio`, `video`) and the layout fieldtypes (`replicator`, `section`, `subsection`, `html`). Handles are derived by Statamic from the class name in snake case; none of these classes sets `$handle`. Where a fieldtype extends a Statamic core fieldtype, only what the add-on adds or changes is described; the core options are inherited unchanged.
 
 - [Address](#address)
 - [Name](#name)
 - [Gps](#gps)
+- [QuantitativeValue](#quantitativevalue)
 - [Assets](#assets)
 - [Audio](#audio)
 - [Video](#video)
@@ -152,6 +153,93 @@ map:
 - `<handle>.lng`: `nullable`, `required_with:<handle>.lat`, and the `Longitude` rule (range `-180.0` to `180.0`).
 
 A half-coordinate is therefore rejected. See [Validation rules](Validation-rules.md).
+
+## QuantitativeValue
+
+A number, a range or a duration, shaped after schema.org's `QuantitativeValue`. Number mode stores a value, a minimum and a maximum, with an optional unit code and unit text; duration mode stores each of those as a set of time units.
+
+- Handle: `quantitative_value` (derived from the class name; the class sets `$component = 'quantitative_value'`)
+- Display title: read from `aether-fieldtypes::fieldtypes.quantitative_value.title` ("Quantitative Value"); categories `structured` and `number`; icon `calculator`; localizable
+- Selectable in collection blueprints: yes. Selectable in form blueprints: no (the `Fieldtype` default)
+- Form partial: none
+
+Labels come from `resources/lang/en/fieldtypes.php` (64 lines under `quantitative_value.*`).
+
+### Control Panel config options
+
+Several options are shown only under the custom field conditions `selectionCount` and `selectionContains`, which the add-on's `cp.js` registers (see [Custom field conditions](#custom-field-conditions) below).
+
+Section "Mode":
+
+| Option | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `mode` | radio: `number`, `duration` | `number` | Number stores numbers; duration stores time units. |
+| `number_mode` | radio: `integer`, `float` | `integer` | How number mode casts values. Shown in number mode. |
+| `unit_code_enabled` | toggle | `false` | Adds a Unit Code input (a UN/CEFACT Common Code or a URL). Shown in number mode. |
+| `unit_code_required` | toggle | `false` | Requires the unit code when the field is required. Shown when the unit code is enabled. |
+| `unit_text_enabled` | toggle | `false` | Adds a Unit Text input. Shown in number mode. |
+| `unit_text_required` | toggle | `false` | Requires the unit text when the field is required. Shown when the unit text is enabled. |
+
+Section "Components":
+
+| Option | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `major_components` | checkboxes: `value`, `min`, `max` | all three | Which components editors see. At least one is required. |
+| `value_required`, `min_required`, `max_required` | toggle | `false` | Requires that component when the field is required. Each is shown when its component is selected. |
+| `number_single_storage` | radio: `nested`, `flat` | `nested` | With one component in number mode, `flat` stores a scalar at the field root. Shown when exactly one component is selected (`custom selectionCount:equals,1`). |
+
+Section "Duration units", shown in duration mode:
+
+| Option | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `duration_units` | checkboxes: `years`, `months`, `weeks`, `days`, `hours`, `minutes`, `seconds` | `years`, `months`, `days` | Which units editors see. At least one is required. |
+| `unit_<unit>_required` | toggle | `false` | Requires that unit when the field is required. Each is shown when its unit is selected (`custom selectionContains:<unit>`). |
+| `duration_single_unit_presentation` | radio: `nested` (grouped), `flat` (inline labels) | `nested` | With one unit, grouped shows Value, Min and Max sections and inline uses compact labels. The stored shape does not change. Shown when exactly one unit is selected. |
+
+### Stored value
+
+Number mode, nested (the default):
+
+```yaml
+size:
+  value: 12
+  min: 10
+  max: 15
+  unit_code: KGM
+  unit_text: kilograms
+```
+
+Number mode with `number_single_storage: flat`, one component and no unit code or unit text stores the scalar alone (`size: 12`). Duration mode always nests the units under each component:
+
+```yaml
+experience:
+  min:
+    years: 2
+    months: 6
+```
+
+Empty and `null` inputs are dropped, numbers are cast as integers or floats per `number_mode`, duration units are cast as integers, and unit code and unit text are trimmed.
+
+### Augmented value
+
+In duration mode, augmentation adds a virtual `total_years` under each enabled component, rounded to 2 decimal places (months count as twelfths, and weeks, days, hours, minutes and seconds use a 365.25-day year). It is not stored. `UAMSWeb\Aether\Fieldtypes\Support\QuantitativeValueDurationComputedsRegistrar` can add the same total to an entry's computed value for a collection and root field handle passed to its constructor; it registers nothing unless a host constructs it with those pairs.
+
+### Validation
+
+A component, unit, unit code or unit text is required only when the field itself is required and that part's own `*_required` toggle is on; otherwise it is `nullable`.
+
+- Number mode, nested: `<handle>.<component>` is `integer` or `numeric` per `number_mode`; `<handle>.unit_code` and `<handle>.unit_text` are `string`.
+- Number mode, flat: the field itself is `integer` or `numeric`.
+- Duration mode: `<handle>.<component>.<unit>` is `integer`. The error label is the component and the unit, for example "Value (Years)".
+
+### Custom field conditions
+
+The add-on's `cp.js` registers two custom conditions for the config options above, under the names a blueprint uses after `custom`:
+
+- `selectionCount:<operator>,<operand>[,<operand>]` compares how many options the target field holds. Operators: `gt`, `gte`, `lt`, `lte`, `equals` (`equal`, `eq`), `not` (`notequal`, `notequals`, `neq`) and `between` (inclusive). An operand is a number or another field's handle.
+- `selectionContains:<option>` is true when the target field's selection includes the option.
+
+Statamic keeps one function per condition name, so a host that registers the same name replaces the add-on's function.
 
 ## Assets
 
