@@ -185,7 +185,7 @@ Config options (section "Consent Options"):
 
 Stored value: the Control Panel component updates the value to an array with `value` (boolean) and `text` (the raw Markdown from `consent_agreement`). The agreement is rendered to HTML for display through `preload()`, which returns the field config plus `consent_agreement_html`. The component sanitizes that HTML (`consent-agreement.js`).
 
-Validation: none added. Form partial: none dedicated; no `consent.antlers.html` ships in v0.7.0.
+Validation: none added. Form partial: none dedicated; no `consent.antlers.html` ships in v0.7.1.
 
 ## Trigger
 
