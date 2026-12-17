@@ -207,6 +207,9 @@ jobs:
 
       - run: npm ci
       - run: npm run test:scripts
+      # Report only (#316): `no-undef` and `vue/no-dupe-keys` are set to `warn`, so a finding prints here and
+      # the job still passes. A crash of ESLint itself fails the step.
+      - run: npm run lint
 
   built-assets:
     name: Built assets (resources/dist matches source)
