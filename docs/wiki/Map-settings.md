@@ -87,7 +87,7 @@ A value that is not numeric after resolution is sent as `0`.
 
 ## The add-on config file
 
-`config/aether-fieldtypes.php` holds no settings at v0.7.1. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
+`config/aether-fieldtypes.php` holds no settings at v0.8.0. Its return value is an empty array (the only content is the commented placeholder `// 'some_key' => 'default',`), and its header comment describes how Statamic merges an add-on config under the add-on handle and how a host would publish it:
 
 ```
 php artisan vendor:publish --tag=aether-fieldtypes-config
