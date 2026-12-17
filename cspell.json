@@ -30,6 +30,11 @@
             "filename": ["config/maps.php", "docs/wiki/Map-settings.md", "docs/wiki/Address-search-endpoint.md", "src/Http/Controllers/NominatimSearchController.php", "tests/Integration/Http/NominatimSearchControllerTest.php", "resources/js/components/fieldtypes/GpsFieldtype.vue", "tests/Integration/Fieldtypes/GpsFieldtypeTest.php", "tests/Integration/Support/DefaultEgressGuardTest.php"],
             "words": ["addressdetails", "arcgisonline", "countrycodes", "geographics", "jsonv", "latlng", "openstreetmap", "unplaceable", "upsamples", "vantor", "zoomend"]
         },
+        // The UN/CEFACT standards body the quantitative value unit code names, and the computed-fields registrar's class name, verbatim.
+        {
+            "filename": ["docs/wiki/Fieldtypes-composite-media-and-layout.md", "resources/lang/en/fieldtypes.php", "src/Support/QuantitativeValueDurationComputedsRegistrar.php", "tests/Integration/Fieldtypes/QuantitativeValueFieldtypeTest.php", "tests/Integration/Support/QuantitativeValueDurationComputedsRegistrarTest.php"],
+            "words": ["cefact", "computeds"]
+        },
         // Office MIME type strings, verbatim.
         {
             "filename": ["src/Fieldtypes/Assets_docs.md", "tests/Integration/Fieldtypes/AssetsFieldtypeTest.php", "tests/Integration/Fieldtypes/AssetsMinimumDimensionsEnforcementTest.php"],

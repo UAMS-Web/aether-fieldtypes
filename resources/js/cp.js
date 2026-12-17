@@ -25,6 +25,7 @@ import PartialDateFieldtype from './components/fieldtypes/PartialDateFieldtype.v
 import PasswordFieldtype from './components/fieldtypes/PasswordFieldtype.vue'
 import PhoneFieldtype from './components/fieldtypes/PhoneFieldtype.vue'
 import ProductFieldtype from './components/fieldtypes/ProductFieldtype.vue'
+import QuantitativeValueFieldtype from './components/fieldtypes/QuantitativeValueFieldtype.vue'
 import RadioFieldtype from './components/fieldtypes/RadioFieldtype.vue'
 import SignatureFieldtype from './components/fieldtypes/SignatureFieldtype.vue'
 import SubsectionFieldtype from './components/fieldtypes/SubsectionFieldtype.vue'
@@ -37,6 +38,12 @@ import VideoFieldtype from './components/fieldtypes/VideoFieldtype.vue'
 import WeekFieldtype from './components/fieldtypes/WeekFieldtype.vue'
 import XpathFieldtype from './components/fieldtypes/XpathFieldtype.vue'
 import ZipCodeFieldtype from './components/fieldtypes/ZipCodeFieldtype.vue'
+
+// The custom field conditions the fieldtypes' Control Panel config reads (`custom selectionCount:...`,
+// `custom selectionContains:...`). Each import registers its condition as a side effect. Statamic
+// keeps one function per name, so a host that registers the same name replaces this one.
+import './conditions/selectionCount/index.js'
+import './conditions/selectionContains/index.js'
 
 Statamic.booting(() => {
     // The shared components every fieldtype below renders through.
@@ -69,6 +76,7 @@ Statamic.booting(() => {
     Statamic.$components.register('password-fieldtype', PasswordFieldtype)
     Statamic.$components.register('phone_input-fieldtype', PhoneFieldtype)
     Statamic.$components.register('product-fieldtype', ProductFieldtype)
+    Statamic.$components.register('quantitative_value-fieldtype', QuantitativeValueFieldtype)
     Statamic.$components.register('signature-fieldtype', SignatureFieldtype)
     Statamic.$components.register('subsection-fieldtype', SubsectionFieldtype)
     Statamic.$components.register('total-fieldtype', TotalFieldtype)
