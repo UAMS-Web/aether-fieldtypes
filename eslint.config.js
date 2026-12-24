@@ -1,9 +1,6 @@
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 
-// Two rules, reporting only: each is set to `warn`, so a finding prints in the job log and the job still
-// passes (UAMS-Web/aether-fieldtypes#316). Making either one an `error` is a separate decision, recorded on
-// that issue once the findings on the current tree are classified.
 export default [
     {
         // Built output, vendored code and the host-app caches are not source.
@@ -24,8 +21,8 @@ export default [
             },
         },
         rules: {
-            'no-undef': 'warn',
-            'vue/no-dupe-keys': 'warn',
+            'no-undef': 'error',
+            'vue/no-dupe-keys': 'error',
         },
     },
     {
