@@ -194,7 +194,8 @@ export default {
 			const m = this.meta || {};
 			const fromBlueprint =
 				m.config && typeof m.config === 'object' ? m.config : {};
-			const { config: _omitNestedConfig, ...metaRest } = m;
+			const metaRest = { ...m };
+			delete metaRest.config;
 
 			return { ...fromBlueprint, ...metaRest };
 		},
