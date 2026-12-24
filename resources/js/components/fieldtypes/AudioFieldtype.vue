@@ -62,7 +62,7 @@ export default {
 		},
 
 		isInvalid() {
-			let htmlRegex = new RegExp(/<([A-Z][A-Z0-9]*)\b[^>]*>.*?<\/\1>|<([A-Z][A-Z0-9]*)\b[^\/]*\/>/i);
+			let htmlRegex = new RegExp(/<([A-Z][A-Z0-9]*)\b[^>]*>.*?<\/\1>|<([A-Z][A-Z0-9]*)\b[^/]*\/>/i);
 
 			return htmlRegex.test(this.value || '');
 		},

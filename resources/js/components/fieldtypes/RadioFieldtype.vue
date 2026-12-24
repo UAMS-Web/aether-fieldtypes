@@ -57,7 +57,7 @@
 import { FieldtypeMixin as Fieldtype, HasInputOptionsMixin as HasInputOptions } from '@statamic/cms'; // Fork: resolve from app bundle; source uses ./Fieldtype.vue and ./HasInputOptions.js.
 import { RadioGroup, Radio } from '@statamic/cms/ui'; // Fork: resolve from app bundle; source uses @/components/ui.
 import OtherOptionMixin from './mixins/OtherOptionMixin'; // Fork: adds "Other" option logic and modifiedMeta; not in source.
-import { getOptionValues, isOtherCustomValue } from './utilities/OtherOptionUtilities'; // Fork: used for isOtherSelected; not in source.
+import { isOtherCustomValue } from './utilities/OtherOptionUtilities'; // Fork: used for isOtherSelected; not in source.
 import OtherOptionInput from './partials/OtherOptionInput.vue'; // Fork: renders "Other" text input; not in source.
 
 export default {
@@ -98,7 +98,6 @@ export default {
 
 		// Fork: true when value is '__other__' or custom other value; not in source.
 		isOtherSelected() {
-			const optionValues = getOptionValues(this.modifiedMeta);
 			return this.value === '__other__' || isOtherCustomValue(this.value);
 		},
 
