@@ -142,7 +142,7 @@ export default {
 					// Show error toast
 					this.$toast.error(response.data.error);
 				}
-			} catch (error) {
+			} catch {
 				// Show error toast
 				this.$toast.error('An error occurred while performing the action.');
 			}

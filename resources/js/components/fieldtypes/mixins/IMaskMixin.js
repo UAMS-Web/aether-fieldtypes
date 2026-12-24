@@ -535,7 +535,7 @@ export default {
 			// Check if mask exists and value has actually changed
 			if (this.imask) {
 				// Extract the actual string value to set on IMask
-				let stringValue = '';
+				let stringValue;
 
 				// Handle different value types
 				if (typeof newValue === 'object' && newValue !== null) {
@@ -710,7 +710,7 @@ export default {
 				// Set initial value after mask initialization
 				if (this.value) {
 					// Extract the actual string value to set on IMask
-					let stringValue = '';
+					let stringValue;
 
 					// Handle different value types
 					if (typeof this.value === 'object' && this.value !== null) {
