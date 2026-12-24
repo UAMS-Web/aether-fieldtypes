@@ -555,7 +555,7 @@ export default {
 
 				this.searchResults = Array.isArray(data?.results) ? data.results : [];
 				this.searchedEmpty = this.searchResults.length === 0;
-			} catch (error) {
+			} catch {
 				if (sequence !== this.searchSequence) {
 					return;
 				}
