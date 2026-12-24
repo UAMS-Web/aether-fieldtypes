@@ -2,7 +2,6 @@
 // Parent components must define computed `effectiveConfig` (meta.config merged
 // with the `config` prop) so we avoid colliding with Vue 3's prop name.
 import {
-	getOptionValues,
 	isOtherCustomValue,
 	extractOtherCustomText,
 	buildOtherCustomValue,
