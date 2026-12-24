@@ -1,0 +1,14 @@
+title: Pages
+tabs:
+  main:
+    display: Main
+    sections:
+      - fields:
+          - handle: title
+            field:
+              type: text
+              display: Title
+          - handle: office_phone
+            field:
+              type: phone
+              display: Office phone
