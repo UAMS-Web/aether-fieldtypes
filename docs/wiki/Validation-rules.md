@@ -34,7 +34,7 @@ The keys in `validation.php` that are not used by a class in `src/Rules/` are:
 
 | Rule | Fails with | Used by |
 | --- | --- | --- |
-| `ZipCode` | `validation.zip_code` | `ZipCode` fieldtype |
+| `ZipCode` | `validation.zip_code` | `ZipCode` fieldtype, `Address` fieldtype (American `postal_code`) |
 | `SmsShortCode` | `validation.sms_short_code` | `Phone` fieldtype, `sms-short-code` preset |
 | `Latitude` | `validation.decimal_valid`, `validation.latitude` | `Gps` fieldtype (`<handle>.lat`) |
 | `Longitude` | `validation.decimal_valid`, `validation.longitude` | `Gps` fieldtype (`<handle>.lng`) |
@@ -68,7 +68,7 @@ Checks a U.S. ZIP Code: five digits, optionally followed by a hyphen and four di
 | --- | --- |
 | Constructor input | None |
 | Failure message | `validation.zip_code` |
-| Used by | `ZipCode` fieldtype, returned from its `rules()` method |
+| Used by | `ZipCode` fieldtype, returned from its `rules()` method; `Address` fieldtype, on the American `postal_code` subfield |
 
 ## SmsShortCode
 

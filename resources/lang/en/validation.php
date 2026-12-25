@@ -69,6 +69,6 @@ return [
         'before_or_equal' => 'The week must be before or equal to :max.',
     ],
 
-    'zip_code' => 'The value must be a valid U.S. ZIP Code beginning with five digits, optionally followed by a hyphen and four digits (e.g., \'12345\' or \'12345-6789\').',
+    'zip_code' => 'The :attribute must be a valid U.S. ZIP Code beginning with five digits, optionally followed by a hyphen and four digits (e.g., \'12345\' or \'12345-6789\').',
 
 ];
