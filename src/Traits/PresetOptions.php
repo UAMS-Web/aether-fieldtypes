@@ -41,7 +41,8 @@ trait PresetOptions
      * Get all available presets with their complete configuration.
      *
      * This method defines the available presets: each one's `display` label, its
-     * static `options` (or `has_config` when they are built from config), and in
+     * static `options` (`has_config` when they are built from config, or
+     * `lazy_options` when a large list is built on first use and then reused), and in
      * `config` the parent config fields the preset makes irrelevant, which
      * getParentConfigWithConditionalVisibility() hides while it is selected.
      * Override this method in your fieldtype to provide custom preset definitions.
@@ -79,7 +80,7 @@ trait PresetOptions
             ],
             'countries' => [
                 'display' => 'Countries',
-                'options' => $this->getCountryOptions(),
+                'lazy_options' => 'countries',
                 'config' => ['cast_booleans', 'taggable'],
             ],
             'languages' => [
@@ -89,7 +90,7 @@ trait PresetOptions
             ],
             'currencies' => [
                 'display' => 'Currencies',
-                'options' => $this->getCurrencyOptions(),
+                'lazy_options' => 'currencies',
                 'config' => ['cast_booleans', 'taggable'],
             ],
             'months' => [
@@ -663,9 +664,50 @@ trait PresetOptions
             return $this->getDynamicPresetOptions($preset);
         }
 
+        // Check if this preset has a large list that is built only when it is read
+        $lazySource = $presetDefinition['lazy_options'] ?? null;
+
+        if (\is_string($lazySource)) {
+            // Return the list built on first use, reused afterward
+            return $this->getLazyPresetOptions($lazySource);
+        }
+
         // Return the static options for the specified preset
         /** @var array<string, string> $options */
         $options = $presetDefinition['options'] ?? [];
+
+        return $options;
+    }
+
+    /**
+     * Get a large preset option list, building it the first time it is read.
+     *
+     * The country and currency lists have hundreds of entries, and a page reads
+     * a field's options many times, so each list is built once for the fieldtype
+     * class and then reused, and only for a field that selects it. The cache is
+     * keyed by class, so a fieldtype that overrides a builder keeps its own list.
+     *
+     * @param  string  $source  The list to build: `countries` or `currencies`
+     * @return array<string, string> The option list, or an empty array for an unknown source
+     */
+    protected function getLazyPresetOptions(
+        string $source
+    ): array {
+        // Lists already built, by fieldtype class and source
+        static $built = [];
+
+        // Key the list by the class so an override of a builder is not shared
+        $key = static::class . '|' . $source;
+
+        // Build the list on first use only
+        $built[$key] ??= match ($source) {
+            'countries' => $this->getCountryOptions(),
+            'currencies' => $this->getCurrencyOptions(),
+            default => [],
+        };
+
+        /** @var array<string, string> $options */
+        $options = $built[$key];
 
         return $options;
     }
