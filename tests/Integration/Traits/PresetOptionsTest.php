@@ -9,6 +9,7 @@ use UAMSWeb\Aether\Enums\Language;
 use UAMSWeb\Aether\Enums\LanguageBCP47;
 use UAMSWeb\Aether\Enums\MimeType;
 use UAMSWeb\Aether\Enums\State;
+use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\PresetOptionsCountingHarness;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\PresetOptionsHarness;
 use UAMSWeb\Aether\Fieldtypes\Traits\PresetOptions;
 
@@ -483,4 +484,77 @@ it('hides the parent fields a preset makes irrelevant', function (): void {
             'placeholder' => ['type' => 'text'],
         ]],
     ]);
+});
+
+/**
+ * A counting harness bound to a select field with one manual option, x => X, plus
+ * the given config, with the build counts reset.
+ *
+ * @param  array<string, mixed>  $config
+ */
+function presetOptionsCountingHarness(array $config = []): PresetOptionsCountingHarness
+{
+    PresetOptionsCountingHarness::$builds = ['countries' => 0, 'currencies' => 0];
+
+    $fieldtype = new PresetOptionsCountingHarness;
+    $fieldtype->setField(new Field('choice', array_merge(['type' => 'select', 'options' => ['x' => 'X']], $config)));
+
+    return $fieldtype;
+}
+
+it('builds no country or currency list for a field that selects none of them', function (array $config): void {
+    /** @var array<string, mixed> $typedConfig */
+    $typedConfig = $config;
+    $fieldtype = presetOptionsCountingHarness($typedConfig);
+
+    $options = $fieldtype->options();
+
+    expect(PresetOptionsCountingHarness::$builds)->toBe(['countries' => 0, 'currencies' => 0])
+        ->and($options)->not->toBeEmpty();
+})->with([
+    'no preset' => [[]],
+    'the none preset' => [['preset' => 'none']],
+    'an unrelated preset' => [['preset' => 'months']],
+]);
+
+it('builds the countries list at most once however often it is read', function (): void {
+    $fieldtype = presetOptionsCountingHarness(['preset' => 'countries']);
+
+    $first = $fieldtype->options();
+    $second = $fieldtype->options();
+    $other = presetOptionsCountingHarness(['preset' => 'countries'])->options();
+
+    // The list is kept for the class, so an earlier test in this worker may have built it
+    // already: at most one build, never one per read, and none of the currencies list.
+    expect($second)->toBe($first)
+        ->and($other)->toBe($first)
+        ->and(PresetOptionsCountingHarness::$builds['countries'])->toBeLessThanOrEqual(1)
+        ->and(PresetOptionsCountingHarness::$builds['currencies'])->toBe(0);
+});
+
+it('builds the currencies list at most once however often it is read', function (): void {
+    $fieldtype = presetOptionsCountingHarness(['preset' => 'currencies']);
+
+    $first = $fieldtype->options();
+    $second = $fieldtype->options();
+
+    expect($second)->toBe($first)
+        ->and(PresetOptionsCountingHarness::$builds['currencies'])->toBeLessThanOrEqual(1)
+        ->and(PresetOptionsCountingHarness::$builds['countries'])->toBe(0);
+});
+
+it('returns no options for an unknown large list source', function (): void {
+    expect(presetOptionsCountingHarness()->lazy('planets'))->toBe([])
+        ->and(PresetOptionsCountingHarness::$builds)->toBe(['countries' => 0, 'currencies' => 0]);
+});
+
+it('keeps the countries and currencies lists apart for the same fieldtype class', function (): void {
+    $countries = presetOptionsCountingHarness(['preset' => 'countries'])->options();
+    $currencies = presetOptionsCountingHarness(['preset' => 'currencies'])->options();
+    $countriesAgain = presetOptionsCountingHarness(['preset' => 'countries'])->options();
+
+    expect(count($countries))->toBe(count(Country::cases()))
+        ->and(count($currencies))->toBe(count(Currency::cases()))
+        ->and($countriesAgain)->toBe($countries)
+        ->and($currencies)->not->toBe($countries);
 });
