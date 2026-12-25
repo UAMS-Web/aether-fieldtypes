@@ -312,7 +312,6 @@ class Address extends Fieldtype
      * @param  ?string  $preset  The current preset, or null when there is none
      * @return list<object|string> Laravel validation rules for the subfield's format
      */
-    #[\Override]
     protected function getSubfieldFormatRules(
         string $canonicalHandle,
         ?string $preset
@@ -346,9 +345,13 @@ class Address extends Fieldtype
             return [];
         }
 
+        // Read the handle that prefixes the nested key
+        /** @var string $prefix */
+        $prefix = $field->handle();
+
         // Return the label for the nested postal code key
         return [
-            $field->handle().'.postal_code' => __('Postal Code'),
+            $prefix.'.postal_code' => __('Postal Code'),
         ];
     }
 
