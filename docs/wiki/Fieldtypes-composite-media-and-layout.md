@@ -66,7 +66,7 @@ A flat map keyed by the canonical subfield handle: `street_address`, `address_li
 - The field-level rule is `array`.
 - Each visible subfield gets `required` when the field's `validate` contains `required`, the subfield is included and its `_required` toggle is on; otherwise `nullable`. Subfields hidden by the current preset are skipped.
 - When the blueprint validation uses `sometimes`, the nested rules honor it.
-- No format rule (for example ZIP Code) is attached to subfields by the add-on's PHP. The `postal_code` subfield definition declares the type `zip_code`, but the PHP validation above only ever applies `required` or `nullable`.
+- For the American preset (and when no preset is set, because `american` is the default), the `postal_code` subfield also gets the [`ZipCode`](Validation-rules.md#zipcode) rule after its `required` or `nullable` rule. Five digits or ZIP+4 pass, and anything else fails with a message naming the Postal Code. An empty optional postal code still passes. The Canadian and international presets and every other subfield have no format rule. A subclass adds format rules to a subfield by overriding `getSubfieldFormatRules()`.
 
 ### Form rendering
 

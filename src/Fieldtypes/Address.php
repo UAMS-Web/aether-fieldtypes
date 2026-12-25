@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Fieldtypes\Fieldtypes;
 
+use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\Enums\CanadianProvince;
 use UAMSWeb\Aether\Enums\Country;
 use UAMSWeb\Aether\Enums\State;
+use UAMSWeb\Aether\Fieldtypes\Rules\ZipCode as ZipCodeRule;
 use UAMSWeb\Aether\Fieldtypes\Traits\HasSubfields;
 
 /**
@@ -298,6 +300,59 @@ class Address extends Fieldtype
 
         // Return no preset-based visibility condition for other subfields
         return null;
+    }
+
+    /**
+     * Validate the format of the postal code for the American preset.
+     *
+     * An American postal code is five digits, or ZIP+4: five digits, a hyphen and
+     * four digits. The other presets have no ZIP format and are not validated.
+     *
+     * @param  string  $canonicalHandle  The canonical handle of the subfield
+     * @param  ?string  $preset  The current preset, or null when there is none
+     * @return list<object|string> Laravel validation rules for the subfield's format
+     */
+    protected function getSubfieldFormatRules(
+        string $canonicalHandle,
+        ?string $preset
+    ): array {
+        // Check if this is the postal code of an American address
+        if ($canonicalHandle === 'postal_code' && $preset === 'american') {
+            // Require five digits, optionally followed by a hyphen and four digits
+            return [new ZipCodeRule];
+        }
+
+        // Return no format rules for any other subfield or preset
+        return [];
+    }
+
+    /**
+     * Name the postal code in validation messages.
+     *
+     * Without this the message names the nested key, such as `address.postal_code`.
+     *
+     * @return array<string, string> Dotted attribute keys to labels
+     */
+    #[\Override]
+    public function extraValidationAttributes(): array
+    {
+        // Resolve the field instance
+        $field = $this->field();
+
+        // Check if there is no field to prefix the key with
+        if (! $field instanceof Field) {
+            // Return no attributes
+            return [];
+        }
+
+        // Read the handle that prefixes the nested key
+        /** @var string $prefix */
+        $prefix = $field->handle();
+
+        // Return the label for the nested postal code key
+        return [
+            $prefix.'.postal_code' => __('Postal Code'),
+        ];
     }
 
     /**

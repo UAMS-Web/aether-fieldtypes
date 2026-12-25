@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Validator;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Enums\CanadianProvince;
 use UAMSWeb\Aether\Enums\Country;
 use UAMSWeb\Aether\Enums\State;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Address;
+use UAMSWeb\Aether\Fieldtypes\Rules\ZipCode as ZipCodeRule;
 use UAMSWeb\Aether\Fieldtypes\Tests\Support\Doubles\AddressCountingOptionSources;
 
 covers(Address::class);
@@ -512,4 +514,103 @@ it('builds each option list at most once across repeated subfield definitions', 
         ->and(AddressCountingOptionSources::$builds['countries'])->toBeLessThanOrEqual(1)
         ->and(AddressCountingOptionSources::$builds['states'])->toBeLessThanOrEqual(1)
         ->and(AddressCountingOptionSources::$builds['provinces'])->toBeLessThanOrEqual(1);
+});
+
+/**
+ * Validate a postal code through the rules and attributes an Address field contributes.
+ *
+ * @param  array<string, mixed>  $config  Field config merged over the type handle
+ * @param  mixed  $postalCode  The postal code subfield value
+ */
+function addressPostalCodeValidator(array $config, mixed $postalCode): Illuminate\Validation\Validator
+{
+    // Build the fieldtype that contributes the nested rules
+    $fieldtype = addressFieldtype($config);
+
+    // Validate the nested value the way a publish form submits it
+    return Validator::make(
+        ['mailing' => ['postal_code' => $postalCode]],
+        $fieldtype->extraRules(),
+        [],
+        $fieldtype->extraValidationAttributes()
+    );
+}
+
+it('accepts a five digit and a ZIP+4 postal code for the american preset', function (string $postalCode): void {
+    expect(addressPostalCodeValidator(['preset' => 'american'], $postalCode)->passes())->toBeTrue();
+})->with(['72205', '72205-1234', '00000']);
+
+it('rejects a malformed postal code for the american preset', function (mixed $postalCode): void {
+    expect(addressPostalCodeValidator(['preset' => 'american'], $postalCode)->passes())->toBeFalse();
+})->with([
+    'four digits' => '7220',
+    'six digits' => '722051',
+    'letters' => 'ABCDE',
+    'short extension' => '72205-12',
+    'no hyphen' => '722051234',
+    'space' => '72205 1234',
+    'trailing newline' => "72205\n",
+    'array' => [['72205']],
+]);
+
+it('validates the postal code when the preset is omitted because american is the default', function (): void {
+    expect(addressPostalCodeValidator([], 'ABCDE')->passes())->toBeFalse()
+        ->and(addressPostalCodeValidator([], '72205')->passes())->toBeTrue();
+});
+
+it('leaves an empty optional american postal code valid', function (mixed $postalCode): void {
+    expect(addressPostalCodeValidator(['preset' => 'american'], $postalCode)->passes())->toBeTrue();
+})->with(['null' => null, 'empty string' => '']);
+
+it('still requires an american postal code when the field is required', function (): void {
+    $config = ['preset' => 'american', 'validate' => ['required']];
+
+    // Read only the postal code key: the other required subfields are absent from this value
+    expect(addressPostalCodeValidator($config, '')->errors()->has('mailing.postal_code'))->toBeTrue()
+        ->and(addressPostalCodeValidator($config, 'ABCDE')->errors()->has('mailing.postal_code'))->toBeTrue()
+        ->and(addressPostalCodeValidator($config, '72205')->errors()->has('mailing.postal_code'))->toBeFalse();
+});
+
+it('names the postal code in the failure message', function (): void {
+    $validator = addressPostalCodeValidator(['preset' => 'american'], 'ABCDE');
+
+    expect($validator->errors()->first('mailing.postal_code'))->toStartWith('The Postal Code must be a valid U.S. ZIP Code');
+});
+
+it('attaches the ZIP rule after the presence rule for the american postal code', function (): void {
+    $extra = addressFieldtype(['preset' => 'american'])->extraRules();
+
+    expect($extra['mailing.postal_code'])->toEqual(['nullable', new ZipCodeRule]);
+});
+
+it('keeps the presence rule first and honors sometimes on the american postal code', function (): void {
+    $extra = addressFieldtype(['preset' => 'american', 'validate' => ['sometimes', 'required']])->extraRules();
+
+    expect($extra['mailing.postal_code'])->toEqual(['sometimes', 'required', new ZipCodeRule]);
+});
+
+it('does not validate the postal code format for the canadian and international presets', function (string $preset, string $postalCode): void {
+    $extra = addressFieldtype(['preset' => $preset])->extraRules();
+
+    expect($extra['mailing.postal_code'])->toBe(['nullable'])
+        ->and(addressPostalCodeValidator(['preset' => $preset], $postalCode)->passes())->toBeTrue();
+})->with([
+    'canadian' => ['canadian', 'M5V 2T6'],
+    'international' => ['international', 'SW1A 1AA'],
+]);
+
+it('adds no format rule to the other american subfields', function (): void {
+    $extra = addressFieldtype(['preset' => 'american'])->extraRules();
+
+    expect($extra['mailing.city'])->toBe(['nullable'])
+        ->and($extra['mailing.street_address'])->toBe(['nullable'])
+        ->and($extra['mailing.state_province_region'])->toBe(['nullable']);
+});
+
+it('labels the nested postal code key for validation messages', function (): void {
+    expect(addressFieldtype()->extraValidationAttributes())->toBe(['mailing.postal_code' => 'Postal Code']);
+});
+
+it('labels no attribute before a field is bound', function (): void {
+    expect((new Address)->extraValidationAttributes())->toBe([]);
 });

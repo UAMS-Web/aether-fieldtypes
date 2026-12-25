@@ -795,6 +795,21 @@ trait HasSubfields
                 // Set nullable validation rule for this subfield
                 $rules[$canonical_handle] = 'nullable';
             }
+
+            // Add the format rules the fieldtype defines for this subfield
+            $formatRules = $this->getSubfieldFormatRules(
+                $canonical_handle,
+                $currentPreset
+            );
+
+            // Check if the subfield has format rules
+            if ($formatRules !== []) {
+                // Keep the presence rule first, then the format rules
+                $rules[$canonical_handle] = [
+                    $rules[$canonical_handle],
+                    ...$formatRules,
+                ];
+            }
         }
 
         // Clean up variables to free up memory
@@ -804,6 +819,7 @@ trait HasSubfields
             $canonical_handle,
             $include,
             $required,
+            $formatRules,
             $presetIf,
             $currentPreset,
             $presetOptions,
@@ -812,6 +828,24 @@ trait HasSubfields
 
         // Return the validation rules array
         return $rules;
+    }
+
+    /**
+     * Validation rules for the format of a subfield's value.
+     *
+     * The rules are added after the subfield's `required` or `nullable` rule, so
+     * an empty optional subfield still passes. Override this method in a fieldtype
+     * to validate the format of a subfield; none is validated by default.
+     *
+     * @param  string  $canonicalHandle  The canonical handle of the subfield
+     * @param  ?string  $preset  The current preset, or null when there is none
+     * @return list<object|string> Laravel validation rules for the subfield's format
+     */
+    protected function getSubfieldFormatRules(
+        string $canonicalHandle,
+        ?string $preset
+    ): array {
+        return [];
     }
 
     /**
