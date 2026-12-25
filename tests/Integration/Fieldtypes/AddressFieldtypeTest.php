@@ -565,9 +565,10 @@ it('leaves an empty optional american postal code valid', function (mixed $posta
 it('still requires an american postal code when the field is required', function (): void {
     $config = ['preset' => 'american', 'validate' => ['required']];
 
-    expect(addressPostalCodeValidator($config, '')->passes())->toBeFalse()
-        ->and(addressPostalCodeValidator($config, 'ABCDE')->passes())->toBeFalse()
-        ->and(addressPostalCodeValidator($config, '72205')->passes())->toBeTrue();
+    // Read only the postal code key: the other required subfields are absent from this value
+    expect(addressPostalCodeValidator($config, '')->errors()->has('mailing.postal_code'))->toBeTrue()
+        ->and(addressPostalCodeValidator($config, 'ABCDE')->errors()->has('mailing.postal_code'))->toBeTrue()
+        ->and(addressPostalCodeValidator($config, '72205')->errors()->has('mailing.postal_code'))->toBeFalse();
 });
 
 it('names the postal code in the failure message', function (): void {
