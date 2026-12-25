@@ -696,18 +696,15 @@ trait PresetOptions
         // Lists already built, by fieldtype class and source
         static $built = [];
 
-        // Key the list by the class so an override of a builder is not shared
-        $key = static::class.'|'.$source;
-
-        // Build the list on first use only
-        $built[$key] ??= match ($source) {
+        // Build the list on first use only, kept by class so an override of a builder is not shared
+        $built[static::class][$source] ??= match ($source) {
             'countries' => $this->getCountryOptions(),
             'currencies' => $this->getCurrencyOptions(),
             default => [],
         };
 
         /** @var array<string, string> $options */
-        $options = $built[$key];
+        $options = $built[static::class][$source];
 
         return $options;
     }

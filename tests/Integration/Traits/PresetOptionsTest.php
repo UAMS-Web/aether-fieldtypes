@@ -547,3 +547,14 @@ it('returns no options for an unknown large list source', function (): void {
     expect(presetOptionsCountingHarness()->lazy('planets'))->toBe([])
         ->and(PresetOptionsCountingHarness::$builds)->toBe(['countries' => 0, 'currencies' => 0]);
 });
+
+it('keeps the countries and currencies lists apart for the same fieldtype class', function (): void {
+    $countries = presetOptionsCountingHarness(['preset' => 'countries'])->options();
+    $currencies = presetOptionsCountingHarness(['preset' => 'currencies'])->options();
+    $countriesAgain = presetOptionsCountingHarness(['preset' => 'countries'])->options();
+
+    expect(count($countries))->toBe(count(Country::cases()))
+        ->and(count($currencies))->toBe(count(Currency::cases()))
+        ->and($countriesAgain)->toBe($countries)
+        ->and($currencies)->not->toBe($countries);
+});
