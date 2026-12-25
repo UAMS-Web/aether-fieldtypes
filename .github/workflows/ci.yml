@@ -87,6 +87,11 @@ jobs:
       # Runs `node scripts/check-download-archive.mjs`, the chain's default command, which fails
       # naming each file the Composer download holds that it should not (#300).
       download-archive: true
+      # Raises `statamic/cms` and its dependencies to the newest versions the constraint allows, then runs
+      # `composer stan` and `composer test`, so a `statamic/cms` release that breaks the add-on on a fresh host
+      # fails here while the locked version stays green (UAMS-Web/statamic-addon-template#242,
+      # UAMS-Web/aether-fieldtypes#349).
+      compatibility-highest: true
       # A pull request mutates the whole of every changed file, and `src/Traits/DefinesInputConfigFields.php`
       # is about 1,800 lines of config-field arrays (1773 mutants). Serial, its run was cancelled at the default
       # 45 minutes on UAMS-Web/aether-fieldtypes#144, at 180 minutes on UAMS-Web/aether-fieldtypes#207 and at
