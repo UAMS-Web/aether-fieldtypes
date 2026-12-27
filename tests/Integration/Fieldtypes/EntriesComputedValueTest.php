@@ -149,6 +149,24 @@ it('lists the entries a computed field returns in a template', function (string 
     'holding nothing' => ['reliant', ''],
 ]);
 
+it('DIAG antlers input', function (): void {
+    $entry = Entry::find('enterprise');
+    $aug = $entry->toAugmentedArray();
+    $raw = $aug['escorts'];
+    $val = $raw instanceof \Statamic\Fields\Value ? $raw->value() : $raw;
+    $info = [
+        'raw' => get_debug_type($raw),
+        'val' => get_debug_type($val),
+        'get' => $val instanceof \Statamic\Contracts\Query\Builder ? get_debug_type($val->get()).':'.count($val->get()) : 'n/a',
+        'count' => $val instanceof \Statamic\Contracts\Query\Builder ? $val->count() : 'n/a',
+        'first' => $val instanceof \Statamic\Contracts\Query\Builder ? get_debug_type($val->first()) : 'n/a',
+        'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
+        'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
+        'collection' => (string) Antlers::parse('{{ collection:vessels }}{{ title }};{{ /collection:vessels }}', []),
+    ];
+    expect(json_encode($info))->toBe('diag');
+});
+
 it('augments a computed field that holds one entry or none', function (string $id, ?string $expected): void {
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
