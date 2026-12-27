@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Validator;
+use Statamic\Facades\Blueprint;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Gps;
 use UAMSWeb\Aether\Fieldtypes\Rules\Latitude;
@@ -91,8 +93,8 @@ it('reuses the Latitude and Longitude rules keyed by the field handle', function
     $rules = gpsFieldtype('map')->extraRules();
 
     expect($rules)->toHaveKeys(['map.lat', 'map.lng'])
-        ->and($rules['map.lat'])->toContain('nullable', 'required_with:map.lng')
-        ->and($rules['map.lng'])->toContain('nullable', 'required_with:map.lat')
+        ->and($rules['map.lat'])->toContain('nullable', 'required_with:{this}.map.lng')
+        ->and($rules['map.lng'])->toContain('nullable', 'required_with:{this}.map.lat')
         ->and(collect($rules['map.lat'])->contains(fn ($rule): bool => $rule instanceof Latitude))->toBeTrue()
         ->and(collect($rules['map.lng'])->contains(fn ($rule): bool => $rule instanceof Longitude))->toBeTrue();
 });
@@ -334,4 +336,122 @@ it('trims legacy coordinate strings before splitting', function (): void {
     expect($out)->toHaveKeys(['lat', 'lng'])
         ->and(data_get($out, 'lat'))->toEqualWithDelta(34.7492719, 1e-9)
         ->and(data_get($out, 'lng'))->toEqualWithDelta(-92.3198281, 1e-9);
+});
+
+/**
+ * Validate data against a blueprint holding a top-level `map` point and a nested container of `map` points.
+ *
+ * @param  array<string, mixed>  $nested  Field config of the container, selected by its own type
+ * @param  array<string, mixed>  $data  Submitted values keyed by handle
+ * @return array<string, array<int, string>> Validation error messages keyed by dotted attribute
+ */
+function gpsNestedErrors(string $containerType, array $nested, array $data): array
+{
+    $blueprint = Blueprint::makeFromFields([
+        'map' => ['type' => 'gps'],
+        'rows' => array_merge(['type' => $containerType], $nested),
+    ]);
+
+    /** @var array<string, mixed> $rules */
+    $rules = $blueprint->fields()->addValues($data)->validator()->rules();
+
+    /** @var array<string, array<int, string>> $errors */
+    $errors = Validator::make($data, $rules)->errors()->toArray();
+
+    return $errors;
+}
+
+/**
+ * The dotted prefix of a row's `map` member in the error bag: a Bard set keeps its values under `attrs.values`.
+ */
+function gpsNestedRowPath(string $wrapper): string
+{
+    return $wrapper === 'bard' ? 'rows.0.attrs.values.' : 'rows.0.';
+}
+
+/**
+ * The container configs the empty-row cases run through.
+ *
+ * @return array<string, array{0: string, 1: array<string, mixed>, 2: string}> Container type, config and the row wrapper kind
+ */
+dataset('gps nested containers', [
+    'grid' => ['grid', ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]], 'row'],
+    'replicator' => ['replicator', ['sets' => ['group' => ['sets' => ['point' => ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]]]]]], 'set'],
+    'bard' => ['bard', ['sets' => ['group' => ['sets' => ['point' => ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]]]]]], 'bard'],
+]);
+
+/**
+ * Build the submitted value of one container row holding the given `map`.
+ *
+ * @param  array<string, mixed>|null  $map  The row's point, or null for an empty row
+ * @return array<int, array<string, mixed>> The container value
+ */
+function gpsNestedRows(string $wrapper, ?array $map): array
+{
+    $row = $map === null ? [] : ['map' => $map];
+
+    return match ($wrapper) {
+        'set' => [array_merge(['type' => 'point', 'enabled' => true], $row)],
+        'bard' => [['type' => 'set', 'attrs' => ['values' => array_merge(['type' => 'point'], $row)]]],
+        default => [$row],
+    };
+}
+
+it('accepts an empty row when the entry has its own point', function (string $type, array $config, string $wrapper): void {
+    $errors = gpsNestedErrors($type, $config, [
+        'map' => ['lat' => 34.75, 'lng' => -92.32],
+        'rows' => gpsNestedRows($wrapper, null),
+    ]);
+
+    expect($errors)->toBe([]);
+})->with('gps nested containers');
+
+it('accepts an empty row when the entry has no point', function (string $type, array $config, string $wrapper): void {
+    $errors = gpsNestedErrors($type, $config, ['map' => null, 'rows' => gpsNestedRows($wrapper, null)]);
+
+    expect($errors)->toBe([]);
+})->with('gps nested containers');
+
+it('accepts a complete row point next to an entry point', function (string $type, array $config, string $wrapper): void {
+    $errors = gpsNestedErrors($type, $config, [
+        'map' => ['lat' => 34.75, 'lng' => -92.32],
+        'rows' => gpsNestedRows($wrapper, ['lat' => 35.1, 'lng' => -91.2]),
+    ]);
+
+    expect($errors)->toBe([]);
+})->with('gps nested containers');
+
+it('rejects a row with only a latitude, with or without an entry point', function (string $type, array $config, string $wrapper, ?array $entryPoint): void {
+    $errors = gpsNestedErrors($type, $config, [
+        'map' => $entryPoint,
+        'rows' => gpsNestedRows($wrapper, ['lat' => 35.1, 'lng' => null]),
+    ]);
+
+    expect(array_keys($errors))->toBe([gpsNestedRowPath($wrapper).'map.lng']);
+})->with('gps nested containers')->with([
+    'entry point set' => [['lat' => 34.75, 'lng' => -92.32]],
+    'entry point empty' => [null],
+]);
+
+it('rejects a row with only a longitude', function (string $type, array $config, string $wrapper): void {
+    $errors = gpsNestedErrors($type, $config, [
+        'map' => ['lat' => 34.75, 'lng' => -92.32],
+        'rows' => gpsNestedRows($wrapper, ['lat' => null, 'lng' => -91.2]),
+    ]);
+
+    expect(array_keys($errors))->toBe([gpsNestedRowPath($wrapper).'map.lat']);
+})->with('gps nested containers');
+
+it('still rejects a half-filled top-level point', function (): void {
+    $latOnly = gpsNestedErrors('grid', ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]], ['map' => ['lat' => 34.75, 'lng' => null], 'rows' => []]);
+    $lngOnly = gpsNestedErrors('grid', ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]], ['map' => ['lat' => null, 'lng' => -92.32], 'rows' => []]);
+
+    expect(array_keys($latOnly))->toBe(['map.lng'])
+        ->and(array_keys($lngOnly))->toBe(['map.lat']);
+});
+
+it('accepts an empty top-level point', function (): void {
+    $errors = gpsNestedErrors('grid', ['fields' => [['handle' => 'map', 'field' => ['type' => 'gps']]]], ['map' => null, 'rows' => []]);
+
+    expect($errors)->toBe([]);
 });
