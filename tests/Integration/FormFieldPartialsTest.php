@@ -314,6 +314,7 @@ dataset('partials that turn red on an error', [
 
 it('links the error to every input that turns red', function (string $partial, array $config, int $inputs): void {
     // Render with an error and with instructions, which the error takes the place of
+    /** @var array<string, mixed> $config */
     $html = renderMedicinesPartial($partial, [...$config, 'error' => 'Required.', 'instructions' => 'Help']);
     $red = tagsHolding($html, 'is-invalid');
 
@@ -329,6 +330,7 @@ it('links the error to every input that turns red', function (string $partial, a
 
 it('links the instructions, and no error, when there is none', function (string $partial, array $config, int $inputs): void {
     // Render with instructions alone, then with neither
+    /** @var array<string, mixed> $config */
     $html = renderMedicinesPartial($partial, [...$config, 'instructions' => 'Help']);
     $bare = renderMedicinesPartial($partial, $config);
 
@@ -340,7 +342,7 @@ it('links the instructions, and no error, when there is none', function (string 
         ->not->toContain('aria-invalid');
 })->with('partials that turn red on an error');
 
-it('gives the list rows what their names and the first one\'s id are built from', function (): void {
+it("gives the list rows what their names and the first one's id are built from", function (): void {
     // Render a list whose label holds a quote
     $html = renderMedicinesPartial('list', ['value' => ['a', 'b']]);
     $root = tagsHolding($html, 'x-data=');
@@ -388,7 +390,7 @@ it('leaves a subtotal or total to be made a live region by the page, and read as
     'total' => ['total', 'data-total-display-text'],
 ]);
 
-it('names each replicator set\'s controls with the set\'s label and position', function (): void {
+it("names each replicator set's controls with the set's label and position", function (): void {
     // Render two rows and a template of one set type
     $set = ['type' => 'contact', 'display' => "Mom's contact", 'set_values' => '{}'];
     $child = ['id' => 'form-child', 'field' => '<input id="form-child">', 'show_field' => 'true', 'instructions' => 'Help'];
