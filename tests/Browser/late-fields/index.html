@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Late fields</title></head>
+<body>
+<form x-data="lateForm">
+	<label>Quantity <input id="qty" name="qty" x-model="qty"></label>
+	<button type="button" id="toggle" @click="toggle">Toggle</button>
+
+	<input id="fixed" name="fixed" x-model="fixed" readonly
+		data-calculation-type="text" data-calculation-decimals="0" data-calculation-formula="Fixed [qty]">
+
+	<template x-if="show">
+		<input id="out" name="out" x-model="out" readonly
+			data-calculation-type="text" data-calculation-decimals="0" data-calculation-formula="Qty [qty]">
+	</template>
+
+	<template x-if="show">
+		<div data-product-field data-product-mode="single">
+			<p data-product-single-price data-price="5"></p>
+			<input id="units" data-product-quantity value="2">
+			<input data-product-line-total-input>
+			<p aria-atomic="true"><span data-product-line-total-text>0.00</span></p>
+		</div>
+	</template>
+
+	<div data-total-field>
+		<p aria-atomic="true"><span id="total" data-total-display-text>0.00</span></p>
+		<input data-total-input>
+	</div>
+</form>
+<script src="late.js"></script>
+</body>
+</html>
