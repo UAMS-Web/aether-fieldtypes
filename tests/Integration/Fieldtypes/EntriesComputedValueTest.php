@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Entries\EntryCollection;
+use Statamic\Facades\Antlers;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
@@ -14,6 +15,8 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
+use Statamic\Fields\Value;
+use Statamic\Query\StatusQueryBuilder;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
 
@@ -23,6 +26,9 @@ use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
  * used to reach `findEntry()` as an array key and fail the whole page, empty or
  * not. The blueprint declares the fields, unlike a fixture without them, which
  * never reaches this path.
+ *
+ * The front end reads the same field through `augment()`, which wrapped the collection as one list item and
+ * failed in `array_flip()` (UAMS-Web/aether-fieldtypes#364).
  *
  * @command vendor/bin/pest tests/Integration/Fieldtypes/EntriesComputedValueTest.php
  */
@@ -57,6 +63,27 @@ function getVesselEditPage(string $id): TestResponse
     return test()->get(mustBeString(cp_route('collections.entries.edit', ['vessels', $id]), 'the edit page URL'));
 }
 
+/**
+ * Run a read and report a failure as a plain message.
+ *
+ * The failure the unfixed `augment()` raises carries the whole `EntryCollection` as a stack-frame argument, and the
+ * runner's report of it does not return: a run against the source without the fix hung until its job limit instead of
+ * failing. Reporting the class and message keeps the failure short, so the test fails where the fix is missing.
+ *
+ * @template T
+ *
+ * @param  Closure(): T  $read
+ * @return T
+ */
+function readOrFail(Closure $read): mixed
+{
+    try {
+        return $read();
+    } catch (Throwable $throwable) {
+        test()->fail($throwable::class.': '.$throwable->getMessage());
+    }
+}
+
 beforeEach(function (): void {
     $this->withoutMiddleware(PreventRequestForgery::class);
     $this->withoutVite();
@@ -79,7 +106,9 @@ beforeEach(function (): void {
     CollectionFacade::computed('vessels', 'escorts', fn (EntryItem $entry): EntryCollection => EntryCollection::make(
         $entry->id() === 'enterprise' ? [Entry::find('reliant')] : []
     ));
-    CollectionFacade::computed('vessels', 'flagship', fn (): EntryCollection => EntryCollection::make());
+    CollectionFacade::computed('vessels', 'flagship', fn (EntryItem $entry): EntryCollection => EntryCollection::make(
+        $entry->id() === 'reliant' ? [Entry::find('enterprise')] : []
+    ));
 
     // Statamic memoizes a collection's computed callbacks in Blink on first read, and Blink outlives a test, so
     // drop what an earlier test memoized before this one's callbacks are read
@@ -128,6 +157,49 @@ it('keeps stored ids and an empty value as they were', function (mixed $stored, 
     'one id' => ['reliant', ['reliant']],
     'nothing' => [null, []],
 ]);
+
+/*
+ * A tag pair over entries renders nothing in this test application, even for the `collection` tag, so the template
+ * read is asserted through a modifier. The read failed before the fix; the loop itself is not asserted.
+ */
+it('reads the entries a computed field returns in a template', function (string $id, string $expected): void {
+    /** @var EntryItem $entry */
+    $entry = Entry::find($id);
+
+    $rendered = readOrFail(fn (): string => (string) Antlers::parse('{{ escorts | count }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry')));
+
+    expect($rendered)->toBe($expected);
+})->with([
+    'holding an entry' => ['enterprise', '1'],
+    'holding nothing' => ['reliant', '0'],
+]);
+
+it('augments a computed field that holds one entry or none', function (string $id, ?string $expected): void {
+    /** @var EntryItem $entry */
+    $entry = Entry::find($id);
+
+    $flagship = readOrFail(fn (): mixed => mustBe(Value::class, $entry->augmentedValue('flagship'), 'the flagship value')->value());
+
+    expect($flagship === null ? null : mustBe(EntryItem::class, $flagship, 'the flagship entry')->id())->toBe($expected);
+})->with([
+    'holding nothing' => ['enterprise', null],
+    'holding an entry' => ['reliant', 'enterprise'],
+]);
+
+it('augments stored ids as it always did', function (): void {
+    /** @var EntryItem $enterprise */
+    $enterprise = Entry::find('enterprise');
+
+    /** @var BlueprintItem $blueprint */
+    $blueprint = $enterprise->blueprint();
+    $field = mustBe(Field::class, $blueprint->field('escorts'), 'the escorts field');
+    $fieldtype = mustBe(Entries::class, $field->fieldtype(), 'the escorts fieldtype');
+
+    $query = mustBe(StatusQueryBuilder::class, $fieldtype->augment(['reliant', 'enterprise']), 'the augmented query');
+    $found = mustBe(EntryCollection::class, $query->get(), 'the found entries');
+
+    expect($found->map->id()->all())->toBe(['reliant', 'enterprise']);
+});
 
 it('writes no computed field to the content file when the entry saves', function (): void {
     $url = mustBeString(cp_route('collections.entries.update', ['vessels', 'enterprise']), 'the update URL');
