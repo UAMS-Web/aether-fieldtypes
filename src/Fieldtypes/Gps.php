@@ -264,6 +264,12 @@ class Gps extends Fieldtype
      * optional, unset field passes; `required_with` pairing rejects a
      * half-coordinate (one member without the other).
      *
+     * The `required_with` argument carries the `{this}.` placeholder, which
+     * Statamic replaces with the row prefix of a grid, replicator or Bard set
+     * (and with nothing at the top level). Without it the argument names the
+     * entry's own field of the same handle, so an empty row fails whenever the
+     * entry holds a point of its own.
+     *
      * @return array<string, array<int, mixed>> Extra validation rules keyed by dotted field path
      */
     #[\Override]
@@ -275,8 +281,8 @@ class Gps extends Fieldtype
         $handle = $field->handle();
 
         return [
-            $handle.'.lat' => ['nullable', sprintf('required_with:%s.lng', $handle), new Latitude],
-            $handle.'.lng' => ['nullable', sprintf('required_with:%s.lat', $handle), new Longitude],
+            $handle.'.lat' => ['nullable', sprintf('required_with:{this}.%s.lng', $handle), new Latitude],
+            $handle.'.lng' => ['nullable', sprintf('required_with:{this}.%s.lat', $handle), new Longitude],
         ];
     }
 
