@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
+use Statamic\Contracts\Query\Builder;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Antlers;
@@ -151,15 +152,15 @@ it('lists the entries a computed field returns in a template', function (string 
 
 it('DIAG antlers input', function (): void {
     $entry = Entry::find('enterprise');
-    $aug = $entry->toAugmentedArray();
+    $aug = mustBeArray($entry?->toAugmentedArray(), 'the augmented entry');
     $raw = $aug['escorts'];
-    $val = $raw instanceof \Statamic\Fields\Value ? $raw->value() : $raw;
+    $val = $raw instanceof Value ? $raw->value() : $raw;
+    $isBuilder = $val instanceof Builder;
     $info = [
         'raw' => get_debug_type($raw),
         'val' => get_debug_type($val),
-        'get' => $val instanceof \Statamic\Contracts\Query\Builder ? get_debug_type($val->get()).':'.count($val->get()) : 'n/a',
-        'count' => $val instanceof \Statamic\Contracts\Query\Builder ? $val->count() : 'n/a',
-        'first' => $val instanceof \Statamic\Contracts\Query\Builder ? get_debug_type($val->first()) : 'n/a',
+        'get' => $isBuilder ? get_debug_type(call_user_func([$val, 'get'])).':'.count((array) call_user_func([$val, 'get'])) : 'n/a',
+        'first' => $isBuilder ? get_debug_type(call_user_func([$val, 'first'])) : 'n/a',
         'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
         'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
         'collection' => (string) Antlers::parse('{{ collection:vessels }}{{ title }};{{ /collection:vessels }}', []),
