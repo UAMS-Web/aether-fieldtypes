@@ -523,3 +523,28 @@ it('drops a configured handle that resolves to something other than a taxonomy m
 
     $spy->shouldHaveReceived('whereIn', ['taxonomy', [1 => 'audiences']])->once();
 });
+
+it('searches titles on a query that is not the Stache term builder', function (): void {
+    // A site that keeps its terms in the database hands the search the driver's builder class, never
+    // the Stache's. The query here is an object of neither class, so a parameter typed for the
+    // Stache's fails.
+    $query = new class
+    {
+        /** @var list<array<int, mixed>> */
+        public array $calls = [];
+
+        /**
+         * @param  array<int, mixed>  $arguments
+         */
+        public function __call(string $method, array $arguments): static
+        {
+            $this->calls[] = [$method, ...$arguments];
+
+            return $this;
+        }
+    };
+
+    new ReflectionMethod(TermsSearchIndex::class, 'applyDefaultSearch')->invoke(new TermsSearchIndex, $query, 'cardio');
+
+    expect($query->calls)->toBe([['where', 'title', 'like', '%cardio%']]);
+});
