@@ -516,15 +516,16 @@ it('renders the rows and set templates whole, with each subfield in the form', f
         'kept' => true,
         'replicator_rows' => [[
             'type' => 'contact',
+            'display' => 'Contact',
             'enabled' => true,
             'index' => 0,
-            'fields' => [['name' => 'referrals[0][name]', 'form' => 'contact']],
+            'fields' => [['name' => 'referrals[0][name]', 'form' => 'contact', 'is_group' => false]],
             'set_values' => '{&quot;name&quot;:&quot;Ada/é&quot;}',
         ]],
         'replicator_set_templates' => [[
             'type' => 'contact',
             'display' => 'Contact',
-            'fields' => [['name' => 'referrals[REPLICATORSETINDEX][name]', 'form' => 'contact']],
+            'fields' => [['name' => 'referrals[REPLICATORSETINDEX][name]', 'form' => 'contact', 'is_group' => false]],
             'set_values' => '{&quot;name&quot;:null}',
         ]],
         'replicator_min_sets' => 0,
