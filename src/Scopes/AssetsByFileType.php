@@ -64,14 +64,18 @@ class AssetsByFileType extends Scope
             return;
         }
 
-        // Keep an asset that matches ANY allowed category or MIME type. The group is typed `object`: a
-        // site that keeps its assets in the database passes a different builder class than the Stache's,
-        // and a closure typed for the Stache's would stop with a TypeError there.
-        $query->where(function (object $group) use ($categories, $mimeTypes): void {
+        // Keep an asset that matches ANY allowed category or MIME type. The closure's parameter is left
+        // untyped: a site that keeps its assets in the database passes a different builder class than the
+        // Stache's, and a closure typed for the Stache's would stop with a TypeError there.
+        $query->where(function ($group) use ($categories, $mimeTypes): void {
+            // Name the builder the group behaves as, for static analysis only.
+            /** @var QueryBuilder $narrow */
+            $narrow = $group;
+
             // Match every MIME type under each allowed category.
             foreach ($categories as $category) {
                 // The category is the first segment of the MIME type.
-                $group->orWhere(
+                $narrow->orWhere(
                     'mime_type',
                     'like',
                     $category.'/%'
@@ -81,7 +85,7 @@ class AssetsByFileType extends Scope
             // Match each allowed exact MIME type.
             if ($mimeTypes !== []) {
                 // One set membership test covers every exact type.
-                $group->orWhereIn(
+                $narrow->orWhereIn(
                     'mime_type',
                     $mimeTypes
                 );
