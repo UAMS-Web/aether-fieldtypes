@@ -63,6 +63,27 @@ function getVesselEditPage(string $id): TestResponse
     return test()->get(mustBeString(cp_route('collections.entries.edit', ['vessels', $id]), 'the edit page URL'));
 }
 
+/**
+ * Run a read and report a failure as a plain message.
+ *
+ * The failure the unfixed `augment()` raises carries the whole `EntryCollection` as a stack-frame argument, and the
+ * runner's report of it does not return: a run against the source without the fix hung until its job limit instead of
+ * failing. Reporting the class and message keeps the failure short, so the test fails where the fix is missing.
+ *
+ * @template T
+ *
+ * @param  Closure(): T  $read
+ * @return T
+ */
+function readOrFail(Closure $read): mixed
+{
+    try {
+        return $read();
+    } catch (Throwable $e) {
+        test()->fail($e::class.': '.$e->getMessage());
+    }
+}
+
 beforeEach(function (): void {
     $this->withoutMiddleware(PreventRequestForgery::class);
     $this->withoutVite();
@@ -145,7 +166,7 @@ it('reads the entries a computed field returns in a template', function (string 
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
 
-    $rendered = (string) Antlers::parse('{{ escorts | count }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry'));
+    $rendered = readOrFail(fn (): string => (string) Antlers::parse('{{ escorts | count }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry')));
 
     expect($rendered)->toBe($expected);
 })->with([
@@ -157,7 +178,7 @@ it('augments a computed field that holds one entry or none', function (string $i
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
 
-    $flagship = mustBe(Value::class, $entry->augmentedValue('flagship'), 'the flagship value')->value();
+    $flagship = readOrFail(fn (): mixed => mustBe(Value::class, $entry->augmentedValue('flagship'), 'the flagship value')->value());
 
     expect($flagship === null ? null : mustBe(EntryItem::class, $flagship, 'the flagship entry')->id())->toBe($expected);
 })->with([
