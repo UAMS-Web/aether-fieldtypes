@@ -316,6 +316,8 @@ A drawn signature captured on a canvas on public forms, with an accessible typed
 
 ### Stored value and validation
 
+With `visibility: read_only` the form shows the stored signature (the image of a drawn one, the text of a typed one) with no canvas, no Clear button and no typed-name fields, and the hidden input posts the stored value unchanged.
+
 A string. In draw mode the form's hidden input carries a base64 PNG data URL; in type mode it carries the typed full name, which `process()` also accepts. `process()` and `preProcess()` convert `''` and `null` to `null` and otherwise return the value unchanged. The add-on adds no validation rule; a required empty signature is caught by the form's `required` rule because the value becomes `null`.
 
 ## Replicator
@@ -338,6 +340,10 @@ Statamic's Replicator with a form-blueprint option, a minimum number of sets and
 - `ReplicatorMinSets` is added when `min_sets` is above zero. It fails with "At least one set is required." (for 1) or "At least :min sets are required." when fewer sets are present, and only when the field is also required for the request.
 
 See [Validation rules](Validation-rules.md).
+
+### Read-only
+
+With `visibility: read_only` the form shows the sets with no Add or Remove buttons and no blank set templates, and each set's Enabled switch is shown disabled. Each set still posts whether it was enabled, so a read-only field never switches a set off. The fields inside a set keep their own `visibility`.
 
 ### Value handling and form rendering
 

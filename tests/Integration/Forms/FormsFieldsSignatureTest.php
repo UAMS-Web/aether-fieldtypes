@@ -99,3 +99,45 @@ it('preserves a prior submission value for re-render after a validation error', 
 
     expect($out)->toContain('value="Jane Q. Public"');
 });
+
+it('shows a drawn signature as its image and offers no way to change it when the field is read only', function (): void {
+    $png = 'data:image/png;base64,iVBORw0KGgo=';
+
+    $out = renderSignatureField(['visibility' => 'read_only', 'value' => $png]);
+
+    expect($out)->toContain('<img')
+        ->and($out)->toContain('src="'.$png.'"')
+        ->and($out)->not->toContain('<canvas')
+        ->and($out)->not->toContain('<button')
+        ->and($out)->not->toContain('x-data')
+        ->and($out)->not->toContain('x-model')
+        ->and($out)->not->toContain('typed')
+        ->and($out)->toContain('name="signature"')
+        ->and($out)->toContain('value="'.$png.'"');
+});
+
+it('shows a typed signature as text and posts it unchanged when the field is read only', function (): void {
+    $out = renderSignatureField(['visibility' => 'read_only', 'value' => 'Ada Lovelace']);
+
+    expect($out)->toContain('Ada Lovelace')
+        ->and($out)->not->toContain('<img')
+        ->and($out)->not->toContain('<canvas')
+        ->and($out)->not->toContain('<button')
+        ->and($out)->toContain('value="Ada Lovelace"');
+});
+
+it('shows nothing to sign and posts an empty value for an empty read-only signature', function (): void {
+    $out = renderSignatureField(['visibility' => 'read_only', 'value' => '']);
+
+    expect($out)->not->toContain('<canvas')
+        ->and($out)->not->toContain('<img')
+        ->and($out)->toContain('value=""');
+});
+
+it('renders the capture surface as before when visibility is visible or unset', function (?string $visibility): void {
+    $out = renderSignatureField($visibility === null ? [] : ['visibility' => $visibility]);
+
+    expect($out)->toContain('x-data="signatureField()"')
+        ->and($out)->toContain('<canvas')
+        ->and($out)->toContain('useTypeMode()');
+})->with(['unset' => [null], 'visible' => ['visible']]);

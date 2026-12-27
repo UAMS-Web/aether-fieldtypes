@@ -37,7 +37,7 @@ Statamic supplies these variables to a field's view; the partials read them as l
 | `error` | adds the `is-invalid` class and `aria-invalid="true"` with `aria-describedby="<id>-error"` |
 | `instructions` | when there is no error, `aria-describedby="<id>-instructions"` |
 | `validate` | when it contains `required`, the `required` attribute is emitted |
-| `visibility` | `read_only` renders `readonly` with `aria-readonly="true"` on text-like inputs, or `disabled` on selects, checkboxes, radios and files |
+| `visibility` | `read_only` renders `readonly` with `aria-readonly="true"` on text-like inputs, or `disabled` on selects, checkboxes, radios and files; a signature shows its value with no way to draw, type or clear, and a replicator shows its sets with no way to add, remove or switch one |
 | `js_driver`, `js_attributes` | when `js_driver` is set, `js_attributes` is output as-is inside the element (the conditional-fields hook) |
 | `calculation_query`, `calculation_type`, `calculation_formula`, `calculation_decimals` | the calculated-field attributes described below |
 
