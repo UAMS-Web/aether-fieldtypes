@@ -1,0 +1,21 @@
+name: Scratch hang
+on:
+  push:
+    branches: [scratch-365-hang]
+permissions:
+  contents: read
+jobs:
+  hang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --no-audit --prefer-dist
+      - name: Run the file against the source from main
+        run: |
+          timeout 300 vendor/bin/pest tests/Integration/Fieldtypes/EntriesComputedValueTest.php --testdox --display-errors 2>&1 | tee out.log
+          echo "exit=${PIPESTATUS[0]}"

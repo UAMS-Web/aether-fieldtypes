@@ -97,31 +97,6 @@ class Entries extends BaseEntries
     }
 
     /**
-     * Reduce a computed value to entry ids before a template reads it.
-     *
-     * The parent wraps a value into a list with `Arr::wrap()`, which makes an
-     * `EntryCollection` a list of one item, the collection itself. The query it
-     * then builds passes that item to `array_flip()`, which fails with "Can only
-     * flip string and integer values" and fails the template that read the field
-     * (UAMS-Web/aether-fieldtypes#364). Only a collection is reduced; a stored
-     * list of ids and a single id reach the parent as they were.
-     *
-     * @param  mixed  $values  The stored ids, or a computed collection of entries
-     * @return mixed The parent's augmented value: a query builder, or the entry when `max_items` is 1
-     */
-    #[\Override]
-    public function augment($values)
-    {
-        // Keep the ids, the only shape the parent's query can look up
-        if ($values instanceof EntryCollection) {
-            $values = $values->map->id()->values()->all();
-        }
-
-        // Every other value keeps the parent behavior
-        return parent::augment($values);
-    }
-
-    /**
      * Get configuration field items, adding blueprints field when create is enabled.
      *
      * @return array<int, array<string, mixed>> Configuration field sections
