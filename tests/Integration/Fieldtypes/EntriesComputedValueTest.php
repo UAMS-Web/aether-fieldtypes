@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
-use Statamic\Contracts\Query\Builder;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Antlers;
@@ -16,6 +15,8 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
+use Statamic\Fields\Value;
+use Statamic\Query\StatusQueryBuilder;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
 
@@ -152,7 +153,7 @@ it('augments a computed field that holds one entry or none', function (string $i
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
 
-    $flagship = $entry->augmentedValue('flagship')->value();
+    $flagship = mustBe(Value::class, $entry->augmentedValue('flagship'), 'the flagship value')->value();
 
     expect($flagship === null ? null : mustBe(EntryItem::class, $flagship, 'the flagship entry')->id())->toBe($expected);
 })->with([
@@ -169,7 +170,7 @@ it('augments stored ids as it always did', function (): void {
     $field = mustBe(Field::class, $blueprint->field('escorts'), 'the escorts field');
     $fieldtype = mustBe(Entries::class, $field->fieldtype(), 'the escorts fieldtype');
 
-    $query = mustBe(Builder::class, $fieldtype->augment(['reliant', 'enterprise']), 'the augmented query');
+    $query = mustBe(StatusQueryBuilder::class, $fieldtype->augment(['reliant', 'enterprise']), 'the augmented query');
     $found = mustBe(EntryCollection::class, $query->get(), 'the found entries');
 
     expect($found->map->id()->all())->toBe(['reliant', 'enterprise']);
