@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Facades\Form;
@@ -272,6 +273,9 @@ it('renders each configured set type as a template and drops unknown-type rows',
     $rows = $data['replicator_rows'];
     expect($rows[0]['type'])->toBe('contact');
 
+    // A row carries its set type's label, which names the row's controls
+    expect($rows[0]['display'])->toBe('Contact');
+
     // One template per configured set type, keyed on the placeholder index.
     expect($data['replicator_set_templates'])->toHaveCount(1);
     /** @var array<int, array<string, mixed>> $templates */
@@ -279,6 +283,52 @@ it('renders each configured set type as a template and drops unknown-type rows',
     expect($templates[0]['type'])->toBe('contact');
     expect($data['replicator_index_token'])->toBe(Replicator::INDEX_TOKEN);
 });
+
+it('labels a row and a template from the set handle when the set has no label', function (): void {
+    $field = new Field('people', [
+        'type' => 'replicator',
+        'sets' => ['main' => ['sets' => ['next_of_kin' => ['fields' => [
+            ['handle' => 'name', 'field' => ['type' => 'text']],
+        ]]]]],
+    ]);
+    $field->setValue([['type' => 'next_of_kin', 'enabled' => '1']]);
+
+    /** @var Replicator $fieldtype */
+    $fieldtype = (new Replicator)->setField($field);
+    $data = replicatorRenderable($fieldtype);
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    /** @var array<int, array<string, mixed>> $templates */
+    $templates = $data['replicator_set_templates'];
+    expect($rows[0]['display'])->toBe('NextOfKin')
+        ->and($templates[0]['display'])->toBe('NextOfKin');
+});
+
+it('tells a field with an input of its own id from a group, by its markup', function (?string $markup, bool $expected): void {
+    $data = replicatorFieldtypeWithValue([['type' => 'contact', 'enabled' => '1']])
+        ->preProcessTagRenderable([], fn (Field $child): array => [
+            'id' => 'form-name',
+            ...($markup === null ? [] : ['field' => new HtmlString($markup)]),
+        ]);
+
+    // The row's field and the blank template's field are told apart alike
+    foreach (['replicator_rows', 'replicator_set_templates'] as $key) {
+        /** @var array<int, array{fields: array<int, array<string, mixed>>}> $sets */
+        $sets = $data[$key];
+        expect($sets[0]['fields'][0]['is_group'])->toBe($expected);
+    }
+})->with([
+    'an input' => ['<div><input type="text" id="form-name"></div>', false],
+    'an input with no type' => ['<input id="form-name">', false],
+    'a select list' => ['<select id="form-name"></select>', false],
+    'a text area' => ['<textarea id="form-name"></textarea>', false],
+    'radios with longer ids' => ['<input type="radio" id="form-name-a"><input type="radio" id="form-name-b">', true],
+    'a hidden input' => ['<input type="hidden" id="form-name"><canvas></canvas>', true],
+    'another element' => ['<div id="form-name"><input id="form-name-first"></div>', true],
+    'an input Alpine creates' => ['<template x-for="a in b"><input id="form-name"></template>', true],
+    'no markup' => [null, false],
+]);
 
 it('seeds a multi-valued choice subfield as an empty list in each set scope (#2687)', function (): void {
     $field = new Field('people', [
@@ -466,15 +516,16 @@ it('renders the rows and set templates whole, with each subfield in the form', f
         'kept' => true,
         'replicator_rows' => [[
             'type' => 'contact',
+            'display' => 'Contact',
             'enabled' => true,
             'index' => 0,
-            'fields' => [['name' => 'referrals[0][name]', 'form' => 'contact']],
+            'fields' => [['name' => 'referrals[0][name]', 'form' => 'contact', 'is_group' => false]],
             'set_values' => '{&quot;name&quot;:&quot;Ada/é&quot;}',
         ]],
         'replicator_set_templates' => [[
             'type' => 'contact',
             'display' => 'Contact',
-            'fields' => [['name' => 'referrals[REPLICATORSETINDEX][name]', 'form' => 'contact']],
+            'fields' => [['name' => 'referrals[REPLICATORSETINDEX][name]', 'form' => 'contact', 'is_group' => false]],
             'set_values' => '{&quot;name&quot;:null}',
         ]],
         'replicator_min_sets' => 0,

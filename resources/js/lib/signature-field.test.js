@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerSignatureField } from './signature-field.js';
 
@@ -76,6 +76,7 @@ function makeField({ inputValue = '', name = 'signature', canvas = true, scope =
 			offsetWidth: 300,
 			offsetHeight: 100,
 			scaled: [],
+			focus: vi.fn(),
 			getContext() {
 				return { scale: (x, y) => canvasElement.scaled.push([x, y]) };
 			},
@@ -83,7 +84,8 @@ function makeField({ inputValue = '', name = 'signature', canvas = true, scope =
 		: null;
 
 	const field = Object.assign(factory(), scope, {
-		$refs: { input: { name, value: inputValue }, canvas: canvasElement },
+		$refs: { input: { name, value: inputValue }, canvas: canvasElement, typed: { focus: vi.fn() } },
+		$nextTick: (callback) => callback(),
 		$watch: (key, callback) => watchers.push({ key, callback }),
 	});
 
@@ -298,5 +300,43 @@ describe('signatureField typed fallback', () => {
 		field.useDrawMode();
 		expect(field.mode).toBe('draw');
 		expect(field.value).toBe('data:image/png;base64,DRAWN');
+	});
+});
+
+describe('signatureField focus after a mode switch', () => {
+	beforeEach(() => {
+		vi.stubGlobal('requestAnimationFrame', (callback) => callback());
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('moves to the typed name in type mode', () => {
+		const { field, canvas } = makeField();
+		field.useTypeMode();
+
+		expect(field.$refs.typed.focus).toHaveBeenCalledOnce();
+		expect(canvas.focus).not.toHaveBeenCalled();
+	});
+
+	it('moves to the drawing area in draw mode', () => {
+		const { field, canvas } = makeField();
+		field.useDrawMode();
+
+		expect(canvas.focus).toHaveBeenCalledOnce();
+		expect(field.$refs.typed.focus).not.toHaveBeenCalled();
+	});
+
+	it('waits for the frame in which Alpine shows the control', () => {
+		const frames = [];
+		vi.stubGlobal('requestAnimationFrame', (callback) => frames.push(callback));
+
+		const { field } = makeField();
+		field.useTypeMode();
+		expect(field.$refs.typed.focus).not.toHaveBeenCalled();
+
+		frames.forEach((callback) => callback());
+		expect(field.$refs.typed.focus).toHaveBeenCalledOnce();
 	});
 });

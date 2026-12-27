@@ -175,6 +175,8 @@ export function registerReplicatorField(Alpine) {
             if (form) {
                 form.addEventListener('submit', () => this.reindex());
             }
+
+            this.nameSetControls();
         },
 
         /**
@@ -524,6 +526,8 @@ export function registerReplicatorField(Alpine) {
                     set.remove();
                 }
             });
+
+            this.nameSetControls();
         },
 
         /**
@@ -650,10 +654,41 @@ export function registerReplicatorField(Alpine) {
                 // ---
                 Alpine.initTree(set);
             }
+
+            this.nameSetControls();
         },
 
         /**
-         * Remove the set the clicked control belongs to, never dropping below `min_sets`.
+         * Name each set's checkbox and Remove button with the set's label and position, such as
+         * "Remove Contact 2". A nested set adds the set that holds it ("Remove Phone 1, Contact 2"),
+         * so this covers nested controls too: their names change when an outer set moves.
+         */
+        nameSetControls() {
+            this.$el.querySelectorAll('[data-replicator-name]').forEach((control) => {
+                const path = this.setPath(control.closest('[data-replicator-set]'));
+
+                control.setAttribute('aria-label', `${control.dataset.replicatorName} ${path}`);
+            });
+        },
+
+        /** A set's label and position, then those of each set that encloses it. */
+        setPath(set) {
+            const steps = [];
+
+            for (let current = set; current; current = current.parentElement.closest('[data-replicator-set]')) {
+                const siblings = Array.from(current.parentElement.children)
+                    .filter((element) => element.matches('[data-replicator-set]'));
+
+                steps.push(`${current.dataset.replicatorSetLabel || ''} ${siblings.indexOf(current) + 1}`.trim());
+            }
+
+            return steps.join(', ');
+        },
+
+        /**
+         * Remove the set the clicked control belongs to, never dropping below `min_sets`, and keep
+         * the keyboard focus in the field: on the set that took its place, else on the last set,
+         * else on the first Add button.
          */
         removeSet(event) {
             const set = event.target.closest('[data-replicator-set]');
@@ -666,7 +701,18 @@ export function registerReplicatorField(Alpine) {
                 return;
             }
 
+            const position = this.setElements().indexOf(set);
+
             set.remove();
+            this.nameSetControls();
+
+            const sets = this.setElements();
+            const next = sets[Math.min(position, sets.length - 1)];
+            const target = next
+                ? next.querySelector('input:not([type="hidden"]), button')
+                : this.$el.querySelector(':scope > [data-replicator-add] [data-replicator-add-type]');
+
+            target?.focus();
         },
 
         /**

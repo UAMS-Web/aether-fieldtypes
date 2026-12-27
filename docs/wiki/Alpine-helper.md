@@ -69,7 +69,8 @@ Registered by `registerListField(Alpine)`. Signature: `listField(items = [''], m
 | `canAdd()` | `items.length < maxItems` |
 | `canRemove()` | `items.length > minItems` |
 | `add()` | appends `''` when `canAdd()` |
-| `remove(idx)` | removes row `idx` when `canRemove()` |
+| `remove(idx)` | removes row `idx` when `canRemove()`, then moves the focus to the row that took its place, else to the last row, else to the Add button (`[data-list-add]`) |
+| `rowId(idx)`, `rowName(idx)` | the first row's `id`, and each row's `aria-label`, from the root's `data-list-id` and `data-list-label` |
 | `init()` | if the surrounding form scope already holds an array under `handle`, restores `items` from a copy of it; then watches `items` and mirrors every change back to that scope key (`this[handle]`) |
 
 The mirroring exists because the conditional-fields mechanism renders fields inside `<template x-if>`, which destroys the subtree when a condition turns false; mirroring to the surviving form scope keeps the typed rows when the condition turns true again, as the file's own comment explains. The max and min values mirror the server-side rules; the file comment says server validation is authoritative.
@@ -89,7 +90,8 @@ Configuration comes from the root element's data attributes:
 Behavior:
 
 - **Adding.** A click on `[data-replicator-add-type="<type>"]` clones `<template data-replicator-template="<type>">` into `[data-replicator-sets]`, replacing every occurrence of the index token with a new index (the counter starts at the number of existing sets plus 1000), and initializes the new tree with `Alpine.initTree`.
-- **Removing.** A click on `[data-replicator-remove]` removes its set unless that would leave fewer than the minimum number of sets.
+- **Removing.** A click on `[data-replicator-remove]` removes its set unless that would leave fewer than the minimum number of sets. The focus then moves to the set that took its place, else to the last set, else to the first Add button.
+- **Names.** Each `[data-replicator-name]` control gets an `aria-label` of that word, the set's `data-replicator-set-label` and the set's position, such as `Remove Contact 2`; a nested set adds the set that holds it (`Remove Phone 1, Contact 2`). The names are rebuilt whenever a set is added or removed.
 - **Minimum sets.** On mount, when the first `data-replicator-template` exists, sets of that template's type are added until the minimum is met.
 - **Renumbering.** On the form's `submit`, `reindex()` renames each input from `<handle>[<anything>]` to `<handle>[<position>]` so the submitted indexes are contiguous.
 - **State preservation.** The component mirrors a snapshot of its sets (type, source position, field values and nested replicator snapshots; file inputs are skipped) to the form scope under the handle on input and click, and restores from that snapshot when it is re-created, for the same `x-if` teardown reason as `listField`. Nested replicators are supported: a nested component does not mirror on its own, and defers to the outermost one.
@@ -110,7 +112,7 @@ Registered by `registerSignatureField(Alpine)`. Used by `signature` as `x-data="
 | `destroy()` | removes the resize listener |
 | `captureDrawing()` | sets `value` to `pad.toDataURL('image/png')`, or to an empty string when the pad is empty |
 | `clear()` | clears the pad and sets `value` to an empty string |
-| `useTypeMode()` / `useDrawMode()` | switch `mode`; the first calls `syncTyped()`, the second calls `captureDrawing()` |
+| `useTypeMode()` / `useDrawMode()` | switch `mode`; the first calls `syncTyped()` and moves the focus to `x-ref="typed"`, the second calls `captureDrawing()` and moves it to `x-ref="canvas"` |
 | `syncTyped()` | sets `value` to the trimmed typed name only when it is non-empty and `attested` is true, otherwise to an empty string |
 
 The submitted value is therefore a PNG data URL in draw mode, or the attested typed name as plain text in type mode.
@@ -173,6 +175,8 @@ The product, option and total fields cooperate through one event and one shared 
 | `registerProductPricingEngine()` | `[data-product-field]` | `productPricingBound` | unit price is the selected option's `data-price` (`multiple` mode) or `[data-product-single-price]`'s `data-price` (single mode); multiplied by `[data-product-quantity]` (a non-positive or non-numeric quantity counts as `0`); writes the line total, rounded to cents, to `[data-product-line-total-input]` and the display `[data-product-line-total-text]` |
 | `registerOptionPricingEngine()` | `[data-option-field]` | `optionPricingBound` | the active price is the selected option's `data-price` (`select` mode) or the sum of checked `[data-option-input]` prices; writes to `[data-option-line-total-input]` and `[data-option-line-total-text]` |
 | `registerTotalPricingEngine()` | `[data-total-field]` | `totalPricingBound` | sums every `[data-product-line-total-input]` in the form and writes the result to `[data-total-display-text]` and `[data-total-input]` |
+
+An engine sets `aria-live="polite"` on the `[aria-atomic]` element around its visible amount at the first focus, press or click in the form, so changes are read out and the amounts written as the page loads are not. It writes an amount only when it differs, because a rewrite can be read out again.
 
 Product and option engines dispatch a bubbling `product:price-changed` `CustomEvent` on the parent `<form>` with `detail: { handle, lineTotal }`, once on init and on every change. The total engine listens for it on the form and also computes once on init, so the order in which the engines initialize does not matter. Displayed amounts are formatted as US dollars with the sign outside the symbol (`-$25.00`); the hidden inputs hold the plain number with two decimals. The `option` partial's line-total input carries both `data-option-line-total-input` and `data-product-line-total-input`, which is why totals sum products and options uniformly.
 

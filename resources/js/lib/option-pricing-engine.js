@@ -31,6 +31,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for option-field wrappers emitted by `option.antlers.html`. */
 const OPTION_FIELD_SELECTOR = '[data-option-field]';
@@ -96,7 +97,9 @@ function initOptionField(field) {
 		const lineTotal = Math.round(activePrice() * 100) / 100;
 
 		if (lineTotalInput) lineTotalInput.value = lineTotal.toFixed(2);
-		if (lineTotalText) lineTotalText.textContent = formatCurrency(lineTotal);
+		// Written only when it differs: the text is a live region, and a rewrite can be read again.
+		const text = formatCurrency(lineTotal);
+		if (lineTotalText && lineTotalText.textContent !== text) lineTotalText.textContent = text;
 
 		if (form) {
 			form.dispatchEvent(
@@ -118,6 +121,7 @@ function initOptionField(field) {
 
 	// Seed the subtotal (and the Total pipeline) before any interaction.
 	recompute();
+	announceAmount(form, lineTotalText);
 }
 
 /**

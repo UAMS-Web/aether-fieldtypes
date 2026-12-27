@@ -30,6 +30,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for product-field wrappers emitted by `product.antlers.html`. */
 const PRODUCT_FIELD_SELECTOR = '[data-product-field]';
@@ -91,7 +92,9 @@ function initProductField(field) {
 		const lineTotal = Math.round(unitPrice() * quantity * 100) / 100;
 
 		if (lineTotalInput) lineTotalInput.value = lineTotal.toFixed(2);
-		if (lineTotalText) lineTotalText.textContent = formatCurrency(lineTotal);
+		// Written only when it differs: the text is a live region, and a rewrite can be read again.
+		const text = formatCurrency(lineTotal);
+		if (lineTotalText && lineTotalText.textContent !== text) lineTotalText.textContent = text;
 
 		if (form) {
 			form.dispatchEvent(
@@ -114,6 +117,7 @@ function initProductField(field) {
 
 	// Seed the subtotal (and the Total pipeline) before any interaction.
 	recompute();
+	announceAmount(form, lineTotalText);
 }
 
 /**

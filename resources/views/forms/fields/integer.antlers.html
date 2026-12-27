@@ -36,4 +36,9 @@
 	{{ /if }}
 	{{ if js_driver }}{{ js_attributes }}{{ /if }}
 	{{ ( validate| contains:required ) | attribute:required }}
+	{{ if error }}
+		aria-invalid="true" aria-describedby="{{ id }}-error"
+	{{ elseif instructions }}
+		aria-describedby="{{ id }}-instructions"
+	{{ /if }}
 >

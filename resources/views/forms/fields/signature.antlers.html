@@ -20,6 +20,12 @@
 			role="img"
 			aria-label="{{ trans key='Signature drawing area' }}"
 			tabindex="0"
+			{{# No `aria-invalid`: it does not apply to `role="img"`. #}}
+			{{ if error }}
+				aria-describedby="{{ id }}-error"
+			{{ elseif instructions }}
+				aria-describedby="{{ id }}-instructions"
+			{{ /if }}
 		></canvas>
 		<div class="signature-field__toolbar">
 			<button type="button" class="btn btn-sm btn-secondary" @click="clear()">
@@ -39,11 +45,17 @@
 		</label>
 		<input
 			type="text"
+			x-ref="typed"
 			id="{{ id }}-typed"
 			class="form-control"
 			autocomplete="name"
 			x-model="typedName"
 			@input="syncTyped()"
+			{{ if error }}
+				aria-invalid="true" aria-describedby="{{ id }}-error"
+			{{ elseif instructions }}
+				aria-describedby="{{ id }}-instructions"
+			{{ /if }}
 		>
 		<div class="form-check mt-2">
 			<input
@@ -72,6 +84,5 @@
 		name="{{ handle }}"
 		value="{{ value | sanitize }}"
 		:value="value"
-		{{ if error }}aria-invalid="true" aria-describedby="{{ id }}-error"{{ /if }}
 	>
 </div>

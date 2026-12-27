@@ -47,6 +47,11 @@
 						readonly
 						aria-readonly="true"
 					{{ /if }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
 				>
 			</div>
 		</div>
@@ -69,6 +74,11 @@
 					{{ ( validate | contains:required ) | attribute:required }}
 					{{# `visibility: read_only` — see README.md in this directory. #}}
 					{{ ( visibility == 'read_only' ) | attribute:disabled }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
 				>
 					{{ selected_month = value.month ?? month_default ?? '' }}
 					<option value="">{{ trans key="Please select..." }}</option>
@@ -110,6 +120,11 @@
 					{{ if visibility == 'read_only' }}
 						readonly
 						aria-readonly="true"
+					{{ /if }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
 					{{ /if }}
 				>
 			</div>

@@ -3,6 +3,7 @@ The add-on ships 31 Antlers partials under `resources/views/forms/fields/`, one 
 - [How the partials are loaded](#how-the-partials-are-loaded)
 - [Overriding a partial](#overriding-a-partial)
 - [Variables shared by most partials](#variables-shared-by-most-partials)
+- [What a partial prints for its name and its error](#what-a-partial-prints-for-its-name-and-its-error)
 - [Single-input partials](#single-input-partials)
 - [Partials that delegate to default](#partials-that-delegate-to-default)
 - [Choice partials](#choice-partials)
@@ -48,6 +49,13 @@ Where a partial supports calculation, `calculation_query == true` adds `data-cal
 
 - In `default`, `text` and `integer`, the formula is `calculation_formula ?? calculation_formula_math ?? calculation_formula_text ?? ''` and the type defaults to `math`. `calculation_decimals` is passed through unchanged; the partial comments say the engine applies the 2-decimal default when the value is empty or missing.
 - In `checkboxes`, `radio` and `select`, the attributes are fixed at `data-calculation-type="text"`, `data-calculation-formula="{{ calculation_formula ?? '' }}"` and an empty `data-calculation-decimals=""`; those three partials do not add `readonly`.
+
+## What a partial prints for its name and its error
+
+An override has to print these too, or the field stops working with a screen reader.
+
+- **The name.** The form prints `<label for="<id>">` for a field with one input, so that input carries `id="<id>"`. A partial with several inputs gives each one a name of its own, in a `<label>` or an `aria-label`. The question they answer names the group, and the markup around the field prints that, so the partial does not repeat it.
+- **The error.** Every input that gets `is-invalid` also gets `aria-invalid="true"` and `aria-describedby="<id>-error"`. Without an error it gets `aria-describedby="<id>-instructions"` when `instructions` is set, and neither attribute otherwise. The form prints the elements with those ids. A hidden input never carries them, because nobody can focus it.
 
 ## Single-input partials
 
@@ -113,7 +121,7 @@ Renders a structured address. The partial sets `preset` to `american` when unset
 | Postal code | `<handle>[postal_code]` | text | 50 | yes | `postal-code` |
 | Country | `<handle>[country]` | `<select>` | 50 | only when `preset == 'international'` and `country_include` is not false | `country` |
 
-Per subfield, the partial reads `<subfield>_include`, `<subfield>_label`, `<subfield>_width`, `<subfield>_default`, `<subfield>_placeholder` (street, line 2 and postal code only) and `<subfield>_required`. The required defaults are true for street address, city, state, postal code and country, and false for line 2; a subfield is required only when the field also has the `required` rule. The state label variable depends on the preset: `state_province_region_american_label`, `state_province_region_canadian_label` or `state_province_region_international_label`. The state options come from `state_options_american` or `state_options_canadian`, and the country options from `country_options` (code to name maps supplied by the fieldtype). Selects start with an empty option showing the translation `Please select...` and are `disabled` when read-only; text inputs are `readonly` with `aria-readonly="true"`. Labels are `<label for="<id>-<subfield>" class="small text-muted mb-1">`. The `is-invalid` class is emitted on street address and city only.
+Per subfield, the partial reads `<subfield>_include`, `<subfield>_label`, `<subfield>_width`, `<subfield>_default`, `<subfield>_placeholder` (street, line 2 and postal code only) and `<subfield>_required`. The required defaults are true for street address, city, state, postal code and country, and false for line 2; a subfield is required only when the field also has the `required` rule. The state label variable depends on the preset: `state_province_region_american_label`, `state_province_region_canadian_label` or `state_province_region_international_label`. The state options come from `state_options_american` or `state_options_canadian`, and the country options from `country_options` (code to name maps supplied by the fieldtype). Selects start with an empty option showing the translation `Please select...` and are `disabled` when read-only; text inputs are `readonly` with `aria-readonly="true"`. Labels are `<label for="<id>-<subfield>" class="small text-muted mb-1">`. The `is-invalid` class and the error link are emitted on street address and city only.
 
 ### name
 
@@ -127,7 +135,7 @@ Renders a person name. Subfields and defaults:
 | Last name | `<handle>[last_name]` | yes | 50 | `family-name` | yes |
 | Suffix | `<handle>[suffix]` | no | 50 | `honorific-suffix` | no |
 
-Each reads `<subfield>_include`, `_label`, `_width`, `_default`, `_placeholder` and `_required`. A subfield is required only when the field also has the `required` rule. The `is-invalid` class is emitted on first and last name only.
+Each reads `<subfield>_include`, `_label`, `_width`, `_default`, `_placeholder` and `_required`. A subfield is required only when the field also has the `required` rule. The `is-invalid` class and the error link are emitted on first and last name only.
 
 ### partial_date
 
@@ -156,13 +164,15 @@ Renders repeatable sets. The outer element is `<div class="replicator-field" x-d
 - Existing sets come from `replicator_rows`. Each is `<div class="replicator-field__set" data-replicator-set x-data="replicatorSet({{ set_values }})">` with a hidden `<handle>[<index>][type]`, an "Enabled" hidden input plus checkbox named `<handle>[<index>][enabled]`, the set's fields (each inside `<template x-if="{{ show_field }}">` so conditional visibility removes the field from the DOM), and a `data-replicator-remove` button.
 - Each field shows its `display` label (with a `<sup aria-label="Required">*</sup>` when required), the rendered `field`, an `instructions` paragraph with `id="<id>-instructions"`, and an error paragraph with `id="<id>-error"` (existing sets only).
 - A `data-replicator-add` area holds one `data-replicator-add-type="<type>"` button per `replicator_set_templates` entry.
+- Each set carries its label in `data-replicator-set-label`, and its checkbox and Remove button carry their own word in `data-replicator-name`. The component joins them with the set's position into an `aria-label` such as `Remove Contact 2`.
+- A field in a set gets `<label for="<id>">` when an input a visitor can reach carries that id. Any other field (radios, checkboxes, an address, a list) is a `role="group"` named by its question through `aria-labelledby="<id>-label"`. The fieldtype reads this from the field's rendered markup and passes it to the partial as `is_group`.
 - Each template is also emitted as `<template data-replicator-template="<type>">`, whose names use the `replicator_index_token` placeholder that the Alpine component replaces with a new index.
 
 Behavior is in [Alpine-helper.md](Alpine-helper.md#replicatorfield).
 
 ### list
 
-Renders a list of text rows. It builds `initial_items_json` from `value` (`to_json`, sanitized), or `[""]` when there is no value, then emits `x-data='listField(<json>, <max_items ?? 999>, <min_items ?? 1>, "<handle>")'`. Each row is an `input-group` with `<input type="text" :name="'<handle>[' + idx + ']'" x-model="items[idx]">` and, unless read-only, a Remove button (`@click="remove(idx)"`, `:disabled="! canRemove()"`, `:aria-label` of the translation `Remove` plus the row number). Unless read-only, an Add button (`@click="add()"`, `x-show="canAdd()"`) follows. Read-only rows are `readonly` with `aria-readonly="true"`. See [Alpine-helper.md](Alpine-helper.md#listfield).
+Renders a list of text rows. It builds `initial_items_json` from `value` (`to_json`, sanitized), or `[""]` when there is no value, then emits `x-data='listField(<json>, <max_items ?? 999>, <min_items ?? 1>, "<handle>")'`. The root also carries `data-list-id` (the field's `id`) and `data-list-label` (its `display`), from which each row gets its `aria-label` (`<display> <row number>`) and the first row gets the field's `id`. Each row is an `input-group` with `<input type="text" :name="'<handle>[' + idx + ']'" x-model="items[idx]">` and, unless read-only, a Remove button (`@click="remove(idx)"`, `:disabled="! canRemove()"`, `:aria-label` of the translation `Remove` plus the row number). Unless read-only, an Add button (`@click="add()"`, `x-show="canAdd()"`) follows. Read-only rows are `readonly` with `aria-readonly="true"`. See [Alpine-helper.md](Alpine-helper.md#listfield).
 
 ## Pricing partials
 
@@ -174,6 +184,8 @@ These three partials cooperate through data attributes. The pricing engines (`re
 | `option` | `data-option-field`, `data-option-handle`, `data-option-mode` (`input_type`, default `select`) | `input_type` (`select`, `radio` or anything else for checkboxes), `option_choices` (each with `key`, `price`, `label`, `formatted_price`) | `select` mode: `<select name="<handle>[key]" data-option-select>`; `radio`: radios named `<handle>[key]` with `data-option-input`; otherwise checkboxes named `<handle>[keys][]` with `data-option-input`. Each choice carries `data-price`. Hidden `<handle>[line_total]` with both `data-option-line-total-input` and `data-product-line-total-input`, and a display paragraph with `data-option-line-total-display` and `data-option-line-total-text` |
 | `total` | `data-total-field`, `data-total-handle` | `prefix`, `value` | a paragraph with `data-total-display-text` (shows `value`, default `0.00`) and a hidden `<input name="<handle>" data-total-input>` |
 
+The subtotal and total paragraphs carry `aria-atomic="true"`, and the engines make each a live region once the visitor starts on the form.
+
 The line-total hidden input in `option` carries the product hook on purpose, so a `total` field sums products and options in the same way. In the `product` and `option` partials, labels use `for="<id>-<key>"` (option) or `for="<id>-quantity"` (product), the quantity label uses the translation `Quantity`, and the subtotal text uses the translation `Subtotal`. Read-only quantity inputs are `readonly`; read-only selects, radios and checkboxes are `disabled`.
 
 ## Interactive partials
@@ -184,7 +196,7 @@ Renders `<div class="signature-field" x-data="signatureField()">` with two modes
 
 - Draw: a `<canvas x-ref="canvas" class="signature-field__canvas" role="img" tabindex="0" aria-label="Signature drawing area">` plus Clear (`@click="clear()"`) and "Type your name instead" (`@click="useTypeMode()"`) buttons.
 - Type: a text input (`id="<id>-typed"`, `autocomplete="name"`, `x-model="typedName"`, `@input="syncTyped()"`), an attestation checkbox (`id="<id>-attest"`, `x-model="attested"`, `@change="syncTyped()"`, labelled "I attest that this typed name is my signature."), and a "Draw signature instead" button.
-- A hidden `<input x-ref="input" id="<id>" name="<handle>" :value="value">` holds the submitted value, with `aria-invalid` and `aria-describedby="<id>-error"` when there is an error. The canvas gets `is-invalid` on error.
+- A hidden `<input x-ref="input" id="<id>" name="<handle>" :value="value">` holds the submitted value. On an error the canvas gets `is-invalid` and `aria-describedby="<id>-error"`, and the typed-name input gets `aria-invalid="true"` and the same `aria-describedby`.
 
 See [Alpine-helper.md](Alpine-helper.md#signaturefield) for the value format.
 

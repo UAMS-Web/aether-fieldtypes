@@ -12,7 +12,14 @@
 	set's field names to their DOM position on submit so process() receives a clean sequential list.
 	A set's `enabled` posts via a paired hidden `0` + checkbox `1`, so a toggled-off set posts `'0'`
 	(coerced to boolean `false` in preProcessValidatable, so ReplicatorRequireAtLeastOneEnabledSet
-	sees it as disabled). #}}
+	sees it as disabled).
+
+	A set's checkbox and Remove button are named with the set's label and position ("Remove
+	Contact 2"). The engine rebuilds those names from `data-replicator-name` and
+	`data-replicator-set-label` whenever a set is added or removed.
+
+	A field with no input of its own id (radios, an address, a list) is a group named by its question,
+	which `is_group` says. Its `<label>` has no `for`, so it looks the same and points at nothing. #}}
 <div
 	class="replicator-field"
 	x-data="replicatorField()"
@@ -22,20 +29,20 @@
 >
 	<div class="replicator-field__sets" data-replicator-sets>
 		{{ replicator_rows }}
-			<div class="replicator-field__set" data-replicator-set x-data="replicatorSet({{ set_values }})">
+			<div class="replicator-field__set" data-replicator-set data-replicator-set-label="{{ display | sanitize }}" x-data="replicatorSet({{ set_values }})">
 				<input type="hidden" name="{{ handle }}[{{ index }}][type]" value="{{ type }}">
 				<label class="replicator-field__enabled">
 					{{# Paired hidden 0 + checkbox 1, so an unchecked set posts '0' (disabled). #}}
 					<input type="hidden" name="{{ handle }}[{{ index }}][enabled]" value="0">
-					<input type="checkbox" name="{{ handle }}[{{ index }}][enabled]" value="1" {{ if enabled }}checked{{ /if }}>
+					<input type="checkbox" name="{{ handle }}[{{ index }}][enabled]" value="1" {{ if enabled }}checked{{ /if }} data-replicator-name="{{ trans key="Enabled" }}" aria-label="{{ trans key="Enabled" }} {{ display | sanitize }} {{ index + 1 }}">
 					{{ trans key="Enabled" }}
 				</label>
 				<div class="replicator-field__fields">
 					{{ fields }}
 						<template x-if="{{ show_field }}">
-							<div class="replicator-field__field">
+							<div class="replicator-field__field"{{ if is_group && display }} role="group" aria-labelledby="{{ id }}-label"{{ /if }}>
 								{{ if display }}
-									<label for="{{ id }}">{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
+									<label {{ if is_group }}id="{{ id }}-label"{{ else }}for="{{ id }}"{{ /if }}>{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
 								{{ /if }}
 								{{ field }}
 								{{ if instructions }}<p class="replicator-field__instructions" id="{{ id }}-instructions">{{ instructions }}</p>{{ /if }}
@@ -44,7 +51,7 @@
 						</template>
 					{{ /fields }}
 				</div>
-				<button type="button" class="btn btn-sm btn-link" data-replicator-remove>
+				<button type="button" class="btn btn-sm btn-link" data-replicator-remove data-replicator-name="{{ trans key="Remove" }}" aria-label="{{ trans key="Remove" }} {{ display | sanitize }} {{ index + 1 }}">
 					{{ trans key="Remove" }}
 				</button>
 			</div>
@@ -63,27 +70,27 @@
 	{{# Blank set templates, cloned client-side when a set is added (new sets default enabled). #}}
 	{{ replicator_set_templates }}
 		<template data-replicator-template="{{ type }}">
-			<div class="replicator-field__set" data-replicator-set x-data="replicatorSet({{ set_values }})">
+			<div class="replicator-field__set" data-replicator-set data-replicator-set-label="{{ display | sanitize }}" x-data="replicatorSet({{ set_values }})">
 				<input type="hidden" name="{{ handle }}[{{ replicator_index_token }}][type]" value="{{ type }}">
 				<label class="replicator-field__enabled">
 					<input type="hidden" name="{{ handle }}[{{ replicator_index_token }}][enabled]" value="0">
-					<input type="checkbox" name="{{ handle }}[{{ replicator_index_token }}][enabled]" value="1" checked>
+					<input type="checkbox" name="{{ handle }}[{{ replicator_index_token }}][enabled]" value="1" checked data-replicator-name="{{ trans key="Enabled" }}">
 					{{ trans key="Enabled" }}
 				</label>
 				<div class="replicator-field__fields">
 					{{ fields }}
 						<template x-if="{{ show_field }}">
-							<div class="replicator-field__field">
+							<div class="replicator-field__field"{{ if is_group && display }} role="group" aria-labelledby="{{ id }}-label"{{ /if }}>
 								{{ if display }}
-									<label for="{{ id }}">{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
+									<label {{ if is_group }}id="{{ id }}-label"{{ else }}for="{{ id }}"{{ /if }}>{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
 								{{ /if }}
 								{{ field }}
-								{{ if instructions }}<p class="replicator-field__instructions">{{ instructions }}</p>{{ /if }}
+								{{ if instructions }}<p class="replicator-field__instructions" id="{{ id }}-instructions">{{ instructions }}</p>{{ /if }}
 							</div>
 						</template>
 					{{ /fields }}
 				</div>
-				<button type="button" class="btn btn-sm btn-link" data-replicator-remove>
+				<button type="button" class="btn btn-sm btn-link" data-replicator-remove data-replicator-name="{{ trans key="Remove" }}">
 					{{ trans key="Remove" }}
 				</button>
 			</div>

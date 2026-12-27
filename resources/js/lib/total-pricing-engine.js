@@ -24,6 +24,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for total-field wrappers emitted by `total.antlers.html`. */
 const TOTAL_FIELD_SELECTOR = '[data-total-field]';
@@ -69,7 +70,9 @@ function initTotalField(field) {
 		});
 		sum = Math.round(sum * 100) / 100;
 
-		if (displayText) displayText.textContent = formatCurrency(sum);
+		// Written only when it differs: the text is a live region, and a rewrite can be read again.
+		const text = formatCurrency(sum);
+		if (displayText && displayText.textContent !== text) displayText.textContent = text;
 		if (input) input.value = sum.toFixed(2);
 	};
 
@@ -77,6 +80,7 @@ function initTotalField(field) {
 
 	// Seed the total from whatever line subtotals are already present.
 	recompute();
+	announceAmount(form, displayText);
 }
 
 /**

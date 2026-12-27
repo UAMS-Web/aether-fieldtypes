@@ -41,6 +41,11 @@
 			{{# `visibility: read_only` — see README.md in this directory. <select readonly> is
 				invalid HTML; selects use `disabled` (value omitted from submission). #}}
 			{{ ( visibility == 'read_only' ) | attribute:disabled }}
+			{{ if error }}
+				aria-invalid="true" aria-describedby="{{ id }}-error"
+			{{ elseif instructions }}
+				aria-describedby="{{ id }}-instructions"
+			{{ /if }}
 		>
 			<option value="" data-price="0">{{ trans key="Please select..." }}</option>
 			{{ option_choices }}
@@ -64,6 +69,11 @@
 					{{ if selected_key == key }}checked{{ /if }}
 					{{# `visibility: read_only` — see README.md in this directory. #}}
 					{{ ( visibility == 'read_only' ) | attribute:disabled }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
 				>
 				{{ label }} ({{ formatted_price }})
 			</label>
@@ -81,6 +91,11 @@
 					{{ if value.keys && ( value.keys | contains:key ) }}checked{{ /if }}
 					{{# `visibility: read_only` — see README.md in this directory. #}}
 					{{ ( visibility == 'read_only' ) | attribute:disabled }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
 				>
 				{{ label }} ({{ formatted_price }})
 			</label>
@@ -97,7 +112,8 @@
 		data-product-line-total-input
 	>
 
-	<p class="mt-2 small" data-option-line-total-display>
+	{{# `live-amount.js` makes this a live region once the visitor starts on the form. #}}
+	<p class="mt-2 small" data-option-line-total-display aria-atomic="true">
 		{{ trans key="Subtotal" }}: <span data-option-line-total-text>{{ (value.line_total ?? '0.00') | sanitize }}</span>
 	</p>
 </div>

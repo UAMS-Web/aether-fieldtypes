@@ -45,6 +45,11 @@
 						readonly
 						aria-readonly="true"
 					{{ /if }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
 				>
 			</div>
 		</div>
@@ -100,6 +105,11 @@
 					{{ if visibility == 'read_only' }}
 						readonly
 						aria-readonly="true"
+					{{ /if }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
 					{{ /if }}
 				>
 			</div>
