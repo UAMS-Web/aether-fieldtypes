@@ -107,18 +107,14 @@ class Entries extends BaseEntries
      * list of ids and a single id reach the parent as they were.
      *
      * @param  mixed  $values  The stored ids, or a computed collection of entries
-     * @return mixed The parent's augmented value (a query builder, or the entry when `max_items` is 1); the found entries for a computed collection
+     * @return mixed The parent's augmented value: a query builder, or the entry when `max_items` is 1
      */
     #[\Override]
     public function augment($values)
     {
         // Keep the ids, the only shape the parent's query can look up
         if ($values instanceof EntryCollection) {
-            $ids = $values->map->id()->values()->all();
-            $augmented = parent::augment($ids);
-
-            // A template loop over the builder is empty here, so a computed list is handed over as the entries it found
-            return $augmented instanceof Builder ? $augmented->get() : $augmented;
+            $values = $values->map->id()->values()->all();
         }
 
         // Every other value keeps the parent behavior

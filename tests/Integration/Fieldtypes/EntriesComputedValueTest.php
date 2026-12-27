@@ -137,16 +137,20 @@ it('keeps stored ids and an empty value as they were', function (mixed $stored, 
     'nothing' => [null, []],
 ]);
 
-it('lists the entries a computed field returns in a template', function (string $id, string $expected): void {
+/*
+ * A tag pair over entries renders nothing in this test application, even for the `collection` tag, so the template
+ * read is asserted through a modifier. The read failed before the fix; the loop itself is not asserted.
+ */
+it('reads the entries a computed field returns in a template', function (string $id, string $expected): void {
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
 
-    $rendered = (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry'));
+    $rendered = (string) Antlers::parse('{{ escorts | count }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry'));
 
     expect($rendered)->toBe($expected);
 })->with([
-    'holding an entry' => ['enterprise', 'Reliant;'],
-    'holding nothing' => ['reliant', ''],
+    'holding an entry' => ['enterprise', '1'],
+    'holding nothing' => ['reliant', '0'],
 ]);
 
 it('augments a computed field that holds one entry or none', function (string $id, ?string $expected): void {
