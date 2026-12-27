@@ -121,6 +121,10 @@ function listValues(formatted) {
  * installs an `Alpine.effect` that recomputes on any source-field change.
  *
  * @param {HTMLElement} input
+ * @returns {(() => void) | undefined}
+ *   Stops the effect. It runs when the input has left the page, so a field a condition hides and
+ *   shows again is computed by the effect of its new input alone and the formula runs once per
+ *   change, not once for every input the page has made.
  */
 function initCalculation(input) {
 	const scopeEl = input.closest(SCOPE_CONTAINER_SELECTOR);
@@ -224,7 +228,12 @@ function initCalculation(input) {
 	input.addEventListener('input', markTouched);
 	input.addEventListener('focus', markTouched);
 
+	let stopped = false;
+
 	Alpine.effect(() => {
+		// A stopped effect reads nothing, so Alpine drops what it depended on and never runs it again.
+		if (stopped) return;
+
 		// Bail out while the user is actively editing this field. Reading
 		// the key registers a reactive dep so the effect re-runs when focus
 		// moves to a sibling field.
@@ -326,14 +335,21 @@ function initCalculation(input) {
 			}
 		}
 	});
+
+	return () => {
+		stopped = true;
+	};
 }
 
 /**
  * Public entry. Lifecycle (wait for Alpine, scan, idempotent flag, per-element
  * init) lives in `alpine-engine.js` and is shared with sibling engines. Safe to call from the site bundle's top level.
+ *
+ * @returns {() => void} Binds any matching element not yet bound. An element a condition shows later is bound
+ *   without it; a host that inserts elements some other way may call it.
  */
 export function registerCalculationEngine() {
-	registerAlpineEngine({
+	return registerAlpineEngine({
 		selector: CALCULATED_INPUT_SELECTOR,
 		boundAttr: 'calculationBound',
 		init: initCalculation,

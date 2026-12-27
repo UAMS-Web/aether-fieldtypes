@@ -55,6 +55,10 @@ function formatCurrency(amount) {
  * subtotal on every selection change (and once immediately).
  *
  * @param {HTMLElement} field
+ * @returns {() => void}
+ *   Tells the form to total again. It runs when the field has left the page, so a field a
+ *   condition hides stops counting at once. The element is already gone, so the total sums what
+ *   is left.
  */
 function initOptionField(field) {
 	const form = field.closest('form');
@@ -122,14 +126,21 @@ function initOptionField(field) {
 	// Seed the subtotal (and the Total pipeline) before any interaction.
 	recompute();
 	announceAmount(form, lineTotalText);
+
+	return () => {
+		form?.dispatchEvent(new CustomEvent('product:price-changed', { bubbles: true, detail: { removed: true } }));
+	};
 }
 
 /**
  * Public entry. Lifecycle (wait for Alpine, scan, idempotent flag, per-element
  * init) lives in the fieldtype add-on's `alpine.js` and is shared with sibling engines.
+ *
+ * @returns {() => void} Binds any matching element not yet bound. An element a condition shows later is bound
+ *   without it; a host that inserts elements some other way may call it.
  */
 export function registerOptionPricingEngine() {
-	registerAlpineEngine({
+	return registerAlpineEngine({
 		selector: OPTION_FIELD_SELECTOR,
 		boundAttr: 'optionPricingBound',
 		init: initOptionField,
