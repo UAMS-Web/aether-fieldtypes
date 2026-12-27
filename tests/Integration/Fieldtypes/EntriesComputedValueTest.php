@@ -159,7 +159,7 @@ it('DIAG antlers input', function (): void {
     $info = [
         'raw' => get_debug_type($raw),
         'val' => get_debug_type($val),
-        'get' => $query instanceof StatusQueryBuilder ? get_debug_type($query->get()).':'.count($query->get()) : 'n/a',
+        'get' => $query instanceof StatusQueryBuilder ? get_debug_type($query->get()).':'.mustBe(EntryCollection::class, $query->get(), 'the found entries')->count() : 'n/a',
         'first' => $query instanceof StatusQueryBuilder ? get_debug_type($query->first()) : 'n/a',
         'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
         'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
