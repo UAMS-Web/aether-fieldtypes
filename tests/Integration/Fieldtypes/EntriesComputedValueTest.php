@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
+use Statamic\Contracts\Query\Builder;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Antlers;
@@ -15,7 +16,6 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
-use Statamic\Query\Builder;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
 
@@ -140,7 +140,7 @@ it('lists the entries a computed field returns in a template', function (string 
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
 
-    $rendered = (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $entry->toAugmentedArray());
+    $rendered = (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', mustBeArray($entry->toAugmentedArray(), 'the augmented entry'));
 
     expect($rendered)->toBe($expected);
 })->with([
@@ -154,7 +154,7 @@ it('augments a computed field that holds one entry or none', function (string $i
 
     $flagship = $entry->augmentedValue('flagship')->value();
 
-    expect($flagship?->id())->toBe($expected);
+    expect($flagship === null ? null : mustBe(EntryItem::class, $flagship, 'the flagship entry')->id())->toBe($expected);
 })->with([
     'holding nothing' => ['enterprise', null],
     'holding an entry' => ['reliant', 'enterprise'],
@@ -169,10 +169,10 @@ it('augments stored ids as it always did', function (): void {
     $field = mustBe(Field::class, $blueprint->field('escorts'), 'the escorts field');
     $fieldtype = mustBe(Entries::class, $field->fieldtype(), 'the escorts fieldtype');
 
-    /** @var Builder $query */
-    $query = $fieldtype->augment(['reliant', 'enterprise']);
+    $query = mustBe(Builder::class, $fieldtype->augment(['reliant', 'enterprise']), 'the augmented query');
+    $found = mustBe(EntryCollection::class, $query->get(), 'the found entries');
 
-    expect($query->get()->map->id()->all())->toBe(['reliant', 'enterprise']);
+    expect($found->map->id()->all())->toBe(['reliant', 'enterprise']);
 });
 
 it('writes no computed field to the content file when the entry saves', function (): void {
