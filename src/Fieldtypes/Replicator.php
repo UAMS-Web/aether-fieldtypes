@@ -412,6 +412,7 @@ class Replicator extends BaseReplicator
         $input = HTMLDocument::createFromString((string) $html, LIBXML_NOERROR, 'UTF-8')->getElementById($id);
 
         // Equivalent: a tag name is never a numeric string, so a loose comparison with these three answers the same
+        // owner: @joshdaugherty, review: 2027-01-27
         // @pest-mutate-ignore: TrueToFalse
         return ! $input instanceof Element
             || ! \in_array($input->localName, ['input', 'select', 'textarea'], true)
