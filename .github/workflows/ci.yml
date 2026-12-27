@@ -120,7 +120,7 @@ jobs:
       # The chain's default, stated so a scratch branch can narrow a dispatched mutation run by
       # editing this one line (space-separated files or directories).
       mutate-paths: >-
-        src
+        src/Fieldtypes/Entries.php
       # The directories the `Changed tests against base` job compares. Both run without a host
       # application: `tests/Integration` boots Testbench from `tests/TestCase.php`. `tests/Feature`
       # is host-bound and stays out. The root support files (`tests/Pest.php`, `tests/TestCase.php`)

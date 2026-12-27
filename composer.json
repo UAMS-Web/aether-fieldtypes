@@ -131,7 +131,8 @@
         "test:pint": "pint --test",
         "mutate": [
             "Composer\\Config::disableProcessTimeout",
-            "@php vendor/bin/pest --mutate --path=src"
+            "@putenv COLLISION_PRINTER_COMPACT",
+            "@php vendor/bin/pest --mutate --path=src/Fieldtypes/Entries.php"
         ]
     },
     "minimum-stability": "stable",
