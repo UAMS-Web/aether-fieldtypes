@@ -461,11 +461,15 @@ class TermsSearchIndex extends Terms
      * This fallback mirrors the basic search behavior in Statamic\Fieldtypes\Terms,
      * using a LIKE query on the title field.
      *
+     * The query parameter is left untyped: a site that keeps its terms in the database
+     * passes the driver's builder class rather than the Stache's, and a parameter typed
+     * for the Stache's would stop with a TypeError there.
+     *
      * @param  TermQueryBuilder  $query  The term query to modify
      * @param  ?string  $search  The search term from the request
      */
     private function applyDefaultSearch(
-        TermQueryBuilder $query,
+        $query,
         ?string $search
     ): void {
         // Check if a search term is provided
