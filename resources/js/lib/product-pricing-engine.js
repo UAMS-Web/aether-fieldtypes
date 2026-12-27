@@ -30,6 +30,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for product-field wrappers emitted by `product.antlers.html`. */
 const PRODUCT_FIELD_SELECTOR = '[data-product-field]';
@@ -116,6 +117,7 @@ function initProductField(field) {
 
 	// Seed the subtotal (and the Total pipeline) before any interaction.
 	recompute();
+	announceAmount(form, lineTotalText);
 }
 
 /**

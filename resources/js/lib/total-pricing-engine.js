@@ -24,6 +24,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for total-field wrappers emitted by `total.antlers.html`. */
 const TOTAL_FIELD_SELECTOR = '[data-total-field]';
@@ -79,6 +80,7 @@ function initTotalField(field) {
 
 	// Seed the total from whatever line subtotals are already present.
 	recompute();
+	announceAmount(form, displayText);
 }
 
 /**

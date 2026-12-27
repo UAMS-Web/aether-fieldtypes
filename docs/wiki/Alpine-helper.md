@@ -176,7 +176,7 @@ The product, option and total fields cooperate through one event and one shared 
 | `registerOptionPricingEngine()` | `[data-option-field]` | `optionPricingBound` | the active price is the selected option's `data-price` (`select` mode) or the sum of checked `[data-option-input]` prices; writes to `[data-option-line-total-input]` and `[data-option-line-total-text]` |
 | `registerTotalPricingEngine()` | `[data-total-field]` | `totalPricingBound` | sums every `[data-product-line-total-input]` in the form and writes the result to `[data-total-display-text]` and `[data-total-input]` |
 
-An engine writes a visible amount only when it differs, because the partials make those paragraphs live regions and a rewrite can be read out again.
+An engine sets `aria-live="polite"` on the `[aria-atomic]` element around its visible amount at the first focus, press or click in the form, so changes are read out and the amounts written as the page loads are not. It writes an amount only when it differs, because a rewrite can be read out again.
 
 Product and option engines dispatch a bubbling `product:price-changed` `CustomEvent` on the parent `<form>` with `detail: { handle, lineTotal }`, once on init and on every change. The total engine listens for it on the form and also computes once on init, so the order in which the engines initialize does not matter. Displayed amounts are formatted as US dollars with the sign outside the symbol (`-$25.00`); the hidden inputs hold the plain number with two decimals. The `option` partial's line-total input carries both `data-option-line-total-input` and `data-product-line-total-input`, which is why totals sum products and options uniformly.
 

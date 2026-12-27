@@ -31,6 +31,7 @@
  */
 
 import { registerAlpineEngine } from './alpine-engine.js';
+import { announceAmount } from './live-amount.js';
 
 /** Selector for option-field wrappers emitted by `option.antlers.html`. */
 const OPTION_FIELD_SELECTOR = '[data-option-field]';
@@ -120,6 +121,7 @@ function initOptionField(field) {
 
 	// Seed the subtotal (and the Total pipeline) before any interaction.
 	recompute();
+	announceAmount(form, lineTotalText);
 }
 
 /**

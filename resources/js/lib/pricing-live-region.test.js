@@ -6,7 +6,7 @@ import { registerOptionPricingEngine } from './option-pricing-engine.js';
 import { registerProductPricingEngine } from './product-pricing-engine.js';
 import { registerTotalPricingEngine } from './total-pricing-engine.js';
 
-// The subtotals and the total are live regions, so a screen reader reads each write to their text.
+// The subtotals and the total become live regions, after which a screen reader reads each write to their text.
 // These tests count the writes.
 
 /** The recorders `record()` started, disconnected after each test. */
@@ -33,16 +33,16 @@ beforeEach(async () => {
 				<p data-product-single-price data-price="5"></p>
 				<input data-product-quantity value="1">
 				<input data-product-line-total-input>
-				<span data-product-line-total-text>0.00</span>
+				<p aria-atomic="true"><span data-product-line-total-text>0.00</span></p>
 			</div>
 			<div data-option-field data-option-mode="checkbox">
 				<input type="checkbox" data-option-input data-price="2" id="two">
 				<input type="checkbox" data-option-input data-price="0" id="free">
 				<input data-option-line-total-input data-product-line-total-input>
-				<span data-option-line-total-text>0.00</span>
+				<p aria-atomic="true"><span data-option-line-total-text>0.00</span></p>
 			</div>
 			<div data-total-field>
-				<span data-total-display-text>0.00</span>
+				<p aria-atomic="true"><span data-total-display-text>0.00</span></p>
 				<input data-total-input>
 			</div>
 		</form>`;
@@ -62,6 +62,32 @@ afterEach(() => {
 });
 
 describe('pricing live regions', () => {
+	const regions = () => Array.from(document.querySelectorAll('[aria-atomic]')).map((region) => region.getAttribute('aria-live'));
+
+	it('has written every amount before any of them is a live region', () => {
+		expect(document.querySelector('[data-product-line-total-text]').textContent).toBe('$5.00');
+		expect(document.querySelector('[data-option-line-total-text]').textContent).toBe('$0.00');
+		expect(document.querySelector('[data-total-display-text]').textContent).toBe('$5.00');
+		expect(regions()).toEqual([null, null, null]);
+	});
+
+	it('stays quiet through a change no visitor made', () => {
+		const quantity = document.querySelector('[data-product-quantity]');
+		quantity.value = '2';
+		quantity.dispatchEvent(new Event('input', { bubbles: true }));
+
+		expect(document.querySelector('[data-total-display-text]').textContent).toBe('$10.00');
+		expect(regions()).toEqual([null, null, null]);
+	});
+
+	it.each(['focusin', 'pointerdown', 'click'])('turns every region on at the first %s in the form, before anything changes', (type) => {
+		const total = record('[data-total-display-text]');
+		document.querySelector('[data-product-quantity]').dispatchEvent(new Event(type, { bubbles: true }));
+
+		expect(regions()).toEqual(['polite', 'polite', 'polite']);
+		expect(total()).toBe(0);
+	});
+
 	it('writes a changed product subtotal and total once, although typing fires two events', () => {
 		const subtotal = record('[data-product-line-total-text]');
 		const total = record('[data-total-display-text]');

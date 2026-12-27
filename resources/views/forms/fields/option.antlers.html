@@ -112,7 +112,8 @@
 		data-product-line-total-input
 	>
 
-	<p class="mt-2 small" data-option-line-total-display aria-live="polite" aria-atomic="true">
+	{{# `live-amount.js` makes this a live region once the visitor starts on the form. #}}
+	<p class="mt-2 small" data-option-line-total-display aria-atomic="true">
 		{{ trans key="Subtotal" }}: <span data-option-line-total-text>{{ (value.line_total ?? '0.00') | sanitize }}</span>
 	</p>
 </div>

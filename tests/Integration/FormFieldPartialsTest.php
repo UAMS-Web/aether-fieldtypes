@@ -377,10 +377,11 @@ it('links the error of an option field to each choice, and leaves naming the gro
     }
 })->with(['radio', 'checkbox']);
 
-it('announces a changed subtotal or total as a whole', function (string $partial, string $text): void {
-    // Expect the paragraph around the amount to be a polite live region
+it('leaves a subtotal or total to be made a live region by the page, and read as a whole', function (string $partial, string $text): void {
+    // Expect no live region in the markup, because the page writes each amount once as it loads
     expect(renderMedicinesPartial($partial, []))
-        ->toMatch('/<p [^>]*aria-live="polite" aria-atomic="true">[^<]*<span '.$text.'>/');
+        ->toMatch('/<p [^>]*aria-atomic="true">[^<]*<span '.$text.'>/')
+        ->not->toContain('aria-live');
 })->with([
     'option' => ['option', 'data-option-line-total-text'],
     'product' => ['product', 'data-product-line-total-text'],

@@ -184,7 +184,7 @@ These three partials cooperate through data attributes. The pricing engines (`re
 | `option` | `data-option-field`, `data-option-handle`, `data-option-mode` (`input_type`, default `select`) | `input_type` (`select`, `radio` or anything else for checkboxes), `option_choices` (each with `key`, `price`, `label`, `formatted_price`) | `select` mode: `<select name="<handle>[key]" data-option-select>`; `radio`: radios named `<handle>[key]` with `data-option-input`; otherwise checkboxes named `<handle>[keys][]` with `data-option-input`. Each choice carries `data-price`. Hidden `<handle>[line_total]` with both `data-option-line-total-input` and `data-product-line-total-input`, and a display paragraph with `data-option-line-total-display` and `data-option-line-total-text` |
 | `total` | `data-total-field`, `data-total-handle` | `prefix`, `value` | a paragraph with `data-total-display-text` (shows `value`, default `0.00`) and a hidden `<input name="<handle>" data-total-input>` |
 
-The subtotal and total paragraphs carry `aria-live="polite"` and `aria-atomic="true"`.
+The subtotal and total paragraphs carry `aria-atomic="true"`, and the engines make each a live region once the visitor starts on the form.
 
 The line-total hidden input in `option` carries the product hook on purpose, so a `total` field sums products and options in the same way. In the `product` and `option` partials, labels use `for="<id>-<key>"` (option) or `for="<id>-quantity"` (product), the quantity label uses the translation `Quantity`, and the subtotal text uses the translation `Subtotal`. Read-only quantity inputs are `readonly`; read-only selects, radios and checkboxes are `disabled`.
 
