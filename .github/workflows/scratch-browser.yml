@@ -1,7 +1,7 @@
 name: Scratch browser
 on:
   push:
-    branches: [scratch-371-browser]
+    branches: [scratch-371-control]
 permissions:
   contents: read
 jobs:

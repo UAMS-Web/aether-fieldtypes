@@ -50,9 +50,6 @@ function formatCurrency(amount) {
  * every `product:price-changed`.
  *
  * @param {HTMLElement} field
- * @returns {(() => void) | undefined}
- *   Removes the form listener. It runs when the field has left the page, so a field a condition
- *   shows again is totaled by its new element alone.
  */
 function initTotalField(field) {
 	const form = field.closest('form');
@@ -84,19 +81,14 @@ function initTotalField(field) {
 	// Seed the total from whatever line subtotals are already present.
 	recompute();
 	announceAmount(form, displayText);
-
-	return () => form.removeEventListener('product:price-changed', recompute);
 }
 
 /**
  * Public entry. Lifecycle (wait for Alpine, scan, idempotent flag, per-element
  * init) lives in the fieldtype add-on's `alpine.js` and is shared with sibling engines.
- *
- * @returns {() => void} Binds any matching element not yet bound. An element a condition shows later is bound
- *   without it; a host that inserts elements some other way may call it.
  */
 export function registerTotalPricingEngine() {
-	return registerAlpineEngine({
+	registerAlpineEngine({
 		selector: TOTAL_FIELD_SELECTOR,
 		boundAttr: 'totalPricingBound',
 		init: initTotalField,
