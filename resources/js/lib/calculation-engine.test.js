@@ -344,3 +344,102 @@ describe('calculation engine, list fields', () => {
 		expect(scope.pick).toEqual(['b', 'c', 'a']);
 	});
 });
+
+describe('calculation engine, a field that no longer holds its result', () => {
+	const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	it('fills again after a reset when the same values are entered', async () => {
+		const scope = await mount({ formula: 'Hi [who]', scope: { who: 'Ann' } });
+		expect(scope.out).toBe('Hi Ann');
+
+		scope.who = '';
+		scope.out = '';
+		await tick();
+		scope.who = 'Ann';
+		await tick();
+
+		expect(scope.out).toBe('Hi Ann');
+	});
+
+	it('writes the same result over a value something else set, once an input changes', async () => {
+		const scope = await mount({ formula: '[qty] * 0', type: 'math', scope: { qty: '3' } });
+		expect(scope.out).toBe('0');
+
+		scope.out = '99';
+		await tick();
+		expect(scope.out).toBe('99');
+
+		scope.qty = '4';
+		await tick();
+		expect(scope.out).toBe('0');
+	});
+
+	it('leaves a value something else set alone while no input changes', async () => {
+		const scope = await mount({ formula: '[qty] * 2', type: 'math', scope: { qty: '3' } });
+
+		scope.out = '99';
+		scope.unrelated = 'new key';
+		await tick();
+
+		expect(scope.out).toBe('99');
+	});
+
+	it('writes a two-way result again after the field was typed over', async () => {
+		document.body.innerHTML = `
+			<form x-data="calcForm">
+				<input name="who" x-model="who" data-calculation-type="math" data-calculation-decimals="0">
+				<input name="qty" x-model="qty" data-calculation-type="math" data-calculation-decimals="0">
+			</form>`;
+		const form = document.querySelector('form');
+		const [kilograms, pounds] = form.querySelectorAll('input');
+		kilograms.dataset.calculationFormula = '[qty] / 2';
+		pounds.dataset.calculationFormula = '[who] * 2';
+		Alpine.initTree(form);
+		registerCalculationEngine();
+		await tick();
+		const scope = Alpine.$data(form);
+
+		const type = async (input, value) => {
+			input.dispatchEvent(new Event('focus'));
+			input.value = value;
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			await tick();
+		};
+
+		await type(kilograms, '5');
+		expect(scope.qty).toBe('10');
+		await type(pounds, '22');
+		expect(scope.who).toBe('11');
+		await type(kilograms, '5');
+
+		expect(scope.qty).toBe('10');
+	});
+
+	it('keeps what a person typed when they leave the field with no input changed', async () => {
+		document.body.innerHTML = `
+			<form x-data="calcForm">
+				<input name="who" x-model="who">
+				<input name="qty" x-model="qty">
+				<input name="out" x-model="out" data-calculation-type="math" data-calculation-decimals="0">
+			</form>`;
+		const form = document.querySelector('form');
+		const out = form.querySelector('[name="out"]');
+		out.dataset.calculationFormula = '[qty] * 2';
+		Alpine.initTree(form);
+		const scope = Alpine.$data(form);
+		scope.qty = '3';
+		registerCalculationEngine();
+		await tick();
+		expect(scope.out).toBe('6');
+
+		out.dispatchEvent(new Event('focus'));
+		out.value = '99';
+		out.dispatchEvent(new Event('input', { bubbles: true }));
+		await tick();
+		// Focus moves to another field
+		scope._calc_last_touched = 'who';
+		await tick();
+
+		expect(scope.out).toBe('99');
+	});
+});
