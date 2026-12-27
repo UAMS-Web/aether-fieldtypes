@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerListField } from './list-field.js';
 
@@ -18,7 +18,34 @@ function makeList(items, max, min) {
 	let factory;
 	registerListField({ data: (_name, f) => { factory = f; } });
 
-	return factory(...[items, max, min].filter((a) => a !== undefined));
+	return Object.assign(factory(...[items, max, min].filter((a) => a !== undefined)), {
+		$root: document.createElement('div'),
+		$nextTick: (callback) => callback(),
+	});
+}
+
+/**
+ * Mount a list on a root that holds one input per row and an Add button, as the partial renders
+ * it. `$nextTick` redraws the rows first, the way Alpine's `x-for` has by the time it calls back.
+ *
+ * @param {Array<string>} items  Initial rows.
+ * @param {number} [min]  The `min_items` floor.
+ * @returns {{list: object, root: HTMLElement}}
+ */
+function mountList(items, min = 0) {
+	document.body.innerHTML = '<div data-list-id="form-pills" data-list-label="Mom\'s medicines"><p></p><button data-list-add>Add</button></div>';
+	const root = document.body.firstElementChild;
+	const list = makeList(items, 9, min);
+
+	const draw = () => {
+		root.querySelector('p').innerHTML = list.items.map(() => '<input data-list-input>').join('');
+	};
+	draw();
+
+	list.$root = root;
+	list.$nextTick = (callback) => { draw(); callback(); };
+
+	return { list, root };
 }
 
 describe('listField', () => {
@@ -68,5 +95,73 @@ describe('listField', () => {
 		const list = makeList(['a', 'b'], 2, 2);
 		expect(list.canAdd()).toBe(false);
 		expect(list.canRemove()).toBe(false);
+	});
+});
+
+describe('listField names', () => {
+	it('names each row with the field label and its row number', () => {
+		const { list } = mountList(['a', 'b']);
+
+		expect(list.rowName(0)).toBe("Mom's medicines 1");
+		expect(list.rowName(1)).toBe("Mom's medicines 2");
+	});
+
+	it('numbers the rows alone when the field has no label', () => {
+		expect(makeList(['a']).rowName(0)).toBe('1');
+	});
+
+	it('gives the first row alone the field id', () => {
+		const { list } = mountList(['a', 'b']);
+
+		expect(list.rowId(0)).toBe('form-pills');
+		expect(list.rowId(1)).toBeNull();
+	});
+});
+
+describe('listField focus after a removal', () => {
+	beforeEach(() => {
+		vi.stubGlobal('requestAnimationFrame', (callback) => callback());
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('moves to the row that took the place of the removed one', () => {
+		const { list, root } = mountList(['a', 'b', 'c']);
+		list.remove(1);
+
+		expect(document.activeElement).toBe(root.querySelectorAll('[data-list-input]')[1]);
+	});
+
+	it('moves to the new last row when the last one is removed', () => {
+		const { list, root } = mountList(['a', 'b', 'c']);
+		list.remove(2);
+
+		expect(document.activeElement).toBe(root.querySelectorAll('[data-list-input]')[1]);
+	});
+
+	it('moves to the Add button when no row is left', () => {
+		const { list, root } = mountList(['a']);
+		list.remove(0);
+
+		expect(document.activeElement).toBe(root.querySelector('[data-list-add]'));
+	});
+
+	it('leaves the focus alone when the floor refuses the removal', () => {
+		const { list } = mountList(['a'], 1);
+		list.remove(0);
+
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('finds the rows although the clicked button left the page with its own', () => {
+		// Alpine resolves `$root` from the clicked element, which a removal can detach
+		const { list, root } = mountList(['a', 'b']);
+		const draw = list.$nextTick;
+		list.$nextTick = (callback) => { list.$root = undefined; draw(callback); };
+		list.remove(1);
+
+		expect(document.activeElement).toBe(root.querySelector('[data-list-input]'));
 	});
 });

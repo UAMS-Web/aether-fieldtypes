@@ -75,12 +75,22 @@ it('keeps the typed fallback hidden until Alpine toggles it', function (): void 
     expect($out)->toContain('style="display: none;"');
 });
 
-it('marks the canvas invalid and wires aria-invalid when the field has an error', function (): void {
-    $out = renderSignatureField(['error' => 'The signature field is required.']);
+it('links the error to the drawing area and the typed name, never to the hidden input', function (): void {
+    $out = renderSignatureField(['error' => 'The signature field is required.', 'instructions' => 'Sign above']);
 
-    expect($out)->toContain('is-invalid');
-    expect($out)->toContain('aria-invalid="true"');
-    expect($out)->toContain('aria-describedby="form-signature-error"');
+    expect($out)->toContain('is-invalid')
+        ->toMatch('/<canvas[^>]*aria-describedby="form-signature-error"/')
+        ->toMatch('/<input[^>]*id="form-signature-typed"[^>]*aria-invalid="true" aria-describedby="form-signature-error"/')
+        ->not->toMatch('/<input\s+type="hidden"[^>]*aria-/')
+        ->and(substr_count($out, 'aria-describedby='))->toBe(2);
+});
+
+it('links the instructions to both signature controls when there is no error', function (): void {
+    $out = renderSignatureField(['instructions' => 'Sign above']);
+
+    expect(substr_count($out, 'aria-describedby="form-signature-instructions"'))->toBe(2)
+        ->and($out)->not->toContain('form-signature-error')
+        ->not->toContain('aria-invalid');
 });
 
 it('preserves a prior submission value for re-render after a validation error', function (): void {

@@ -69,7 +69,9 @@ function initTotalField(field) {
 		});
 		sum = Math.round(sum * 100) / 100;
 
-		if (displayText) displayText.textContent = formatCurrency(sum);
+		// Written only when it differs: the text is a live region, and a rewrite can be read again.
+		const text = formatCurrency(sum);
+		if (displayText && displayText.textContent !== text) displayText.textContent = text;
 		if (input) input.value = sum.toFixed(2);
 	};
 

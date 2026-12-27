@@ -264,3 +264,154 @@ function renderTextPartial(array $extra): string
         true,
     );
 }
+
+/**
+ * Render a public form partial for a "Mom's medicines" field.
+ *
+ * @param  string  $partial  The partial's file name, without `.antlers.html`
+ * @param  array<string, mixed>  $extra  Field config merged over the base field
+ */
+function renderMedicinesPartial(string $partial, array $extra): string
+{
+    return (string) Antlers::parse(
+        file_get_contents(__DIR__.'/../../resources/views/forms/fields/'.$partial.'.antlers.html') ?: '',
+        array_merge([
+            'handle' => 'pills',
+            'id' => 'form-pills',
+            'display' => "Mom's medicines",
+            'visibility' => 'visible',
+            'validate' => [],
+            'value' => null,
+        ], $extra),
+        true,
+    );
+}
+
+/**
+ * The opening tags in some markup that hold a given text.
+ *
+ * @return list<string>
+ */
+function tagsHolding(string $html, string $needle): array
+{
+    // A quoted attribute value may hold a `>`, so the values are matched whole
+    preg_match_all('/<[a-z](?:"[^"]*"|\'[^\']*\'|[^\'">])*>/', $html, $matches);
+
+    return array_values(array_filter($matches[0], fn (string $tag): bool => str_contains($tag, $needle)));
+}
+
+dataset('partials that turn red on an error', [
+    'address' => ['address', [], 2],
+    'date range' => ['date', ['mode' => 'range'], 2],
+    'date' => ['date', [], 1],
+    'integer' => ['integer', [], 1],
+    'list' => ['list', [], 1],
+    'name' => ['name', [], 2],
+    'option' => ['option', ['input_type' => 'select'], 1],
+    'partial_date' => ['partial_date', [], 3],
+    'product' => ['product', ['selection_type' => 'multiple'], 1],
+]);
+
+it('links the error to every input that turns red', function (string $partial, array $config, int $inputs): void {
+    // Render with an error and with instructions, which the error takes the place of
+    $html = renderMedicinesPartial($partial, [...$config, 'error' => 'Required.', 'instructions' => 'Help']);
+    $red = tagsHolding($html, 'is-invalid');
+
+    // Expect each red input, and nothing else, to name the error
+    expect($red)->toHaveCount($inputs)
+        ->and(substr_count($html, 'aria-describedby='))->toBe($inputs);
+
+    foreach ($red as $tag) {
+        expect($tag)->toContain('aria-invalid="true"')
+            ->toContain('aria-describedby="form-pills-error"');
+    }
+})->with('partials that turn red on an error');
+
+it('links the instructions, and no error, when there is none', function (string $partial, array $config, int $inputs): void {
+    // Render with instructions alone, then with neither
+    $html = renderMedicinesPartial($partial, [...$config, 'instructions' => 'Help']);
+    $bare = renderMedicinesPartial($partial, $config);
+
+    // Expect the instructions on the same inputs, and no trace of an error
+    expect(substr_count($html, 'aria-describedby="form-pills-instructions"'))->toBe($inputs)
+        ->and($html)->not->toContain('aria-invalid')
+        ->not->toContain('form-pills-error')
+        ->and($bare)->not->toContain('aria-describedby')
+        ->not->toContain('aria-invalid');
+})->with('partials that turn red on an error');
+
+it('gives the list rows what their names and the first one\'s id are built from', function (): void {
+    // Render a list whose label holds a quote
+    $html = renderMedicinesPartial('list', ['value' => ['a', 'b']]);
+    $root = tagsHolding($html, 'x-data=');
+    $row = tagsHolding($html, 'data-list-input');
+
+    // Expect the label and the id on the root, and the row to read its own from the component
+    expect($root)->toHaveCount(1)
+        ->and($root[0])->toContain('data-list-id="form-pills"')
+        ->toContain('data-list-label="Mom&#039;s medicines"')
+        ->and($row)->toHaveCount(1)
+        ->and($row[0])->toContain(':id="rowId(idx)"')
+        ->toContain(':aria-label="rowName(idx)"')
+        ->and(tagsHolding($html, 'data-list-add'))->toHaveCount(1);
+});
+
+it('names the group of an option field\'s choices, and links its error to each choice', function (string $mode, string $role): void {
+    // Render two choices with an error
+    $html = renderMedicinesPartial('option', [
+        'input_type' => $mode,
+        'option_choices' => [
+            ['key' => 'a', 'label' => 'A', 'price' => 1, 'formatted_price' => '$1.00'],
+            ['key' => 'b', 'label' => 'B', 'price' => 2, 'formatted_price' => '$2.00'],
+        ],
+        'error' => 'Required.',
+    ]);
+    $choices = tagsHolding($html, 'data-option-input');
+
+    // Expect one group named by the field's label, with both choices inside it
+    expect($html)->toMatch('/<div role="'.$role.'" aria-label="Mom&#039;s medicines">.*data-option-input.*data-option-input.*<\/div>/s')
+        ->and($choices)->toHaveCount(2);
+
+    foreach ($choices as $tag) {
+        expect($tag)->toContain('aria-invalid="true" aria-describedby="form-pills-error"');
+    }
+})->with([
+    'radio' => ['radio', 'radiogroup'],
+    'checkbox' => ['checkbox', 'group'],
+]);
+
+it('announces a changed subtotal or total as a whole', function (string $partial, string $text): void {
+    // Expect the paragraph around the amount to be a polite live region
+    expect(renderMedicinesPartial($partial, []))
+        ->toMatch('/<p [^>]*aria-live="polite" aria-atomic="true">[^<]*<span '.$text.'>/');
+})->with([
+    'option' => ['option', 'data-option-line-total-text'],
+    'product' => ['product', 'data-product-line-total-text'],
+    'total' => ['total', 'data-total-display-text'],
+]);
+
+it('names each replicator set\'s controls with the set\'s label and position', function (): void {
+    // Render two rows and a template of one set type
+    $set = ['type' => 'contact', 'display' => "Mom's contact", 'set_values' => '{}'];
+    $child = ['id' => 'form-child', 'field' => '<input id="form-child">', 'show_field' => 'true', 'instructions' => 'Help'];
+    $html = renderMedicinesPartial('replicator', [
+        'replicator_rows' => [
+            [...$set, 'index' => 0, 'enabled' => true, 'fields' => [$child]],
+            [...$set, 'index' => 1, 'enabled' => true, 'fields' => [$child]],
+        ],
+        'replicator_set_templates' => [[...$set, 'fields' => [$child]]],
+        'replicator_min_sets' => 0,
+        'replicator_index_token' => 'TOKEN',
+    ]);
+
+    // Expect a name of its own on each row's controls
+    foreach (['Remove', 'Enabled'] as $name) {
+        expect($html)->toContain('data-replicator-name="'.$name.'" aria-label="'.$name.' Mom&#039;s contact 1"')
+            ->toContain('data-replicator-name="'.$name.'" aria-label="'.$name.' Mom&#039;s contact 2"')
+            ->and(substr_count($html, 'data-replicator-name="'.$name.'"'))->toBe(3);
+    }
+
+    // Expect the label the engine names a set from, and the instructions id, on the template as well
+    expect(substr_count($html, 'data-replicator-set-label="Mom&#039;s contact"'))->toBe(3)
+        ->and(substr_count($html, 'id="form-child-instructions"'))->toBe(3);
+});

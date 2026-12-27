@@ -99,11 +99,38 @@ export function registerListField(Alpine) {
             }
         },
 
-        /** Remove the row at `idx`, respecting the floor. */
+        /** The id of the row at `idx`: the field's own on the first, so its `<label for>` has a target. */
+        rowId(idx) {
+            return idx === 0 ? this.$root.dataset.listId : null;
+        },
+
+        /** The accessible name of the row at `idx`: the field's label and the row number. */
+        rowName(idx) {
+            return `${this.$root.dataset.listLabel || ''} ${idx + 1}`.trim();
+        },
+
+        /**
+         * Remove the row at `idx`, respecting the floor, and keep the keyboard focus in the field:
+         * on the row that took its place, else on the last row, else on the Add button.
+         */
         remove(idx) {
-            if (this.canRemove()) {
-                this.items.splice(idx, 1);
+            if (!this.canRemove()) {
+                return;
             }
+
+            // Read now: the clicked button may leave the page with its row, and `$root` is
+            // resolved from it.
+            const root = this.$root;
+
+            this.items.splice(idx, 1);
+
+            // `x-show` reveals an element in an animation frame it requests before this one.
+            this.$nextTick(() => requestAnimationFrame(() => {
+                const rows = root.querySelectorAll('[data-list-input]');
+                const target = rows[Math.min(idx, rows.length - 1)] ?? root.querySelector('[data-list-add]');
+
+                target?.focus();
+            }));
         },
     }));
 }

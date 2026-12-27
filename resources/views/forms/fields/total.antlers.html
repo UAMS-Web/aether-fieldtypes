@@ -10,7 +10,7 @@
     totals authoritatively server-side, so the hidden value here is advisory.
     The `prefix` comes from Total::extraRenderableFieldData(). #}}
 <div data-total-field data-total-handle="{{ handle }}">
-	<p class="total-display mb-0 font-weight-bold">
+	<p class="total-display mb-0 font-weight-bold" aria-live="polite" aria-atomic="true">
 		{{ if prefix }}<span class="total-prefix">{{ prefix | sanitize }}</span> {{ /if }}
 		<span data-total-display-text>{{ (value ?? '0.00') | sanitize }}</span>
 	</p>

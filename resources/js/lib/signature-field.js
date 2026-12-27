@@ -159,12 +159,22 @@ export function registerSignatureField(Alpine) {
         useTypeMode() {
             this.mode = 'type';
             this.syncTyped();
+            this.focusWhenShown('typed');
         },
 
         // Switch back to canvas capture.
         useDrawMode() {
             this.mode = 'draw';
             this.captureDrawing();
+            this.focusWhenShown('canvas');
+        },
+
+        /**
+         * Focus a control of the mode just switched to, since the switch hides the button that
+         * was pressed. `x-show` reveals it in an animation frame it requests before this one.
+         */
+        focusWhenShown(ref) {
+            this.$nextTick(() => requestAnimationFrame(() => this.$refs[ref]?.focus()));
         },
 
         /**

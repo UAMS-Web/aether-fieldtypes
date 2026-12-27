@@ -41,6 +41,11 @@
 			{{# `visibility: read_only` — see README.md in this directory. <select readonly> is
 				invalid HTML; selects use `disabled` (value omitted from submission). #}}
 			{{ ( visibility == 'read_only' ) | attribute:disabled }}
+			{{ if error }}
+				aria-invalid="true" aria-describedby="{{ id }}-error"
+			{{ elseif instructions }}
+				aria-describedby="{{ id }}-instructions"
+			{{ /if }}
 		>
 			<option value="" data-price="0">{{ trans key="Please select..." }}</option>
 			{{ option_choices }}
@@ -52,39 +57,54 @@
 			{{ /option_choices }}
 		</select>
 	{{ elseif option_mode == 'radio' }}
-		{{ option_choices }}
-			<label for="{{ id }}-{{ key }}" class="d-block">
-				<input
-					type="radio"
-					id="{{ id }}-{{ key }}"
-					name="{{ handle }}[key]"
-					value="{{ key }}"
-					data-price="{{ price }}"
-					data-option-input
-					{{ if selected_key == key }}checked{{ /if }}
-					{{# `visibility: read_only` — see README.md in this directory. #}}
-					{{ ( visibility == 'read_only' ) | attribute:disabled }}
-				>
-				{{ label }} ({{ formatted_price }})
-			</label>
-		{{ /option_choices }}
+		<div role="radiogroup" aria-label="{{ display | sanitize }}">
+			{{ option_choices }}
+				<label for="{{ id }}-{{ key }}" class="d-block">
+					<input
+						type="radio"
+						id="{{ id }}-{{ key }}"
+						name="{{ handle }}[key]"
+						value="{{ key }}"
+						data-price="{{ price }}"
+						data-option-input
+						{{ if selected_key == key }}checked{{ /if }}
+						{{# `visibility: read_only` — see README.md in this directory. #}}
+						{{ ( visibility == 'read_only' ) | attribute:disabled }}
+						{{ if error }}
+							aria-invalid="true" aria-describedby="{{ id }}-error"
+						{{ elseif instructions }}
+							aria-describedby="{{ id }}-instructions"
+						{{ /if }}
+					>
+					{{ label }} ({{ formatted_price }})
+				</label>
+			{{ /option_choices }}
+		</div>
 	{{ else }}
-		{{ option_choices }}
-			<label for="{{ id }}-{{ key }}" class="d-block">
-				<input
-					type="checkbox"
-					id="{{ id }}-{{ key }}"
-					name="{{ handle }}[keys][]"
-					value="{{ key }}"
-					data-price="{{ price }}"
-					data-option-input
-					{{ if value.keys && ( value.keys | contains:key ) }}checked{{ /if }}
-					{{# `visibility: read_only` — see README.md in this directory. #}}
-					{{ ( visibility == 'read_only' ) | attribute:disabled }}
-				>
-				{{ label }} ({{ formatted_price }})
-			</label>
-		{{ /option_choices }}
+		{{# The group names the question; each label inside names only its own choice. #}}
+		<div role="group" aria-label="{{ display | sanitize }}">
+			{{ option_choices }}
+				<label for="{{ id }}-{{ key }}" class="d-block">
+					<input
+						type="checkbox"
+						id="{{ id }}-{{ key }}"
+						name="{{ handle }}[keys][]"
+						value="{{ key }}"
+						data-price="{{ price }}"
+						data-option-input
+						{{ if value.keys && ( value.keys | contains:key ) }}checked{{ /if }}
+						{{# `visibility: read_only` — see README.md in this directory. #}}
+						{{ ( visibility == 'read_only' ) | attribute:disabled }}
+						{{ if error }}
+							aria-invalid="true" aria-describedby="{{ id }}-error"
+						{{ elseif instructions }}
+							aria-describedby="{{ id }}-instructions"
+						{{ /if }}
+					>
+					{{ label }} ({{ formatted_price }})
+				</label>
+			{{ /option_choices }}
+		</div>
 	{{ /if }}
 
 	{{# Hidden line total maintained by option-pricing-engine.js; server recomputes.
@@ -97,7 +117,7 @@
 		data-product-line-total-input
 	>
 
-	<p class="mt-2 small" data-option-line-total-display>
+	<p class="mt-2 small" data-option-line-total-display aria-live="polite" aria-atomic="true">
 		{{ trans key="Subtotal" }}: <span data-option-line-total-text>{{ (value.line_total ?? '0.00') | sanitize }}</span>
 	</p>
 </div>

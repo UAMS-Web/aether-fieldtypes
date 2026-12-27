@@ -96,7 +96,9 @@ function initOptionField(field) {
 		const lineTotal = Math.round(activePrice() * 100) / 100;
 
 		if (lineTotalInput) lineTotalInput.value = lineTotal.toFixed(2);
-		if (lineTotalText) lineTotalText.textContent = formatCurrency(lineTotal);
+		// Written only when it differs: the text is a live region, and a rewrite can be read again.
+		const text = formatCurrency(lineTotal);
+		if (lineTotalText && lineTotalText.textContent !== text) lineTotalText.textContent = text;
 
 		if (form) {
 			form.dispatchEvent(

@@ -74,13 +74,13 @@ function buildDom(minSets) {
 					<button type="button" data-replicator-add-type="contact">Add Contact</button>
 				</div>
 				<template data-replicator-template="contact">
-					<div class="replicator-field__set" data-replicator-set>
+					<div class="replicator-field__set" data-replicator-set data-replicator-set-label="Contact">
 						<input type="hidden" name="referrals[REPLICATORSETINDEX][type]" value="contact">
 						<input type="hidden" name="referrals[REPLICATORSETINDEX][enabled]" value="0">
-						<input type="checkbox" name="referrals[REPLICATORSETINDEX][enabled]" value="1" checked>
+						<input type="checkbox" name="referrals[REPLICATORSETINDEX][enabled]" value="1" checked data-replicator-name="Enabled">
 						<input type="text" name="referrals[REPLICATORSETINDEX][name]"
 							id="default-form-referrals[REPLICATORSETINDEX][name]-field">
-						<button type="button" data-replicator-remove>Remove</button>
+						<button type="button" data-replicator-remove data-replicator-name="Remove">Remove</button>
 					</div>
 				</template>
 			</div>
@@ -263,7 +263,7 @@ function buildNestedDom() {
 					<button type="button" data-replicator-add-type="group">Add Group</button>
 				</div>
 				<template data-replicator-template="group">
-					<div class="replicator-field__set" data-replicator-set>
+					<div class="replicator-field__set" data-replicator-set data-replicator-set-label="Group">
 						<input type="hidden" name="groups[REPLICATORSETINDEX][type]" value="group">
 						<div class="replicator-field"
 							data-replicator-handle="groups[REPLICATORSETINDEX][members]"
@@ -274,14 +274,14 @@ function buildNestedDom() {
 								<button type="button" data-replicator-add-type="member">Add Member</button>
 							</div>
 							<template data-replicator-template="member">
-								<div class="replicator-field__set" data-replicator-set>
+								<div class="replicator-field__set" data-replicator-set data-replicator-set-label="Member">
 									<input type="hidden" name="groups[REPLICATORSETINDEX][members][REPLICATOR-NESTED-1-INDEX][type]" value="member">
 									<input type="text" name="groups[REPLICATORSETINDEX][members][REPLICATOR-NESTED-1-INDEX][guardian]">
-									<button type="button" data-replicator-remove>Remove</button>
+									<button type="button" data-replicator-remove data-replicator-name="Remove">Remove</button>
 								</div>
 							</template>
 						</div>
-						<button type="button" data-replicator-remove>Remove</button>
+						<button type="button" data-replicator-remove data-replicator-name="Remove">Remove</button>
 					</div>
 				</template>
 			</div>
@@ -585,5 +585,138 @@ describe('file inputs and nested keys after a reindex (#2874)', () => {
 		// Sliced by length, the handle gave `00][members]`, a key no rebuild matches.
 		expect(outer.nestedReplicators(set)).toEqual([]);
 		expect(Object.keys(outer.snapshotSets()[0].nested)).not.toContain('00][members]');
+	});
+});
+
+/** The accessible names of every Remove button in an element, nested ones included. */
+function removeNames(el) {
+	return Array.from(el.querySelectorAll('[data-replicator-remove]')).map((button) => button.getAttribute('aria-label'));
+}
+
+describe('set control names', () => {
+	beforeEach(() => {
+		initTreeCalls = [];
+		mountedComponents = new Map();
+		mountNestedOnInitTree = false;
+	});
+
+	it('names each checkbox and Remove button with the set label and position', () => {
+		const component = mount(2);
+
+		expect(removeNames(component.$el)).toEqual(['Remove Contact 1', 'Remove Contact 2']);
+		expect(component.$el.querySelector('input[type=checkbox]').getAttribute('aria-label')).toBe('Enabled Contact 1');
+	});
+
+	it('renumbers the names after a set is added and after one is removed', () => {
+		const component = mount(0);
+		component.addSet('contact');
+		component.addSet('contact');
+		component.addSet('contact');
+		expect(removeNames(component.$el)).toEqual(['Remove Contact 1', 'Remove Contact 2', 'Remove Contact 3']);
+
+		const third = component.setElements()[2];
+		component.removeSet({ target: component.setElements()[0].querySelector('[data-replicator-remove]') });
+
+		expect(removeNames(component.$el)).toEqual(['Remove Contact 1', 'Remove Contact 2']);
+		expect(removeNames(third)).toEqual(['Remove Contact 2']);
+	});
+
+	it('names a server-rendered set by its position, whatever the server printed', () => {
+		const el = buildDom(0);
+		el.querySelector('[data-replicator-sets]').innerHTML = `
+			<div data-replicator-set data-replicator-set-label="Contact">
+				<button type="button" data-replicator-remove data-replicator-name="Remove" aria-label="Remove Contact 3">Remove</button>
+			</div>`;
+		mountOn(el);
+
+		expect(removeNames(el)).toEqual(['Remove Contact 1']);
+	});
+
+	it('renumbers the server-rendered sets a restore leaves', () => {
+		const el = buildDom(0);
+		el.querySelector('[data-replicator-sets]').innerHTML = ['a', 'b'].map((id) => `
+			<div data-replicator-set data-replicator-set-label="Contact" id="${id}">
+				<button type="button" data-replicator-remove data-replicator-name="Remove">Remove</button>
+			</div>`).join('');
+		const component = mountOn(el);
+
+		component.removeDroppedSourceSets([{ source: '1', values: {}, nested: {} }]);
+
+		expect(removeNames(el)).toEqual(['Remove Contact 1']);
+		expect(component.setElements()[0].id).toBe('b');
+	});
+
+	it('adds the enclosing set to a nested name, and renumbers it when that set moves', () => {
+		mountNestedOnInitTree = true;
+		const outer = mountOn(buildNestedDom());
+		outer.addSet('group');
+		outer.addSet('group');
+		outer.$el.querySelectorAll('[data-replicator-handle]').forEach((root) => mountedComponents.get(root).addSet('member'));
+
+		expect(removeNames(outer.$el)).toEqual([
+			'Remove Member 1, Group 1',
+			'Remove Group 1',
+			'Remove Member 1, Group 2',
+			'Remove Group 2',
+		]);
+
+		outer.removeSet({ target: outer.setElements()[0].querySelector(':scope > [data-replicator-remove]') });
+
+		expect(removeNames(outer.$el)).toEqual(['Remove Member 1, Group 1', 'Remove Group 1']);
+	});
+});
+
+describe('focus after a set is removed', () => {
+	beforeEach(() => {
+		initTreeCalls = [];
+		mountedComponents = new Map();
+	});
+
+	/** Remove the set at a position the way a click on its Remove button does. */
+	function removeAt(component, position) {
+		const button = component.setElements()[position].querySelector('[data-replicator-remove]');
+		button.focus();
+		button.click();
+	}
+
+	/** A set's first visible control, the one the focus moves to. */
+	function firstControl(component, position) {
+		return component.setElements()[position].querySelector('input[type=checkbox]');
+	}
+
+	it('moves to the set that took the place of the removed one', () => {
+		const component = mount(0);
+		component.addSet('contact');
+		component.addSet('contact');
+		component.addSet('contact');
+		removeAt(component, 1);
+
+		expect(setCount(component)).toBe(2);
+		expect(document.activeElement).toBe(firstControl(component, 1));
+	});
+
+	it('moves to the new last set when the last one is removed', () => {
+		const component = mount(0);
+		component.addSet('contact');
+		component.addSet('contact');
+		removeAt(component, 1);
+
+		expect(document.activeElement).toBe(firstControl(component, 0));
+	});
+
+	it('moves to the Add button when no set is left', () => {
+		const component = mount(0);
+		component.addSet('contact');
+		removeAt(component, 0);
+
+		expect(document.activeElement).toBe(component.$el.querySelector('[data-replicator-add-type]'));
+	});
+
+	it('stays on the button when the floor refuses the removal', () => {
+		const component = mount(1);
+		const button = component.setElements()[0].querySelector('[data-replicator-remove]');
+		removeAt(component, 0);
+
+		expect(document.activeElement).toBe(button);
 	});
 });

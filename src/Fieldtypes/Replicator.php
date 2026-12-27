@@ -347,6 +347,7 @@ class Replicator extends BaseReplicator
 
                 return [
                     'type' => $type,
+                    'display' => self::setDisplay($setsConfig->get($type), $type),
                     'enabled' => $this->normalizeEnabled($row['enabled'] ?? true),
                     'index' => $index,
                     'fields' => $renderSet($setFields->addValues($row), $index),
@@ -365,14 +366,13 @@ class Replicator extends BaseReplicator
             ->map(function (mixed $set, int|string $key) use ($renderSet, $indexToken): array {
                 // A numeric set handle comes back as an integer array key
                 $type = (string) $key;
-                $display = \is_array($set) && \is_scalar($set['display'] ?? null) ? (string) $set['display'] : Str::studly($type);
 
                 // Seeded before rendering, for the same handle-rewrite reason as the rows above.
                 $setValues = self::setValuesJson($this->fields($type), []);
 
                 return [
                     'type' => $type,
-                    'display' => $display,
+                    'display' => self::setDisplay($set, $type),
                     'fields' => $renderSet($this->fields($type), $indexToken),
                     'set_values' => $setValues,
                 ];
@@ -385,6 +385,18 @@ class Replicator extends BaseReplicator
         $data['replicator_index_token'] = $indexToken;
 
         return $data;
+    }
+
+    /**
+     * A set type's label: its configured `display`, or its handle in studly case.
+     *
+     * @param  mixed  $set  The set type's config.
+     * @param  string  $type  The set type's handle.
+     * @return string The label, as plain text.
+     */
+    private static function setDisplay(mixed $set, string $type): string
+    {
+        return \is_array($set) && \is_scalar($set['display'] ?? null) ? (string) $set['display'] : Str::studly($type);
     }
 
     /**

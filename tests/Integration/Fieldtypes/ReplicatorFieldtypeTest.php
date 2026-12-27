@@ -272,12 +272,36 @@ it('renders each configured set type as a template and drops unknown-type rows',
     $rows = $data['replicator_rows'];
     expect($rows[0]['type'])->toBe('contact');
 
+    // A row carries its set type's label, which names the row's controls
+    expect($rows[0]['display'])->toBe('Contact');
+
     // One template per configured set type, keyed on the placeholder index.
     expect($data['replicator_set_templates'])->toHaveCount(1);
     /** @var array<int, array<string, mixed>> $templates */
     $templates = $data['replicator_set_templates'];
     expect($templates[0]['type'])->toBe('contact');
     expect($data['replicator_index_token'])->toBe(Replicator::INDEX_TOKEN);
+});
+
+it('labels a row and a template from the set handle when the set has no label', function (): void {
+    $field = new Field('people', [
+        'type' => 'replicator',
+        'sets' => ['main' => ['sets' => ['next_of_kin' => ['fields' => [
+            ['handle' => 'name', 'field' => ['type' => 'text']],
+        ]]]]],
+    ]);
+    $field->setValue([['type' => 'next_of_kin', 'enabled' => '1']]);
+
+    /** @var Replicator $fieldtype */
+    $fieldtype = (new Replicator)->setField($field);
+    $data = replicatorRenderable($fieldtype);
+
+    /** @var array<int, array<string, mixed>> $rows */
+    $rows = $data['replicator_rows'];
+    /** @var array<int, array<string, mixed>> $templates */
+    $templates = $data['replicator_set_templates'];
+    expect($rows[0]['display'])->toBe('NextOfKin')
+        ->and($templates[0]['display'])->toBe('NextOfKin');
 });
 
 it('seeds a multi-valued choice subfield as an empty list in each set scope (#2687)', function (): void {
