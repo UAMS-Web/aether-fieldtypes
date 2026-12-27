@@ -54,7 +54,7 @@ Where a partial supports calculation, `calculation_query == true` adds `data-cal
 
 An override has to print these too, or the field stops working with a screen reader.
 
-- **The name.** The form prints `<label for="<id>">` for every field, so the first visible input carries `id="<id>"`. A partial with several inputs gives each one a name of its own: a `<label>`, or an `aria-label` that starts with the field's `display`. A set of radios or checkboxes sits in a `role="radiogroup"` or `role="group"` element whose `aria-label` is `display`. Pass `display` through `sanitize` inside an attribute.
+- **The name.** The form prints `<label for="<id>">` for a field with one input, so that input carries `id="<id>"`. A partial with several inputs gives each one a name of its own, in a `<label>` or an `aria-label`. The question they answer names the group, and the markup around the field prints that, so the partial does not repeat it.
 - **The error.** Every input that gets `is-invalid` also gets `aria-invalid="true"` and `aria-describedby="<id>-error"`. Without an error it gets `aria-describedby="<id>-instructions"` when `instructions` is set, and neither attribute otherwise. The form prints the elements with those ids. A hidden input never carries them, because nobody can focus it.
 
 ## Single-input partials
@@ -165,6 +165,7 @@ Renders repeatable sets. The outer element is `<div class="replicator-field" x-d
 - Each field shows its `display` label (with a `<sup aria-label="Required">*</sup>` when required), the rendered `field`, an `instructions` paragraph with `id="<id>-instructions"`, and an error paragraph with `id="<id>-error"` (existing sets only).
 - A `data-replicator-add` area holds one `data-replicator-add-type="<type>"` button per `replicator_set_templates` entry.
 - Each set carries its label in `data-replicator-set-label`, and its checkbox and Remove button carry their own word in `data-replicator-name`. The component joins them with the set's position into an `aria-label` such as `Remove Contact 2`.
+- A field in a set gets `<label for="<id>">` when an input a visitor can reach carries that id. Any other field (radios, checkboxes, an address, a list) is a `role="group"` named by its question through `aria-labelledby="<id>-label"`. The fieldtype reads this from the field's rendered markup and passes it to the partial as `is_group`.
 - Each template is also emitted as `<template data-replicator-template="<type>">`, whose names use the `replicator_index_token` placeholder that the Alpine component replaces with a new index.
 
 Behavior is in [Alpine-helper.md](Alpine-helper.md#replicatorfield).
@@ -183,7 +184,7 @@ These three partials cooperate through data attributes. The pricing engines (`re
 | `option` | `data-option-field`, `data-option-handle`, `data-option-mode` (`input_type`, default `select`) | `input_type` (`select`, `radio` or anything else for checkboxes), `option_choices` (each with `key`, `price`, `label`, `formatted_price`) | `select` mode: `<select name="<handle>[key]" data-option-select>`; `radio`: radios named `<handle>[key]` with `data-option-input`; otherwise checkboxes named `<handle>[keys][]` with `data-option-input`. Each choice carries `data-price`. Hidden `<handle>[line_total]` with both `data-option-line-total-input` and `data-product-line-total-input`, and a display paragraph with `data-option-line-total-display` and `data-option-line-total-text` |
 | `total` | `data-total-field`, `data-total-handle` | `prefix`, `value` | a paragraph with `data-total-display-text` (shows `value`, default `0.00`) and a hidden `<input name="<handle>" data-total-input>` |
 
-In `option`, the radios sit in a `role="radiogroup"` and the checkboxes in a `role="group"`, each with the field's `display` as its `aria-label`. The subtotal and total paragraphs carry `aria-live="polite"` and `aria-atomic="true"`.
+The subtotal and total paragraphs carry `aria-live="polite"` and `aria-atomic="true"`.
 
 The line-total hidden input in `option` carries the product hook on purpose, so a `total` field sums products and options in the same way. In the `product` and `option` partials, labels use `for="<id>-<key>"` (option) or `for="<id>-quantity"` (product), the quantity label uses the translation `Quantity`, and the subtotal text uses the translation `Subtotal`. Read-only quantity inputs are `readonly`; read-only selects, radios and checkboxes are `disabled`.
 

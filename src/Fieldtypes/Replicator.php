@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Fieldtypes\Fieldtypes;
 
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Contracts\Forms\Form as FormContract;
@@ -304,7 +306,9 @@ class Replicator extends BaseReplicator
                         $child->setForm($form);
                     }
 
-                    return $recursiveCallback($child);
+                    $rendered = $recursiveCallback($child);
+
+                    return [...$rendered, 'is_group' => self::isGroup($rendered)];
                 })
                 ->filter()
                 ->values()
@@ -385,6 +389,31 @@ class Replicator extends BaseReplicator
         $data['replicator_index_token'] = $indexToken;
 
         return $data;
+    }
+
+    /**
+     * Whether a rendered child field is a group of inputs, so that no `<label for>` can name it.
+     *
+     * Read from the field's own markup, so a field of any add-on is told apart: it is a group unless
+     * an input a visitor can reach carries the field's id. An input that Alpine creates, as in a list,
+     * does not count, because its id is not in the markup.
+     *
+     * @param  array<string, mixed>  $data  The child's renderable data.
+     */
+    private static function isGroup(array $data): bool
+    {
+        $id = $data['id'] ?? null;
+        $html = $data['field'] ?? null;
+
+        if (! \is_string($id) || ! $html instanceof \Stringable) {
+            return false;
+        }
+
+        $input = HTMLDocument::createFromString((string) $html, LIBXML_NOERROR, 'UTF-8')->getElementById($id);
+
+        return ! $input instanceof Element
+            || ! \in_array($input->localName, ['input', 'select', 'textarea'], true)
+            || $input->getAttribute('type') === 'hidden';
     }
 
     /**

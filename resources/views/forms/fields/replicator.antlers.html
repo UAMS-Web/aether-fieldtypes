@@ -16,7 +16,10 @@
 
 	A set's checkbox and Remove button are named with the set's label and position ("Remove
 	Contact 2"). The engine rebuilds those names from `data-replicator-name` and
-	`data-replicator-set-label` whenever a set is added or removed. #}}
+	`data-replicator-set-label` whenever a set is added or removed.
+
+	A field with no input of its own id (radios, an address, a list) is a group named by its question,
+	which `is_group` says. Its `<label>` has no `for`, so it looks the same and points at nothing. #}}
 <div
 	class="replicator-field"
 	x-data="replicatorField()"
@@ -37,9 +40,9 @@
 				<div class="replicator-field__fields">
 					{{ fields }}
 						<template x-if="{{ show_field }}">
-							<div class="replicator-field__field">
+							<div class="replicator-field__field"{{ if is_group && display }} role="group" aria-labelledby="{{ id }}-label"{{ /if }}>
 								{{ if display }}
-									<label for="{{ id }}">{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
+									<label {{ if is_group }}id="{{ id }}-label"{{ else }}for="{{ id }}"{{ /if }}>{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
 								{{ /if }}
 								{{ field }}
 								{{ if instructions }}<p class="replicator-field__instructions" id="{{ id }}-instructions">{{ instructions }}</p>{{ /if }}
@@ -77,9 +80,9 @@
 				<div class="replicator-field__fields">
 					{{ fields }}
 						<template x-if="{{ show_field }}">
-							<div class="replicator-field__field">
+							<div class="replicator-field__field"{{ if is_group && display }} role="group" aria-labelledby="{{ id }}-label"{{ /if }}>
 								{{ if display }}
-									<label for="{{ id }}">{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
+									<label {{ if is_group }}id="{{ id }}-label"{{ else }}for="{{ id }}"{{ /if }}>{{ display }}{{ if validate | contains:required }} <sup aria-label="{{ trans:Required }}">*</sup>{{ /if }}</label>
 								{{ /if }}
 								{{ field }}
 								{{ if instructions }}<p class="replicator-field__instructions" id="{{ id }}-instructions">{{ instructions }}</p>{{ /if }}

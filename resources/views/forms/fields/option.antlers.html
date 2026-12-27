@@ -57,54 +57,49 @@
 			{{ /option_choices }}
 		</select>
 	{{ elseif option_mode == 'radio' }}
-		<div role="radiogroup" aria-label="{{ display | sanitize }}">
-			{{ option_choices }}
-				<label for="{{ id }}-{{ key }}" class="d-block">
-					<input
-						type="radio"
-						id="{{ id }}-{{ key }}"
-						name="{{ handle }}[key]"
-						value="{{ key }}"
-						data-price="{{ price }}"
-						data-option-input
-						{{ if selected_key == key }}checked{{ /if }}
-						{{# `visibility: read_only` — see README.md in this directory. #}}
-						{{ ( visibility == 'read_only' ) | attribute:disabled }}
-						{{ if error }}
-							aria-invalid="true" aria-describedby="{{ id }}-error"
-						{{ elseif instructions }}
-							aria-describedby="{{ id }}-instructions"
-						{{ /if }}
-					>
-					{{ label }} ({{ formatted_price }})
-				</label>
-			{{ /option_choices }}
-		</div>
+		{{ option_choices }}
+			<label for="{{ id }}-{{ key }}" class="d-block">
+				<input
+					type="radio"
+					id="{{ id }}-{{ key }}"
+					name="{{ handle }}[key]"
+					value="{{ key }}"
+					data-price="{{ price }}"
+					data-option-input
+					{{ if selected_key == key }}checked{{ /if }}
+					{{# `visibility: read_only` — see README.md in this directory. #}}
+					{{ ( visibility == 'read_only' ) | attribute:disabled }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
+				>
+				{{ label }} ({{ formatted_price }})
+			</label>
+		{{ /option_choices }}
 	{{ else }}
-		{{# The group names the question; each label inside names only its own choice. #}}
-		<div role="group" aria-label="{{ display | sanitize }}">
-			{{ option_choices }}
-				<label for="{{ id }}-{{ key }}" class="d-block">
-					<input
-						type="checkbox"
-						id="{{ id }}-{{ key }}"
-						name="{{ handle }}[keys][]"
-						value="{{ key }}"
-						data-price="{{ price }}"
-						data-option-input
-						{{ if value.keys && ( value.keys | contains:key ) }}checked{{ /if }}
-						{{# `visibility: read_only` — see README.md in this directory. #}}
-						{{ ( visibility == 'read_only' ) | attribute:disabled }}
-						{{ if error }}
-							aria-invalid="true" aria-describedby="{{ id }}-error"
-						{{ elseif instructions }}
-							aria-describedby="{{ id }}-instructions"
-						{{ /if }}
-					>
-					{{ label }} ({{ formatted_price }})
-				</label>
-			{{ /option_choices }}
-		</div>
+		{{ option_choices }}
+			<label for="{{ id }}-{{ key }}" class="d-block">
+				<input
+					type="checkbox"
+					id="{{ id }}-{{ key }}"
+					name="{{ handle }}[keys][]"
+					value="{{ key }}"
+					data-price="{{ price }}"
+					data-option-input
+					{{ if value.keys && ( value.keys | contains:key ) }}checked{{ /if }}
+					{{# `visibility: read_only` — see README.md in this directory. #}}
+					{{ ( visibility == 'read_only' ) | attribute:disabled }}
+					{{ if error }}
+						aria-invalid="true" aria-describedby="{{ id }}-error"
+					{{ elseif instructions }}
+						aria-describedby="{{ id }}-instructions"
+					{{ /if }}
+				>
+				{{ label }} ({{ formatted_price }})
+			</label>
+		{{ /option_choices }}
 	{{ /if }}
 
 	{{# Hidden line total maintained by option-pricing-engine.js; server recomputes.

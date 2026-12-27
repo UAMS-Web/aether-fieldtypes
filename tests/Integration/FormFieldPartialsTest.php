@@ -356,7 +356,7 @@ it('gives the list rows what their names and the first one\'s id are built from'
         ->and(tagsHolding($html, 'data-list-add'))->toHaveCount(1);
 });
 
-it('names the group of an option field\'s choices, and links its error to each choice', function (string $mode, string $role): void {
+it('links the error of an option field to each choice, and leaves naming the group to the form', function (string $mode): void {
     // Render two choices with an error
     $html = renderMedicinesPartial('option', [
         'input_type' => $mode,
@@ -368,17 +368,14 @@ it('names the group of an option field\'s choices, and links its error to each c
     ]);
     $choices = tagsHolding($html, 'data-option-input');
 
-    // Expect one group named by the field's label, with both choices inside it
-    expect($html)->toMatch('/<div role="'.$role.'" aria-label="Mom&#039;s medicines">.*data-option-input.*data-option-input.*<\/div>/s')
-        ->and($choices)->toHaveCount(2);
+    // Expect the link on both, and no group, which would be read a second time
+    expect($choices)->toHaveCount(2)
+        ->and($html)->not->toContain('role=');
 
     foreach ($choices as $tag) {
         expect($tag)->toContain('aria-invalid="true" aria-describedby="form-pills-error"');
     }
-})->with([
-    'radio' => ['radio', 'radiogroup'],
-    'checkbox' => ['checkbox', 'group'],
-]);
+})->with(['radio', 'checkbox']);
 
 it('announces a changed subtotal or total as a whole', function (string $partial, string $text): void {
     // Expect the paragraph around the amount to be a polite live region
@@ -415,3 +412,20 @@ it('names each replicator set\'s controls with the set\'s label and position', f
     expect(substr_count($html, 'data-replicator-set-label="Mom&#039;s contact"'))->toBe(3)
         ->and(substr_count($html, 'id="form-child-instructions"'))->toBe(3);
 });
+
+it('names a replicator field that has no input of its own id as a group', function (bool $isGroup): void {
+    // Render one field in a row and in a template
+    $child = ['id' => 'form-child', 'field' => '<i></i>', 'show_field' => 'true', 'display' => 'Address', 'is_group' => $isGroup];
+    $set = ['type' => 'contact', 'display' => 'Contact', 'set_values' => '{}', 'fields' => [$child]];
+    $html = renderMedicinesPartial('replicator', [
+        'replicator_rows' => [[...$set, 'index' => 0, 'enabled' => true]],
+        'replicator_set_templates' => [$set],
+        'replicator_min_sets' => 0,
+        'replicator_index_token' => 'TOKEN',
+    ]);
+
+    // Expect the group and its name in both places, or the plain label in both
+    expect(substr_count($html, 'role="group" aria-labelledby="form-child-label"'))->toBe($isGroup ? 2 : 0)
+        ->and(substr_count($html, '<label id="form-child-label">Address'))->toBe($isGroup ? 2 : 0)
+        ->and(substr_count($html, '<label for="form-child">Address'))->toBe($isGroup ? 0 : 2);
+})->with(['a group' => true, 'one input' => false]);

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Facades\Form;
@@ -303,6 +304,31 @@ it('labels a row and a template from the set handle when the set has no label', 
     expect($rows[0]['display'])->toBe('NextOfKin')
         ->and($templates[0]['display'])->toBe('NextOfKin');
 });
+
+it('tells a field with an input of its own id from a group, by its markup', function (?string $markup, bool $expected): void {
+    $data = replicatorFieldtypeWithValue([['type' => 'contact', 'enabled' => '1']])
+        ->preProcessTagRenderable([], fn (Field $child): array => [
+            'id' => 'form-name',
+            ...($markup === null ? [] : ['field' => new HtmlString($markup)]),
+        ]);
+
+    // The row's field and the blank template's field are told apart alike
+    foreach (['replicator_rows', 'replicator_set_templates'] as $key) {
+        /** @var array<int, array{fields: array<int, array<string, mixed>>}> $sets */
+        $sets = $data[$key];
+        expect($sets[0]['fields'][0]['is_group'])->toBe($expected);
+    }
+})->with([
+    'an input' => ['<div><input type="text" id="form-name"></div>', false],
+    'an input with no type' => ['<input id="form-name">', false],
+    'a select list' => ['<select id="form-name"></select>', false],
+    'a text area' => ['<textarea id="form-name"></textarea>', false],
+    'radios with longer ids' => ['<input type="radio" id="form-name-a"><input type="radio" id="form-name-b">', true],
+    'a hidden input' => ['<input type="hidden" id="form-name"><canvas></canvas>', true],
+    'another element' => ['<div id="form-name"><input id="form-name-first"></div>', true],
+    'an input Alpine creates' => ['<template x-for="a in b"><input id="form-name"></template>', true],
+    'no markup' => [null, false],
+]);
 
 it('seeds a multi-valued choice subfield as an empty list in each set scope (#2687)', function (): void {
     $field = new Field('people', [
