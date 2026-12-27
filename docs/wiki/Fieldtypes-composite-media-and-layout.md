@@ -152,7 +152,7 @@ map:
 - `<handle>.lat`: `nullable`, `required_with:<handle>.lng`, and the `Latitude` rule (range `-90.0` to `90.0`).
 - `<handle>.lng`: `nullable`, `required_with:<handle>.lat`, and the `Longitude` rule (range `-180.0` to `180.0`).
 
-A half-coordinate is therefore rejected. See [Validation rules](Validation-rules.md).
+A half-coordinate is therefore rejected. Inside a grid, replicator or Bard set the pairing reads the row's own `lat` and `lng`, never a field of the same handle on the entry, so an empty row stays valid when the entry has a point of its own. See [Validation rules](Validation-rules.md).
 
 ## QuantitativeValue
 
