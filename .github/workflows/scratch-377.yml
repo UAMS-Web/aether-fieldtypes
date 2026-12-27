@@ -1,0 +1,33 @@
+name: Scratch build and control
+on:
+  push:
+    branches: [scratch-377]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm install -g npm@^11.10.0
+      - run: npm ci
+      - name: Commit a fresh build
+        run: |
+          npm run build
+          git config user.name scratch
+          git config user.email scratch@users.noreply.github.com
+          git add -A resources/dist
+          git commit -qm "scratch: build"
+          git push -q origin HEAD:scratch-377
+      - name: Control, PHP fix removed
+        run: |
+          git fetch -q --depth=1 origin main
+          git checkout FETCH_HEAD -- src/Fieldtypes/QuantitativeValue.php
+          ! vendor/bin/pest tests/Integration/Fieldtypes/QuantitativeValueFieldtypeTest.php > control.log 2>&1
+          tail -30 control.log
+          grep -E "Tests:.*failed" control.log
