@@ -150,19 +150,17 @@ it('lists the entries a computed field returns in a template', function (string 
 ]);
 
 it('DIAG antlers input', function (): void {
-    $toArray = 'toAugmentedArray';
-    $get = 'get';
-    $first = 'first';
+    /** @var EntryItem $entry */
     $entry = Entry::find('enterprise');
-    $aug = mustBeArray($entry->{$toArray}(), 'the augmented entry');
+    $aug = mustBeArray($entry->toAugmentedArray(), 'the augmented entry');
     $raw = $aug['escorts'];
     $val = $raw instanceof Value ? $raw->value() : $raw;
-    $isBuilder = is_object($val) && method_exists($val, 'get');
+    $query = $val instanceof StatusQueryBuilder ? $val : null;
     $info = [
         'raw' => get_debug_type($raw),
         'val' => get_debug_type($val),
-        'get' => $isBuilder ? get_debug_type($val->{$get}()).':'.count((array) $val->{$get}()) : 'n/a',
-        'first' => $isBuilder ? get_debug_type($val->{$first}()) : 'n/a',
+        'get' => $query instanceof StatusQueryBuilder ? get_debug_type($query->get()).':'.count($query->get()) : 'n/a',
+        'first' => $query instanceof StatusQueryBuilder ? get_debug_type($query->first()) : 'n/a',
         'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
         'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
         'collection' => (string) Antlers::parse('{{ collection:vessels }}{{ title }};{{ /collection:vessels }}', []),
