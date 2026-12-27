@@ -1,0 +1,24 @@
+name: Scratch vitest
+on:
+  push:
+    branches: [scratch-375]
+permissions:
+  contents: read
+jobs:
+  vitest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm install -g npm@^11.10.0
+      - run: npm ci
+      - run: npm run test:scripts
+      - name: Control, engine as before
+        run: |
+          git fetch -q --depth=1 origin 371-bind-engines-to-late-fields
+          git checkout FETCH_HEAD -- resources/js/lib/calculation-engine.js
+          ! npx vitest run resources/js/lib/calculation-engine.test.js 2>&1 | tee control.log | tail -25
+          grep -E "Tests +[0-9]+ failed" control.log
