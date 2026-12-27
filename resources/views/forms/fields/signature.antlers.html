@@ -8,6 +8,24 @@
 	the typed name (a plain string Signature::process() also accepts). A hidden
 	input cannot carry HTML5 `required`, so an empty required signature is caught
 	server-side by the form's `required` rule (Signature::process() nulls empties). #}}
+{{# `visibility: read_only` (UAMS-Web/aether-fieldtypes#369): the value is shown and nothing can change it. No
+	canvas, no Clear, no typed name and no Alpine component, so the hidden input posts the stored value as it
+	was. A drawn signature is shown as its image, a typed one as its text. #}}
+{{ if visibility == 'read_only' }}
+	<div class="signature-field signature-field--read-only">
+		{{ if value | starts_with:'data:image/' }}
+			<img class="signature-field__image" src="{{ value | sanitize }}" alt="{{ trans key='Signature' }}">
+		{{ elseif value }}
+			<p class="signature-field__typed">{{ value | sanitize }}</p>
+		{{ /if }}
+		<input
+			type="hidden"
+			id="{{ id }}"
+			name="{{ handle }}"
+			value="{{ value | sanitize }}"
+		>
+	</div>
+{{ else }}
 <div
 	class="signature-field"
 	x-data="signatureField()"
@@ -86,3 +104,4 @@
 		:value="value"
 	>
 </div>
+{{ /if }}
