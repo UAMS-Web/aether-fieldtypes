@@ -149,29 +149,6 @@ it('lists the entries a computed field returns in a template', function (string 
     'holding nothing' => ['reliant', ''],
 ]);
 
-it('DIAG antlers input', function (): void {
-    /** @var EntryItem $entry */
-    $entry = Entry::find('enterprise');
-    $aug = mustBeArray($entry->toAugmentedArray(), 'the augmented entry');
-    $raw = $aug['escorts'];
-    $val = $raw instanceof Value ? $raw->value() : $raw;
-    $query = $val instanceof StatusQueryBuilder ? $val : null;
-    $info = [
-        'raw' => get_debug_type($raw),
-        'val' => get_debug_type($val),
-        'get' => $query instanceof StatusQueryBuilder ? get_debug_type($query->get()).':'.mustBe(EntryCollection::class, $query->get(), 'the found entries')->count() : 'n/a',
-        'first' => $query instanceof StatusQueryBuilder ? get_debug_type($query->first()) : 'n/a',
-        'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
-        'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
-        'collection' => (string) Antlers::parse('{{ collection:vessels }}{{ title }};{{ /collection:vessels }}', []),
-        'version' => json_encode(config('statamic.antlers.version')),
-        'array' => (string) Antlers::parse('{{ rows }}{{ title }};{{ /rows }}', ['rows' => [['title' => 'A'], ['title' => 'B']]]),
-        'single' => (string) Antlers::parse('{{ escorts }}[{{ id }}]{{ /escorts }}', $aug),
-        'count' => (string) Antlers::parse('{{ escorts | count }}', $aug),
-    ];
-    expect(json_encode($info))->toBe('diag');
-});
-
 it('augments a computed field that holds one entry or none', function (string $id, ?string $expected): void {
     /** @var EntryItem $entry */
     $entry = Entry::find($id);
