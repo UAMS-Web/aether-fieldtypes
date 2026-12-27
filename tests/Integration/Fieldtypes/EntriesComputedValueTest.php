@@ -79,8 +79,8 @@ function readOrFail(Closure $read): mixed
 {
     try {
         return $read();
-    } catch (Throwable $e) {
-        test()->fail($e::class.': '.$e->getMessage());
+    } catch (Throwable $throwable) {
+        test()->fail($throwable::class.': '.$throwable->getMessage());
     }
 }
 
