@@ -25,9 +25,45 @@ function fakeDocument(readyState, { ids = ['a'], root = 'none' } = {}) {
 			addEventListener: (name, handler) => {
 				listeners[name] = handler;
 			},
+			documentElement: {},
 		},
 	};
 }
+
+/**
+ * Stand in for the browser's `MutationObserver`: it records what the engine observes and lets a test
+ * deliver mutation records, as the browser does after a change to the page.
+ *
+ * @returns {{ observed: Array<{ target: object, options: object }>, deliver: (records: object[]) => void }}
+ */
+function fakeMutationObserver() {
+	const observed = [];
+	let callback = null;
+
+	vi.stubGlobal(
+		'MutationObserver',
+		class {
+			constructor(handler) {
+				callback = handler;
+			}
+
+			observe(target, options) {
+				observed.push({ target, options });
+			}
+		},
+	);
+
+	return { observed, deliver: (records) => callback(records) };
+}
+
+/** A mutation record that inserted the given nodes. */
+const inserted = (...nodes) => ({ addedNodes: nodes, removedNodes: [] });
+
+/** A mutation record that removed the given nodes. */
+const removed = (...nodes) => ({ addedNodes: [], removedNodes: nodes });
+
+/** An inserted element that matches the engine's selector. */
+const matchingNode = () => ({ nodeType: 1, matches: () => true, querySelector: () => null });
 
 describe('registerAlpineEngine', () => {
 	beforeEach(() => {
@@ -171,22 +207,143 @@ describe('registerAlpineEngine', () => {
 	});
 
 	describe('elements inserted after Alpine started', () => {
-		it('are not bound on their own and are bound by bind()', () => {
-			const { elements, document } = fakeDocument('complete', { ids: ['a'], root: 'started' });
-			vi.stubGlobal('document', document);
+		/**
+		 * Register an engine on a page where Alpine has started and the watcher is a fake.
+		 *
+		 * @param {object} [options]
+		 * @param {Function} [init]
+		 */
+		function register(options = {}, init = vi.fn()) {
+			const observer = fakeMutationObserver();
+			const fake = fakeDocument('complete', { ids: ['a'], root: 'started', ...options });
+			vi.stubGlobal('document', fake.document);
 			vi.stubGlobal('window', { Alpine: { version: '3.0.0' } });
-			const init = vi.fn();
-
 			const bind = registerAlpineEngine({ selector: '[data-x]', boundAttr: 'xBound', init });
+
+			return { ...fake, init, bind, observer };
+		}
+
+		it('are bound as soon as they are inserted', () => {
+			const { elements, init, observer } = register();
 			expect(init).toHaveBeenCalledTimes(1);
 
-			// A later insert: nothing observes the DOM, so nothing happens until the host asks
 			elements.push({ id: 'late', dataset: {} });
-			expect(init).toHaveBeenCalledTimes(1);
+			observer.deliver([inserted(matchingNode())]);
 
-			bind();
 			expect(init).toHaveBeenCalledTimes(2);
 			expect(init.mock.calls[1][0].id).toBe('late');
+		});
+
+		it('are bound by bind() as well, once', () => {
+			const { elements, init, bind } = register();
+
+			elements.push({ id: 'late', dataset: {} });
+			bind();
+			bind();
+
+			expect(init).toHaveBeenCalledTimes(2);
+		});
+
+		it('watch the whole page, for insertions and removals only', () => {
+			const { document, observer } = register();
+
+			expect(observer.observed).toEqual([
+				{ target: document.documentElement, options: { childList: true, subtree: true } },
+			]);
+		});
+
+		it('are not watched for before Alpine has started', () => {
+			const observer = fakeMutationObserver();
+			const { listeners, document } = fakeDocument('loading');
+			vi.stubGlobal('document', document);
+			vi.stubGlobal('window', {});
+
+			registerAlpineEngine({ selector: '[data-x]', boundAttr: 'xBound', init: vi.fn() });
+			expect(observer.observed).toEqual([]);
+
+			listeners['alpine:initialized']();
+			expect(observer.observed).toHaveLength(1);
+		});
+
+		it('are left alone when the insertion holds nothing the engine binds', () => {
+			const { elements, init, observer } = register();
+			elements.push({ id: 'late', dataset: {} });
+
+			// Text, and an element that neither matches nor holds a match, such as an engine's own display text
+			observer.deliver([
+				inserted({ nodeType: 3 }),
+				inserted({ nodeType: 1, matches: () => false, querySelector: () => null }),
+				removed(matchingNode()),
+			]);
+
+			expect(init).toHaveBeenCalledTimes(1);
+		});
+
+		it('are bound when the inserted node holds a matching element', () => {
+			const { elements, init, observer } = register();
+			elements.push({ id: 'late', dataset: {} });
+
+			observer.deliver([inserted({ nodeType: 1, matches: () => false, querySelector: () => ({}) })]);
+
+			expect(init).toHaveBeenCalledTimes(2);
+		});
+
+		it('are not retried by the watcher when init threw, only by bind()', () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			let failing = true;
+			const init = vi.fn(() => {
+				if (failing) throw new Error('boom');
+			});
+			const { init: bound, bind, observer } = register({}, init);
+			expect(bound).toHaveBeenCalledTimes(1);
+
+			observer.deliver([inserted(matchingNode())]);
+			expect(bound).toHaveBeenCalledTimes(1);
+
+			failing = false;
+			bind();
+			expect(bound).toHaveBeenCalledTimes(2);
+		});
+	});
+
+	describe('an element that has left the page', () => {
+		it('has its cleanup run once, and is bound again when it returns', () => {
+			const cleanup = vi.fn();
+			const init = vi.fn(() => cleanup);
+			const observer = fakeMutationObserver();
+			const { el, document } = fakeDocument('complete', { root: 'started' });
+			el.isConnected = true;
+			vi.stubGlobal('document', document);
+			vi.stubGlobal('window', { Alpine: { version: '3.0.0' } });
+			registerAlpineEngine({ selector: '[data-x]', boundAttr: 'xBound', init });
+			expect(init).toHaveBeenCalledTimes(1);
+
+			// Still on the page: a move inside the document removes and inserts it, and it stays bound
+			observer.deliver([removed(el), inserted(matchingNode())]);
+			expect(cleanup).not.toHaveBeenCalled();
+
+			el.isConnected = false;
+			observer.deliver([removed(el)]);
+			observer.deliver([removed(el)]);
+			expect(cleanup).toHaveBeenCalledTimes(1);
+			expect(el.dataset.xBound).toBeUndefined();
+
+			el.isConnected = true;
+			observer.deliver([inserted(matchingNode())]);
+			expect(init).toHaveBeenCalledTimes(2);
+		});
+
+		it('needs no cleanup from an init that returns nothing', () => {
+			const observer = fakeMutationObserver();
+			const { el, document } = fakeDocument('complete', { root: 'started' });
+			el.isConnected = false;
+			vi.stubGlobal('document', document);
+			vi.stubGlobal('window', { Alpine: { version: '3.0.0' } });
+			registerAlpineEngine({ selector: '[data-x]', boundAttr: 'xBound', init: vi.fn() });
+
+			observer.deliver([removed(el)]);
+
+			expect(el.dataset.xBound).toBe('1');
 		});
 	});
 });

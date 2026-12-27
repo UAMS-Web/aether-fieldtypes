@@ -157,3 +157,38 @@ it('narrows the query with exactly the types the handles encode', function (mixe
     'a type after the bare prefix' => [['assets_by_file_type_', 'assets_by_file_type_image'], [['mime_type', 'like', 'image/%']]],
     'one handle as a string' => ['assets_by_file_type_video', [['mime_type', 'like', 'video/%']]],
 ]);
+
+it('narrows a query whose group is not the Stache asset builder', function (): void {
+    // A site that keeps its assets in the database hands the closure its own builder class, never the
+    // Stache's. The group here is an object of neither class, so a closure typed for the Stache's fails.
+    $group = new class
+    {
+        /** @var list<array<int, mixed>> */
+        public array $calls = [];
+
+        /**
+         * @param  array<int, mixed>  $arguments
+         */
+        public function __call(string $method, array $arguments): static
+        {
+            $this->calls[] = [$method, ...$arguments];
+
+            return $this;
+        }
+    };
+
+    /** @var QueryBuilder&MockInterface $query */
+    $query = Mockery::mock(QueryBuilder::class);
+    $query->shouldReceive('where')->andReturnUsing(function (Closure $narrow) use ($group, $query): QueryBuilder {
+        $narrow($group);
+
+        return $query;
+    });
+
+    (new AssetsByFileType)->apply($query, ['queryScopes' => ['assets_by_file_type_image', 'assets_by_file_type_application_pdf']]);
+
+    expect($group->calls)->toBe([
+        ['orWhere', 'mime_type', 'like', 'image/%'],
+        ['orWhereIn', 'mime_type', ['application/pdf']],
+    ]);
+});
