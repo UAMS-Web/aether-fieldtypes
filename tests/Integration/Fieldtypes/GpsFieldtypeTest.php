@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Validator;
 use Statamic\Facades\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Gps;
 use UAMSWeb\Aether\Fieldtypes\Rules\Latitude;
 use UAMSWeb\Aether\Fieldtypes\Rules\Longitude;
@@ -341,7 +342,7 @@ it('trims legacy coordinate strings before splitting', function (): void {
 /**
  * Validate data against a blueprint holding a top-level `map` point and a nested container of `map` points.
  *
- * @param  array<string, mixed>  $nested  Field config of the container, selected by its own type
+ * @param  array<mixed>  $nested  Field config of the container, selected by its own type
  * @param  array<string, mixed>  $data  Submitted values keyed by handle
  * @return array<string, array<int, string>> Validation error messages keyed by dotted attribute
  */
@@ -352,8 +353,14 @@ function gpsNestedErrors(string $containerType, array $nested, array $data): arr
         'rows' => array_merge(['type' => $containerType], $nested),
     ]);
 
+    /** @var Fields $fields */
+    $fields = $blueprint->fields()->addValues($data);
+
+    /** @var Statamic\Fields\Validator $validator */
+    $validator = $fields->validator();
+
     /** @var array<string, mixed> $rules */
-    $rules = $blueprint->fields()->addValues($data)->validator()->rules();
+    $rules = $validator->rules();
 
     /** @var array<string, array<int, string>> $errors */
     $errors = Validator::make($data, $rules)->errors()->toArray();
