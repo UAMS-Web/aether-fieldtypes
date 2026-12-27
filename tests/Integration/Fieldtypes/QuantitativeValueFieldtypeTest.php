@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Assert;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\QuantitativeValue;
@@ -826,6 +827,9 @@ it('shapes a submitted value for validation', function (array $config, mixed $va
     expect(quantitativeValueFieldtype($typedConfig)->preProcessValidatable($value))->toBe($validatable);
 })->with([
     'a flat number unchanged' => [['major_components' => ['value'], 'number_single_storage' => 'flat'], 'x', 'x'],
+    'a flat number taken from the object the control sends' => [['major_components' => ['value'], 'number_single_storage' => 'flat'], ['value' => 3], 3],
+    'a flat minimum taken from its own component' => [['major_components' => ['min'], 'number_single_storage' => 'flat'], ['min' => 2, 'value' => 9], 2],
+    'a flat number absent from the object' => [['major_components' => ['value'], 'number_single_storage' => 'flat'], [], null],
     'a nested number from a non-array' => [['major_components' => ['value', 'min']], 'x', ['value' => null, 'min' => null]],
     'a nested number with unit metadata' => [['major_components' => ['value'], 'unit_code_enabled' => true, 'unit_text_enabled' => true], ['value' => 1, 'unit_text' => 't', 'extra' => 'dropped'], ['value' => 1, 'unit_code' => null, 'unit_text' => 't']],
     'a nested number with a unit code' => [['major_components' => ['value'], 'unit_code_enabled' => true], ['unit_code' => 'ANN'], ['value' => null, 'unit_code' => 'ANN']],
@@ -894,3 +898,23 @@ it('resolves every quantitative value string the class and its component read fr
     $names = \is_array($lines) ? array_keys($lines) : [];
     expect(array_filter($names, static fn (int|string $key): bool => \is_string($key) && str_starts_with($key, 'quantitative_value.')))->toHaveCount(64);
 });
+
+it('validates and stores what the control sends for a flat number', function (string $numberMode, string $rule, mixed $sent, bool $passes, mixed $stored): void {
+    $fieldtype = quantitativeValueFieldtype([
+        'major_components' => ['value'],
+        'number_single_storage' => 'flat',
+        'number_mode' => $numberMode,
+    ]);
+
+    $validator = Validator::make(
+        ['qty' => $fieldtype->preProcessValidatable($sent)],
+        ['qty' => ['required', $rule]],
+    );
+
+    expect($validator->passes())->toBe($passes)
+        ->and($fieldtype->process($sent))->toBe($stored);
+})->with([
+    'a whole number' => ['integer', 'integer', ['value' => 3], true, 3],
+    'a decimal' => ['float', 'numeric', ['value' => 1.05], true, 1.05],
+    'nothing' => ['integer', 'integer', [], false, []],
+]);
