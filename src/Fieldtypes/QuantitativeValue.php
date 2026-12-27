@@ -779,8 +779,14 @@ class QuantitativeValue extends Fieldtype
         $config = $this->field()?->config() ?? [];
         $c = QuantitativeValueConfig::from($config);
 
+        // Flat storage puts its rule on the field itself, so give the rule the one number and not the
+        // object the control sends around it.
         if ($c->storesNumberAsFlatScalar()) {
-            return $value;
+            if (! \is_array($value)) {
+                return $value;
+            }
+
+            return $value[$c->majors[0] ?? QuantitativeValueConfig::MAJOR_VALUE] ?? null;
         }
 
         if ($c->isNumberMode()) {

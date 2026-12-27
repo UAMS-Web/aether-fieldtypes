@@ -156,6 +156,7 @@
 import { FieldtypeMixin as Fieldtype } from '@statamic/cms';
 import { Field, Input, Label, ErrorMessage, publishContextKey } from '@statamic/cms/ui';
 import GroupFieldtypeShell from './partials/GroupFieldtypeShell.vue';
+import { typedNumber } from './typed-number.js';
 
 export default {
 	mixins: [Fieldtype],
@@ -372,11 +373,8 @@ export default {
 			const next = { ...(this.value && typeof this.value === 'object' ? this.value : {}) };
 			if (raw === '' || raw === null || raw === undefined) {
 				delete next[major];
-			} else if (this.isFloat) {
-				const n = parseFloat(String(raw));
-				next[major] = Number.isNaN(n) ? raw : n;
 			} else {
-				next[major] = parseInt(String(raw), 10);
+				next[major] = typedNumber(raw, this.isFloat);
 			}
 			this.update(next);
 		},
@@ -409,7 +407,7 @@ export default {
 			if (raw === '' || raw === null || raw === undefined) {
 				delete block[unit];
 			} else {
-				block[unit] = parseInt(String(raw), 10);
+				block[unit] = typedNumber(raw, false);
 			}
 			root[major] = block;
 			this.update(root);
