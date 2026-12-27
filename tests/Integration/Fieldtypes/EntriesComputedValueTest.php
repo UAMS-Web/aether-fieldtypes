@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Entries\EntryCollection;
+use Statamic\Facades\Antlers;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
@@ -14,6 +15,7 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
+use Statamic\Query\Builder;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
 
@@ -23,6 +25,9 @@ use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Entries;
  * used to reach `findEntry()` as an array key and fail the whole page, empty or
  * not. The blueprint declares the fields, unlike a fixture without them, which
  * never reaches this path.
+ *
+ * The front end reads the same field through `augment()`, which wrapped the collection as one list item and
+ * failed in `array_flip()` (UAMS-Web/aether-fieldtypes#364).
  *
  * @command vendor/bin/pest tests/Integration/Fieldtypes/EntriesComputedValueTest.php
  */
@@ -79,7 +84,9 @@ beforeEach(function (): void {
     CollectionFacade::computed('vessels', 'escorts', fn (EntryItem $entry): EntryCollection => EntryCollection::make(
         $entry->id() === 'enterprise' ? [Entry::find('reliant')] : []
     ));
-    CollectionFacade::computed('vessels', 'flagship', fn (): EntryCollection => EntryCollection::make());
+    CollectionFacade::computed('vessels', 'flagship', fn (EntryItem $entry): EntryCollection => EntryCollection::make(
+        $entry->id() === 'reliant' ? [Entry::find('enterprise')] : []
+    ));
 
     // Statamic memoizes a collection's computed callbacks in Blink on first read, and Blink outlives a test, so
     // drop what an earlier test memoized before this one's callbacks are read
@@ -128,6 +135,45 @@ it('keeps stored ids and an empty value as they were', function (mixed $stored, 
     'one id' => ['reliant', ['reliant']],
     'nothing' => [null, []],
 ]);
+
+it('lists the entries a computed field returns in a template', function (string $id, string $expected): void {
+    /** @var EntryItem $entry */
+    $entry = Entry::find($id);
+
+    $rendered = (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $entry->toAugmentedArray());
+
+    expect($rendered)->toBe($expected);
+})->with([
+    'holding an entry' => ['enterprise', 'Reliant;'],
+    'holding nothing' => ['reliant', ''],
+]);
+
+it('augments a computed field that holds one entry or none', function (string $id, ?string $expected): void {
+    /** @var EntryItem $entry */
+    $entry = Entry::find($id);
+
+    $flagship = $entry->augmentedValue('flagship')->value();
+
+    expect($flagship?->id())->toBe($expected);
+})->with([
+    'holding nothing' => ['enterprise', null],
+    'holding an entry' => ['reliant', 'enterprise'],
+]);
+
+it('augments stored ids as it always did', function (): void {
+    /** @var EntryItem $enterprise */
+    $enterprise = Entry::find('enterprise');
+
+    /** @var BlueprintItem $blueprint */
+    $blueprint = $enterprise->blueprint();
+    $field = mustBe(Field::class, $blueprint->field('escorts'), 'the escorts field');
+    $fieldtype = mustBe(Entries::class, $field->fieldtype(), 'the escorts fieldtype');
+
+    /** @var Builder $query */
+    $query = $fieldtype->augment(['reliant', 'enterprise']);
+
+    expect($query->get()->map->id()->all())->toBe(['reliant', 'enterprise']);
+});
 
 it('writes no computed field to the content file when the entry saves', function (): void {
     $url = mustBeString(cp_route('collections.entries.update', ['vessels', 'enterprise']), 'the update URL');
