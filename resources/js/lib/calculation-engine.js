@@ -116,6 +116,27 @@ function listValues(formatted) {
 }
 
 /**
+ * Whether the field's value in the form scope is what the formula's result would write.
+ * Read from the raw data object, so calling this inside an effect adds no dependency.
+ *
+ * @param {HTMLElement} scopeEl
+ * @param {string} handle
+ * @param {string} formatted
+ * @param {boolean} isList
+ * @returns {boolean}
+ */
+function holds(scopeEl, handle, formatted, isList) {
+	const owner = Alpine.closestDataStack(scopeEl).find((data) => Object.prototype.hasOwnProperty.call(data, handle));
+	if (!owner) return false;
+
+	const current = Alpine.raw(owner)[handle];
+
+	if (!isList) return String(current ?? '') === String(formatted);
+
+	return JSON.stringify(Array.from(current ?? [])) === JSON.stringify(listValues(formatted));
+}
+
+/**
  * Wire up one calculated input. Reads the formula / type / decimals from
  * `data-*` attributes on the element, finds the form's Alpine scope, and
  * installs an `Alpine.effect` that recomputes on any source-field change.
@@ -169,6 +190,13 @@ function initCalculation(input) {
 	// `weight_imperial` and clobber whatever sync just wrote, making
 	// it impossible to change `weight_kg` from a peer calculator).
 	let lastWritten = '';
+
+	// The values last seen in the formula's inputs, or null while one is missing.
+	// They are followed while this field (or its group) is being edited too, so
+	// that tabbing away with nothing else changed keeps what was typed. A change
+	// to them is what lets the engine write a result it wrote before, over a value
+	// something else put in the field since.
+	let lastInputs = null;
 
 	// Bracket (legacy `[handle]`) is the default when the attribute is
 	// absent, so existing public Statamic forms that haven't opted in stay
@@ -228,26 +256,11 @@ function initCalculation(input) {
 	input.addEventListener('input', markTouched);
 	input.addEventListener('focus', markTouched);
 
-	let stopped = false;
-
-	Alpine.effect(() => {
-		// A stopped effect reads nothing, so Alpine drops what it depended on and never runs it again.
-		if (stopped) return;
-
-		// Bail out while the user is actively editing this field. Reading
-		// the key registers a reactive dep so the effect re-runs when focus
-		// moves to a sibling field.
-		if (formScope[LAST_TOUCHED_KEY] === handle) return;
-
-		// Bail when an explicit group is set on this effect and matches the
-		// group of the currently-touched field — the user just typed into a
-		// sibling of this paired group, so recomputing here would clobber
-		// the user-entered value via a rounded round-trip. Variables with
-		// no group never bail on this branch (the `group &&` short-circuit
-		// makes ungrouped behavior identical to the prior un-paired
-		// engine).
-		if (group && formScope[LAST_TOUCHED_GROUP_KEY] === group) return;
-
+	/**
+	 * The current values of everything the formula reads, from the form scope and
+	 * the URL. Called inside the effect, so each read is a dependency of it.
+	 */
+	const readInputs = () => {
 		// Read each referenced field explicitly. That is what makes the values
 		// readable at all: `Alpine.$data` returns a merged proxy that answers
 		// no property-descriptor query, so `{ ...formScope }`,
@@ -273,6 +286,40 @@ function initCalculation(input) {
 			context[name] = scopeKeys.has(name) ? value : undefined;
 		}
 
+		const urlParameters = urlParameterNames.length > 0 ? Calc.getUrlParameters() : {};
+
+		return { context, urlParameters };
+	};
+	const snapshot = ({ context, urlParameters }) => JSON.stringify([context, urlParameters]);
+
+	let stopped = false;
+
+	Alpine.effect(() => {
+		// A stopped effect reads nothing, so Alpine drops what it depended on and never runs it again.
+		if (stopped) return;
+
+		// Bail out while the user is actively editing this field. Reading
+		// the key registers a reactive dep so the effect re-runs when focus
+		// moves to a sibling field.
+		if (formScope[LAST_TOUCHED_KEY] === handle) {
+			lastInputs = snapshot(readInputs());
+			return;
+		}
+
+		// Bail when an explicit group is set on this effect and matches the
+		// group of the currently-touched field — the user just typed into a
+		// sibling of this paired group, so recomputing here would clobber
+		// the user-entered value via a rounded round-trip. Variables with
+		// no group never bail on this branch (the `group &&` short-circuit
+		// makes ungrouped behavior identical to the prior un-paired
+		// engine).
+		if (group && formScope[LAST_TOUCHED_GROUP_KEY] === group) {
+			lastInputs = snapshot(readInputs());
+			return;
+		}
+
+		const { context, urlParameters } = readInputs();
+
 		// Don't compute (and write a misleading "0.000" or partial result)
 		// until every source field has a value. A partial set of inputs
 		// yields garbage — e.g. on Feeding Calculator, having only
@@ -294,11 +341,11 @@ function initCalculation(input) {
 		// a field reference against the form scope, a `[get_param:name]`
 		// against the URL (UAMS-Web/uams-statamic-archive#2884, UAMS-Web/uams-statamic-archive#2913).
 		const hasValue = (v) => v !== undefined && v !== null && v !== '';
-		const urlParameters = urlParameterNames.length > 0 ? Calc.getUrlParameters() : {};
 		const allRefsHaveValue =
 			fieldNames.every((name) => hasValue(context[name])) &&
 			urlParameterNames.every((name) => hasValue(urlParameters[name]));
 		if (!allRefsHaveValue) {
+			lastInputs = null;
 			if (isPrimary && lastWritten !== '') {
 				lastWritten = '';
 				formScope[handle] = isList ? [] : '';
@@ -318,7 +365,15 @@ function initCalculation(input) {
 		// any external write to its scope key (cross-calc sync, reset
 		// engine) and immediately recompute the value back from its refs,
 		// clobbering whatever was just written.
-		if (lastWritten !== formatted) {
+		// A result the engine wrote before is written again only when the inputs
+		// have changed and the field no longer holds it, after a reset or an edit.
+		// The field is read without registering a dependency, so a value another
+		// calculator or a person sets does not by itself make this effect write.
+		const inputs = snapshot({ context, urlParameters });
+		const stale = inputs !== lastInputs && !holds(scopeEl, handle, formatted, isList);
+		lastInputs = inputs;
+
+		if (lastWritten !== formatted || stale) {
 			lastWritten = formatted;
 			// A list field binds an array: its boxes or options are checked by
 			// value, so the text result is written as the values it names.
