@@ -164,6 +164,10 @@ it('DIAG antlers input', function (): void {
         'pair' => (string) Antlers::parse('{{ escorts }}{{ title }};{{ /escorts }}', $aug),
         'limit' => (string) Antlers::parse('{{ escorts limit="5" }}{{ title }};{{ /escorts }}', $aug),
         'collection' => (string) Antlers::parse('{{ collection:vessels }}{{ title }};{{ /collection:vessels }}', []),
+        'version' => json_encode(config('statamic.antlers.version')),
+        'array' => (string) Antlers::parse('{{ rows }}{{ title }};{{ /rows }}', ['rows' => [['title' => 'A'], ['title' => 'B']]]),
+        'single' => (string) Antlers::parse('{{ escorts }}[{{ id }}]{{ /escorts }}', $aug),
+        'count' => (string) Antlers::parse('{{ escorts | count }}', $aug),
     ];
     expect(json_encode($info))->toBe('diag');
 });
