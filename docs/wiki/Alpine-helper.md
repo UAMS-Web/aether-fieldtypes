@@ -98,7 +98,7 @@ Behavior:
 
 ### replicatorSet
 
-Registered by `registerReplicatorSet(Alpine)`. Signature: `replicatorSet(seed = {})`. Used by each set in `replicator` as `x-data="replicatorSet({{ set_values }})"`. It returns a copy of `seed`, giving each set its own values so Alpine's `x-model` and `x-show` resolve per set instead of walking up to an ancestor scope.
+Registered by `registerReplicatorSet(Alpine)`. Signature: `replicatorSet(seed = {})`. Used by each set in `replicator` as `x-data="replicatorSet({{ set_values }})"`. It returns a copy of `seed`, giving each set its own values so Alpine's `x-model` and `x-show` resolve per set instead of walking up to an ancestor scope. The subfields bind to those values only under the `alpine_csp` driver, which binds each to its bare handle; see [Replicator](Fieldtypes-composite-media-and-layout.md#public-forms-need-the-alpine_csp-js-driver).
 
 ### signatureField
 

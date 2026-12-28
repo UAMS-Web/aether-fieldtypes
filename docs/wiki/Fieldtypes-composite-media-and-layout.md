@@ -341,6 +341,10 @@ Statamic's Replicator with a form-blueprint option, a minimum number of sets and
 
 See [Validation rules](Validation-rules.md).
 
+### Public forms need the `alpine_csp` JS driver
+
+On a public form the replicator works only with the `alpine_csp` JS driver of `uams-web/aether-alpine-csp-forms` (`js="alpine_csp"`), or its `alpine_precognition_csp` driver, which renders the same way. Each set has its own Alpine scope holding the set's values by subfield handle, and those drivers bind each subfield's `x-model` to its bare handle in that scope. Statamic's own `alpine` driver binds `x-model.fill="<handle>[<index>][<subfield>]"` instead, which Alpine reads as an expression that finds nothing, so a re-rendered set shows its fields empty and posts them empty. With no JS driver the set's fields are not shown at all, because they sit inside `<template x-if>`, and sets cannot be added or removed.
+
 ### Read-only
 
 With `visibility: read_only` the form shows the sets with no Add or Remove buttons and no blank set templates, and each set's Enabled switch is shown disabled. Each set still posts whether it was enabled, so a read-only field never switches a set off. The fields inside a set keep their own `visibility`.
