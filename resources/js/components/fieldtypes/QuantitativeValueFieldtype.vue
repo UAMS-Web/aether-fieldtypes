@@ -12,7 +12,7 @@
 					:key="major"
 					:label="majorLabel(major)"
 					class="min-w-0 form-group field-w-undefined"
-					:class="{ 'has-error': errsForNumberMajor(major).length > 0 }"
+					:class="{ 'has-error': numberErrors(major).invalid }"
 					data-ui-input-group
 				>
 					<Input
@@ -25,7 +25,7 @@
 						@update:model-value="onNumberModelUpdate(major, $event)"
 					/>
 					<ErrorMessage
-						v-for="(err, i) in errsForNumberMajor(major)"
+						v-for="(err, i) in numberErrors(major).messages"
 						:key="'n'+major+i"
 						class="mt-1"
 						:text="err"
@@ -157,6 +157,7 @@ import { FieldtypeMixin as Fieldtype } from '@statamic/cms';
 import { Field, Input, Label, ErrorMessage, publishContextKey } from '@statamic/cms/ui';
 import GroupFieldtypeShell from './partials/GroupFieldtypeShell.vue';
 import { typedNumber } from './typed-number.js';
+import { numberMajorErrors } from './number-major-errors.js';
 
 export default {
 	mixins: [Fieldtype],
@@ -263,12 +264,14 @@ export default {
 			return Array.isArray(list) ? list : [];
 		},
 
-		errsForNumberMajor(major) {
-			if (this.fc.stores_number_as_flat_scalar) {
-				return this.errs('');
-			}
-
-			return this.errs(major);
+		/**
+		 * The error state and the messages to print under one number component's input.
+		 *
+		 * @param {string} major
+		 * @returns {{ invalid: boolean, messages: string[] }}
+		 */
+		numberErrors(major) {
+			return numberMajorErrors((dotSuffix) => this.errs(dotSuffix), major, !!this.fc.stores_number_as_flat_scalar);
 		},
 
 		durationMajorHasError(major) {
