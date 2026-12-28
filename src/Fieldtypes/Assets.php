@@ -50,6 +50,35 @@ class Assets extends BaseAssets
     }
 
     /**
+     * The field's config, with the query scopes its file restrictions derive.
+     *
+     * The Control Panel's asset browser reads `query_scopes` from the field config
+     * of the publish form, which core builds from this method, so the derived
+     * scopes have to be here and not only in the preload data. The blueprint
+     * editor reads the field's raw config, so they are never saved to a blueprint.
+     *
+     * @param  string|null  $key  A single config key, or null for the whole config
+     * @param  mixed  $fallback  Returned when the key or the field is missing
+     */
+    #[\Override]
+    public function config(?string $key = null, $fallback = null): mixed
+    {
+        // Every other key, and a fieldtype with no field, is core's own answer
+        if (($key !== null && $key !== 'query_scopes') || ! $this->field instanceof Field) {
+            return parent::config($key, $fallback);
+        }
+
+        /** @var array<string, mixed> $config */
+        $config = parent::config();
+
+        // Add the encoded scopes for the configured file types and sizes
+        $this->applyFileTypeQueryScopeToConfig($config);
+        $this->applyFileSizeQueryScopeToConfig($config);
+
+        return $key === null ? $config : ($config[$key] ?? $fallback);
+    }
+
+    /**
      * Extend the config to add additional configuration fields available for this
      * fieldtype in the blueprint.
      *
@@ -559,9 +588,6 @@ class Assets extends BaseAssets
      *
      * It follows the same pattern as the Input trait's preload() method.
      *
-     * When file type restrictions are set, adds encoded file-type query_scopes
-     * so the asset browser can filter by file type without param transport.
-     *
      * @return array<string, mixed> Preload data
      */
     #[\Override]
@@ -571,24 +597,11 @@ class Assets extends BaseAssets
         /** @var array<string, mixed> $preload */
         $preload = parent::preload();
 
-        // Get the field config
-        /** @var array<string, mixed> $config */
-        $config = $this->config();
-
-        // Add encoded query scopes when file type restrictions are set.
-        $this->applyFileTypeQueryScopeToConfig($config);
-
-        // Add encoded query scopes when file size restrictions are set.
-        $this->applyFileSizeQueryScopeToConfig($config);
-
         // ---
         // Add the full config to preload (following the Input trait pattern). This makes
         // all config properties available as meta.config in the Vue component.
         // ---
-        $preload['config'] = $config;
-
-        // Clean up variables to free up memory
-        unset($config);
+        $preload['config'] = $this->config();
 
         // Return the preload data
         return $preload;

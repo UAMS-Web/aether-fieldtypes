@@ -21,7 +21,7 @@ use UAMSWeb\Aether\Fieldtypes\Rules\AssetMinimumDimensions;
 /**
  * Tests for UAMSWeb\Aether\Fieldtypes\Fieldtypes\Assets: the file restriction config section, the
  * upload validation rules and accept attribute built from it, and the query
- * scopes it adds to the asset browser's preload config.
+ * scopes it adds to the field config the asset browser reads.
  *
  * @command  vendor/bin/pest tests/Integration/Fieldtypes/AssetsFieldtypeTest.php
  */
@@ -411,3 +411,45 @@ it('passes the accept attribute to the public form', function (array $config, ?s
     'a category' => [['file_type_restrictions' => 'mime_categories', 'mime_categories' => ['image']], 'image/*'],
     'no restriction' => [[], null],
 ]);
+
+/**
+ * The Control Panel's asset browser reads `query_scopes` from the publish form's field config, not from
+ * the preload data, so this is the array that has to carry the derived scopes.
+ */
+it('gives the publish form the query scopes its restrictions derive', function (array $config, ?array $scopes): void {
+    Assets::register();
+
+    /** @var array<string, mixed> $typedConfig */
+    $typedConfig = array_merge(['type' => 'assets', 'container' => 'images'], $config);
+    $field = new Field('files', $typedConfig);
+
+    expect($field->toPublishArray()['query_scopes'] ?? [])->toBe($scopes ?? [])
+        // The blueprint editor reads the raw config, so nothing derived is saved back to a blueprint
+        ->and($field->config())->toBe($typedConfig);
+})->with([
+    'no restriction' => [[], null],
+    'the image category' => [
+        ['file_type_restrictions' => 'mime_categories', 'mime_categories' => ['image']],
+        ['assets_by_file_type', 'assets_by_file_type_image'],
+    ],
+    'one type' => [
+        ['file_type_restrictions' => 'mime_types', 'mime_types' => ['application/pdf']],
+        ['assets_by_file_type', 'assets_by_file_type_application_pdf'],
+    ],
+    'a size bound' => [['max_file_size' => 1], ['assets_by_file_size', 'assets_by_file_size_max_1000000']],
+    'explicit scopes alone' => [['query_scopes' => ['existing']], ['existing']],
+    'explicit scopes with a restriction' => [
+        ['query_scopes' => ['existing'], 'max_file_size' => 1],
+        ['existing', 'assets_by_file_size', 'assets_by_file_size_max_1000000'],
+    ],
+]);
+
+it('answers a single key and the fallback as core does', function (): void {
+    $fieldtype = assetsFieldtype(['max_file_size' => 1]);
+
+    expect($fieldtype->config('query_scopes'))->toBe(['assets_by_file_size', 'assets_by_file_size_max_1000000'])
+        ->and($fieldtype->config('container'))->toBe('images')
+        ->and(assetsFieldtype()->config('query_scopes', 'none'))->toBe('none')
+        ->and((new Assets)->config('query_scopes', 'none'))->toBe('none')
+        ->and((new Assets)->config(null, 'none'))->toBe('none');
+});

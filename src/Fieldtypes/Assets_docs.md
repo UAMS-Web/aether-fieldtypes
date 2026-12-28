@@ -9,7 +9,7 @@ The custom Assets fieldtype extends Statamic's base Assets fieldtype to add file
 - **Full Asset Management**: Inherits all functionality from Statamic's base Assets fieldtype
 - **File Type Restrictions**: Configurable options to restrict allowed file types by MIME types or categories
 - **File Size Restrictions**: Configurable minimum and maximum file size limits with automatic validation
-- **Query Scopes**: When file type restrictions are set, the field adds the `assets_by_file_type` query scope and params so the asset browser can filter by type when scope params are passed (e.g. by a future Statamic mechanism). Until then, only server-side validation applies for the browser.
+- **Query Scopes**: When file type or file size restrictions are set, the field's config gains the matching `query_scopes`, so the Control Panel's asset browser lists only the assets the field allows
 - **Form Integration**: Works in form blueprints; whether a form email attaches the uploaded files is the form's own `attachments` email setting, which Statamic applies to every assets field
 
 ## Configuration
@@ -187,7 +187,10 @@ Generates Laravel validation rules based on the file type restrictions and file 
 Generates the HTML `accept` attribute value from file type restrictions: the MIME types, or `<category>/*` for each category, comma-separated, or `null` when no types are restricted. `extraRenderableFieldData()` passes it to the public form as `accept_attribute`, and `files.antlers.html` (which `assets.antlers.html` renders) outputs it as the file input's `accept` attribute, so the browser's file picker narrows to the allowed types. The CP uses Statamic’s core Assets fieldtype and does not use this for the upload input.
 
 #### `preload()`
-Adds the full config to preload. When file type restrictions are set, merges `query_scopes` to include `assets_by_file_type` and adds `query_scope_params` (categories for mime_categories, mime_types for mime_types) so the asset browser can filter when scope params are passed. Does not add `accept` to config (no consumer in the CP).
+Adds the full config to preload. Does not add `accept` to config (no consumer in the CP).
+
+#### `config()`
+When file type or file size restrictions are set, the config's `query_scopes` gains `assets_by_file_type` or `assets_by_file_size` with the encoded values, after any scopes the field sets itself. The CP asset browser reads them from the publish form's field config. The blueprint editor reads the field's raw config, so they are not saved to a blueprint.
 
 ### MIME Type Integration
 
@@ -217,7 +220,7 @@ The fieldtype includes comprehensive unit tests that verify:
 ## Notes
 
 - This fieldtype is designed to work with Statamic's form system
-- File type restrictions are enforced on the backend via Laravel validation. The CP uses Statamic’s core Assets fieldtype; there is no `accept` on the CP upload input or client-side drag-drop validation. The public form's file input carries `accept`, which narrows the browser's file picker but enforces nothing. The asset browser can filter by type when the `assets_by_file_type` scope receives params (e.g. when Statamic or another mechanism passes them).
+- File type restrictions are enforced on the backend via Laravel validation. The CP uses Statamic’s core Assets fieldtype; there is no `accept` on the CP upload input or client-side drag-drop validation. The public form's file input carries `accept`, which narrows the browser's file picker but enforces nothing. The asset browser lists only the allowed types and sizes.
 - File size restrictions are enforced through Laravel validation on the backend
 - The fieldtype maintains full compatibility with all existing Assets fieldtype features
 - File type and size restrictions are available in all blueprint contexts (collections, taxonomies, forms, etc.)
