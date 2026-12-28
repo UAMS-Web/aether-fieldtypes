@@ -423,7 +423,10 @@ it('gives the publish form the query scopes its restrictions derive', function (
     $typedConfig = array_merge(['type' => 'assets', 'container' => 'images'], $config);
     $field = new Field('files', $typedConfig);
 
-    expect($field->toPublishArray()['query_scopes'] ?? [])->toBe($scopes ?? [])
+    /** @var array<string, mixed> $published */
+    $published = $field->toPublishArray();
+
+    expect($published['query_scopes'] ?? [])->toBe($scopes ?? [])
         // The blueprint editor reads the raw config, so nothing derived is saved back to a blueprint
         ->and($field->config())->toBe($typedConfig);
 })->with([
