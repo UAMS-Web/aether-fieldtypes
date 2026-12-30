@@ -135,3 +135,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping `^6.35`: it promises releases nothing tests.
 
 **Companion.** `UAMS-Web/aether-fieldtypes#302`.
+
+## 2026-12-30: A link to a section of a page is an entry with the fragment beside it (#400)
+
+**Decision.** A Link field that points at an entry can also hold a fragment, a query or both, stored as `entry::<id>` followed by what was typed. The add-on's `Link` extends core's and keeps its handle, and replaces core's `entry` link type through `Link::extend()`.
+
+**Why.** The link follows the page when its address changes, and needs no redirect. Keeping the `entry` handle leaves one entry option and the stored prefix other code reads.
+
+**Rejected.** A full address: it does not follow the page and can point at another site. A path on the site: it breaks when the page's address changes. A separate link type: editors would see two entry options and a second stored prefix.
+
+**Companion.** `UAMS-Web/aether-fieldtypes#400`.

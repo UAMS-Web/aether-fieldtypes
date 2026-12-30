@@ -2,6 +2,7 @@ This page covers the composite fieldtypes (`address`, `name`, `gps`, `quantitati
 
 - [Address](#address)
 - [Name](#name)
+- [Link](#link)
 - [Gps](#gps)
 - [QuantitativeValue](#quantitativevalue)
 - [Assets](#assets)
@@ -107,6 +108,29 @@ The same per-subfield option families as [Address](#address) (`_include`, `_requ
 ### Stored value and validation
 
 Stored as a flat map under the field handle (`prefix`, `first_name`, `middle_name`, `last_name`, `suffix`). Validation follows the same rules as Address: the field is an `array`, and each included subfield is `required` when the field is required and the subfield's `_required` toggle is on, otherwise `nullable`. The `process()` method keeps an array as is and turns anything else into an empty array; it does not add a `preset` key.
+
+## Link
+
+The add-on's Link extends core's and keeps its handle, `link`, so every Link field uses it. It differs from core in one way: a link to an entry can also point at a section of that page, or carry a query.
+
+### Link to a section of a page
+
+1. Choose **Entry** and pick the entry.
+2. To point at a section, type its name in the input marked `#`, such as `hours`.
+3. To add a query, type it in the input marked `?`, such as `type=x`. Both can be filled.
+4. Save.
+
+The link follows the entry when its address changes and keeps what was typed. The add-on does not check that the section exists on the page.
+
+### Stored value and output
+
+The value is `entry::<id>` followed by `?` and the query and `#` and the fragment, as in links in text. A value with nothing typed is stored and rendered as core does it. On the page the address is the entry's address with the ending; `title` and the entry's other values read as before.
+
+### Validation
+
+A `?` typed in front of the query, or a `#` in front of the fragment, is removed.
+
+The query and the fragment cannot hold spaces, angle brackets, braces, pipes, backslashes, `^`, a backtick or a `%` that is not followed by two hexadecimal digits. Write a space as `%20`. Quotes can be typed; the address on the page holds `%27` for `'` and `%22` for `"`, and the stored value keeps what was typed. The input says so as you type, and saving is refused with a message that names the part. A value written by hand or by an import is held to the same rule, and anything after the entry's ID must start with `?` or `#`.
 
 ## Gps
 
