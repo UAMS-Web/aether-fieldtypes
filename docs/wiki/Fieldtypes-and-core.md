@@ -82,6 +82,8 @@ Core Statamic takes the other approach in blueprints: one `Text` fieldtype with 
 
 The add-on's Text extends core's `Text` and keeps its handle, `text`. With the add-on installed, every field of `type: text` uses the add-on's class.
 
+The add-on's Link extends core's `Link` and keeps its handle, `link`. It also replaces core's `entry` link type through `Link::extend()`, which Statamic documents for adding a type but not for replacing one; a test fails if a Statamic release stops honoring it. See [Link](Fieldtypes-composite-media-and-layout.md#link).
+
 ## Statamic 6.44 form fieldtypes
 
 Statamic 6.44 adds **form fieldtypes** for its forms builder. A form fieldtype is not a blueprint fieldtype: it exists only in the forms builder and in form rendering, and it turns the builder's choices into an ordinary blueprint field. Several of them do for forms what this add-on does for every blueprint, packaging a text field for one kind of value:

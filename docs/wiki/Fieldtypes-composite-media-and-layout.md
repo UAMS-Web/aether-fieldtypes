@@ -2,6 +2,7 @@ This page covers the composite fieldtypes (`address`, `name`, `gps`, `quantitati
 
 - [Address](#address)
 - [Name](#name)
+- [Link](#link)
 - [Gps](#gps)
 - [QuantitativeValue](#quantitativevalue)
 - [Assets](#assets)
@@ -107,6 +108,26 @@ The same per-subfield option families as [Address](#address) (`_include`, `_requ
 ### Stored value and validation
 
 Stored as a flat map under the field handle (`prefix`, `first_name`, `middle_name`, `last_name`, `suffix`). Validation follows the same rules as Address: the field is an `array`, and each included subfield is `required` when the field is required and the subfield's `_required` toggle is on, otherwise `nullable`. The `process()` method keeps an array as is and turns anything else into an empty array; it does not add a `preset` key.
+
+## Link
+
+The add-on's Link extends core's and keeps its handle, `link`, so every Link field uses it. It differs from core in one way: a link to an entry can also point at a section of that page, or carry a query.
+
+### Link to a section of a page
+
+1. Choose **Entry** and pick the entry.
+2. In **Section or query**, type the section, such as `#hours`. A query such as `?type=x` works too, and so do both, query first: `?type=x#hours`.
+3. Save.
+
+The link follows the entry when its address changes and keeps what was typed. The add-on does not check that the section exists on the page.
+
+### Stored value and output
+
+The value is `entry::<id>` followed by what was typed, as in links in text. A value with nothing typed is stored and rendered as core does it. On the page the address is the entry's address with the ending; `title` and the entry's other values read as before.
+
+### Validation
+
+What follows the entry must start with `#` or `?`, and cannot hold spaces, quotes, angle brackets or backslashes. The message is: "After the entry, enter a section starting with # or a query starting with ?, without spaces or quotes."
 
 ## Gps
 
