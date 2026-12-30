@@ -81,37 +81,13 @@ class Link extends CoreLink
         }
 
         // Resolve the entry without the ending, so its values stay readable
+        /** @var ArrayableLink $link */
         $link = parent::augment($reference);
-        assert($link instanceof ArrayableLink);
 
         /** @var array<string, mixed> $extra */
         $extra = $link->extra();
 
         return new ArrayableEntryLink($link->value(), $extra, $ending);
-    }
-
-    /**
-     * The list column's link to the entry, with the ending on its address.
-     *
-     * @param  mixed  $data  The stored value.
-     * @return mixed
-     */
-    #[\Override]
-    public function preProcessIndex($data)
-    {
-        [$reference, $ending] = $this->splitValue($data);
-
-        if (! LinkEnding::isValid($ending)) {
-            return parent::preProcessIndex($data);
-        }
-
-        $index = parent::preProcessIndex($reference);
-
-        if (is_array($index) && is_string($index['url'] ?? null)) {
-            $index['url'] = LinkEnding::append($index['url'], $ending);
-        }
-
-        return $index;
     }
 
     /**
@@ -123,11 +99,7 @@ class Link extends CoreLink
     public function preload()
     {
         $field = $this->currentField();
-        [$reference, $ending] = $this->splitValue($field->value());
-
-        if ($ending === '') {
-            return parent::preload();
-        }
+        [$reference] = $this->splitValue($field->value());
 
         $this->field = (clone $field)->setValue($reference);
 
@@ -157,8 +129,8 @@ class Link extends CoreLink
      */
     private function currentField(): Field
     {
+        /** @var Field $field */
         $field = $this->field;
-        assert($field instanceof Field);
 
         return $field;
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Fieldtypes\Support;
 
-use Statamic\Fields\Value;
+use Statamic\Entries\Entry;
 use Statamic\Fieldtypes\Link\ArrayableLink;
 
 /**
@@ -33,11 +33,6 @@ final class ArrayableEntryLink extends ArrayableLink
     #[\Override]
     public function url()
     {
-        // A missing entry gives what core gives for one
-        if (! is_object($this->value)) {
-            return null;
-        }
-
         $url = parent::url();
 
         return is_string($url) ? LinkEnding::append($url, $this->ending) : null;
@@ -72,22 +67,20 @@ final class ArrayableEntryLink extends ArrayableLink
      */
     private function withEnding($values)
     {
-        if (! is_object($this->value) || ! is_array($values)) {
+        $url = $this->url();
+
+        // A missing entry, or one with no address, keeps what core gives for it
+        if ($url === null) {
             return $values;
         }
 
-        foreach (['url', 'permalink'] as $key) {
-            $held = $values[$key] ?? null;
-            $address = $held instanceof Value ? $held->value() : $held;
+        /** @var array<string, mixed> $values */
+        /** @var Entry $entry */
+        $entry = $this->value;
 
-            // Leave out an address the values do not hold, or that is empty
-            if (! is_string($address)) {
-                continue;
-            }
-
-            // `url` follows the field's across-sites setting; `permalink` is already absolute
-            $values[$key] = $key === 'url' ? $this->url() : LinkEnding::append($address, $this->ending);
-        }
+        // `url` follows the field's across-sites setting; `permalink` is always absolute
+        $values['url'] = $url;
+        $values['permalink'] = LinkEnding::append((string) $entry->absoluteUrl(), $this->ending);
 
         return $values;
     }

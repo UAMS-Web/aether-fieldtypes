@@ -53,8 +53,8 @@ final class LinkEnding
      */
     public static function append(string $url, string $ending): string
     {
-        $address = explode('#', $url, 2);
-        $added = explode('#', $ending, 2);
+        $address = explode('#', $url);
+        $added = explode('#', $ending);
         $path = $address[0];
         $query = $added[0];
 

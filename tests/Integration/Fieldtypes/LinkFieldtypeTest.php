@@ -251,3 +251,36 @@ it('still gives the text editor the linked entry for its link button', function 
 
     expect($links['entry::visit']['title'])->toBe('Visit');
 })->with(['', '#hours', '?type=x#hours']);
+
+it('refuses only a redirect that points at its own entry', function (): void {
+    $visit = Entry::find('visit');
+    $french = Entry::find('visiter');
+
+    expect(linkErrors('entry::visit#hours', parent: $visit, handle: 'redirect'))->toHaveCount(1)
+        ->and(linkErrors('entry::visit#hours', parent: $french, handle: 'redirect'))->toBe([])
+        ->and(linkErrors('entry::visit#hours', parent: $visit))->toBe([])
+        ->and(linkErrors('entry::visit#hours', handle: 'redirect'))->toBe([]);
+});
+
+it("keeps the default site's address when the link type is not asked to localize", function (): void {
+    Site::setCurrent('fr');
+
+    /** @var EntryLinkType $type */
+    $type = CoreLink::resolveType('entry');
+
+    expect($type->resolve('visit#hours'))->toBe('/places/visit#hours');
+});
+
+it('gives a missing entry no address in an API response', function (): void {
+    /** @var ArrayableEntryLink $link */
+    $link = linkField('entry::gone#hours')->augment('entry::gone#hours');
+
+    expect($link->toArray())->toBe(['url' => null])
+        ->and($link->jsonSerialize())->toBe(['url' => null]);
+});
+
+it('keeps a setting appended to its own class', function (): void {
+    Link::appendConfigField('link_probe', ['type' => 'text']);
+
+    expect(linkField()->configFields()->all()->keys()->all())->toContain('link_probe', 'collections');
+});
