@@ -9472,16 +9472,16 @@
         },
         {
             "name": "uams-web/aether-enums",
-            "version": "v0.3.1",
+            "version": "v0.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-enums.git",
-                "reference": "287386f0f34d9653605dd41689073505986b57e8"
+                "reference": "5ba1e826075d089750f195e38450584db15b6566"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/287386f0f34d9653605dd41689073505986b57e8",
-                "reference": "287386f0f34d9653605dd41689073505986b57e8",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/5ba1e826075d089750f195e38450584db15b6566",
+                "reference": "5ba1e826075d089750f195e38450584db15b6566",
                 "shasum": ""
             },
             "require": {
@@ -9543,7 +9543,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-enums/issues",
                 "source": "https://github.com/UAMS-Web/aether-enums"
             },
-            "time": "2026-12-15T12:26:01+00:00"
+            "time": "2026-12-25T00:47:51+00:00",
+            "published-time": "2026-12-25T01:00:54+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -14559,16 +14560,16 @@
         },
         {
             "name": "uams-web/aether-form-settings",
-            "version": "v0.7.1",
+            "version": "v0.7.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-form-settings.git",
-                "reference": "2d992c77aa1fecbf30724469b839dabcea869cfe"
+                "reference": "cc5f2fb4bc04eab5af5be35dd072303853b5af42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-form-settings/zipball/2d992c77aa1fecbf30724469b839dabcea869cfe",
-                "reference": "2d992c77aa1fecbf30724469b839dabcea869cfe",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-form-settings/zipball/cc5f2fb4bc04eab5af5be35dd072303853b5af42",
+                "reference": "cc5f2fb4bc04eab5af5be35dd072303853b5af42",
                 "shasum": ""
             },
             "require": {
@@ -14630,7 +14631,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-form-settings/issues",
                 "source": "https://github.com/UAMS-Web/aether-form-settings"
             },
-            "time": "2026-12-17T21:27:18+00:00"
+            "time": "2026-12-25T05:36:44+00:00",
+            "published-time": "2026-12-25T12:22:38+00:00"
         },
         {
             "name": "uams-web/patches-orchestra-testbench-core",
