@@ -228,7 +228,7 @@ it('accepts an entry with a query or fragment', function (string $value): void {
 
 it('refuses anything else after an entry and says what is allowed', function (string $value): void {
     expect(linkErrors($value))->toHaveCount(1)
-        ->and(linkErrors($value)[0])->toContain('starting with # or a query starting with ?');
+        ->and(linkErrors($value)[0])->toContain('without spaces, quotes, angle brackets or backslashes');
 })->with(['entry::visit hours', 'entry::visit#two words', 'entry::visit#"><script>']);
 
 it('refuses a redirect to the entry itself, ending or not', function (string $value): void {

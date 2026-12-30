@@ -3,12 +3,13 @@ import { carryEnding, joinEntryValue, splitEntryValue } from './link-ending.js'
 
 describe('splitEntryValue', () => {
     it.each([
-        ['entry::abc', 'entry::abc', ''],
-        ['entry::abc#hours', 'entry::abc', '#hours'],
-        ['entry::abc?type=x#hours', 'entry::abc', '?type=x#hours'],
-        ['entry::abc hours', 'entry::abc', 'hours'],
-    ])('splits %s', (value, reference, ending) => {
-        expect(splitEntryValue(value)).toEqual({ reference, ending })
+        ['entry::abc', '', ''],
+        ['entry::abc#hours', '', 'hours'],
+        ['entry::abc?type=x', 'type=x', ''],
+        ['entry::abc?type=x#hours', 'type=x', 'hours'],
+        ['entry::abc?a=1?b', 'a=1?b', ''],
+    ])('splits %s', (value, query, fragment) => {
+        expect(splitEntryValue(value)).toEqual({ reference: 'entry::abc', query, fragment })
     })
 
     it.each([null, '@child', 'asset::main::a.pdf', 'https://example.com/#a'])('ignores %s', (value) => {
@@ -18,22 +19,24 @@ describe('splitEntryValue', () => {
 
 describe('joinEntryValue', () => {
     it.each([
-        ['', 'entry::abc'],
-        ['  ', 'entry::abc'],
-        ['#hours', 'entry::abc#hours'],
-        [' ?type=x ', 'entry::abc?type=x'],
-        ['hours', 'entry::abc hours'],
-    ])('joins %j', (typed, value) => {
-        expect(joinEntryValue('entry::abc', typed)).toBe(value)
+        ['', '', 'entry::abc'],
+        ['  ', ' ', 'entry::abc'],
+        ['', 'hours', 'entry::abc#hours'],
+        ['', '#hours', 'entry::abc#hours'],
+        [' type=x ', '', 'entry::abc?type=x'],
+        ['?type=x', 'hours', 'entry::abc?type=x#hours'],
+        ['type=x#hours', '', 'entry::abc?type=x#hours'],
+    ])('joins %j and %j', (query, fragment, value) => {
+        expect(joinEntryValue('entry::abc', query, fragment)).toBe(value)
     })
 })
 
 describe('carryEnding', () => {
-    it('keeps the ending when the entry changes', () => {
-        expect(carryEnding('entry::abc#hours', 'entry::def')).toBe('entry::def#hours')
+    it('keeps the query and fragment when the entry changes', () => {
+        expect(carryEnding('entry::abc?a=1#hours', 'entry::def')).toBe('entry::def?a=1#hours')
     })
 
-    it.each([null, 'https://example.com', '@child'])('drops the ending for %s', (next) => {
+    it.each([null, 'https://example.com', '@child'])('drops them for %s', (next) => {
         expect(carryEnding('entry::abc#hours', next)).toBe(next)
     })
 

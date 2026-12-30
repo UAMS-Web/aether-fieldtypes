@@ -10,18 +10,31 @@
 			@replicator-preview-updated="$emit('replicator-preview-updated', $event)"
 		/>
 
-		<ui-input
-			v-if="entry"
-			class="mt-2"
-			:model-value="entry.ending"
-			:read-only="isReadOnly"
-			:prepend="__('Section or query')"
-			placeholder="#section or ?name=value"
-			:aria-label="__('Section or query')"
-			@update:model-value="endingUpdated"
-			@focus="$emit('focus')"
-			@blur="$emit('blur')"
-		/>
+		<div v-if="entry" class="mt-2 flex gap-2">
+			<ui-input
+				class="flex-1"
+				:model-value="entry.query"
+				:read-only="isReadOnly"
+				prepend="?"
+				:placeholder="__('name=value')"
+				:aria-label="__('Query')"
+				@update:model-value="queryUpdated"
+				@focus="$emit('focus')"
+				@blur="$emit('blur')"
+			/>
+
+			<ui-input
+				class="flex-1"
+				:model-value="entry.fragment"
+				:read-only="isReadOnly"
+				prepend="#"
+				:placeholder="__('section')"
+				:aria-label="__('Fragment')"
+				@update:model-value="fragmentUpdated"
+				@focus="$emit('focus')"
+				@blur="$emit('blur')"
+			/>
+		</div>
 	</div>
 </template>
 
@@ -40,8 +53,11 @@ export default {
 		choiceUpdated(next) {
 			this.update(carryEnding(this.value, next));
 		},
-		endingUpdated(typed) {
-			this.update(joinEntryValue(this.entry.reference, typed));
+		queryUpdated(typed) {
+			this.update(joinEntryValue(this.entry.reference, typed, this.entry.fragment));
+		},
+		fragmentUpdated(typed) {
+			this.update(joinEntryValue(this.entry.reference, this.entry.query, typed));
 		},
 	},
 };

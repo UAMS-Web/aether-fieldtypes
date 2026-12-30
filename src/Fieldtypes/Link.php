@@ -49,7 +49,7 @@ class Link extends CoreLink
                 }
 
                 if (! LinkEnding::isValid($ending)) {
-                    $fail('After the entry, enter a section starting with # or a query starting with ?, without spaces or quotes.')->translate();
+                    $fail('Enter the query and the fragment without spaces, quotes, angle brackets or backslashes.')->translate();
 
                     return;
                 }

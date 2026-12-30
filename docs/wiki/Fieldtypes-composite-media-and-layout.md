@@ -116,18 +116,19 @@ The add-on's Link extends core's and keeps its handle, `link`, so every Link fie
 ### Link to a section of a page
 
 1. Choose **Entry** and pick the entry.
-2. In **Section or query**, type the section, such as `#hours`. A query such as `?type=x` works too, and so do both, query first: `?type=x#hours`.
-3. Save.
+2. To point at a section, type its name in the input marked `#`, such as `hours`.
+3. To add a query, type it in the input marked `?`, such as `type=x`. Both can be filled.
+4. Save.
 
 The link follows the entry when its address changes and keeps what was typed. The add-on does not check that the section exists on the page.
 
 ### Stored value and output
 
-The value is `entry::<id>` followed by what was typed, as in links in text. A value with nothing typed is stored and rendered as core does it. On the page the address is the entry's address with the ending; `title` and the entry's other values read as before.
+The value is `entry::<id>` followed by `?` and the query and `#` and the fragment, as in links in text. A value with nothing typed is stored and rendered as core does it. On the page the address is the entry's address with the ending; `title` and the entry's other values read as before.
 
 ### Validation
 
-What follows the entry must start with `#` or `?`, and cannot hold spaces, quotes, angle brackets or backslashes. The message is: "After the entry, enter a section starting with # or a query starting with ?, without spaces or quotes."
+The query and the fragment cannot hold spaces, quotes, angle brackets or backslashes. The message is: "Enter the query and the fragment without spaces, quotes, angle brackets or backslashes." A value written by hand or by an import is held to the same rule, and anything after the entry's ID must start with `?` or `#`.
 
 ## Gps
 

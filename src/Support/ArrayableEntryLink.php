@@ -80,7 +80,9 @@ final class ArrayableEntryLink extends ArrayableLink
 
         // `url` follows the field's across-sites setting; `permalink` is always absolute
         $values['url'] = $url;
-        $values['permalink'] = LinkEnding::append((string) $entry->absoluteUrl(), $this->ending);
+        /** @var string $absolute An entry with an address also has an absolute one. */
+        $absolute = $entry->absoluteUrl();
+        $values['permalink'] = LinkEnding::append($absolute, $this->ending);
 
         return $values;
     }
