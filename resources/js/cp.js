@@ -17,6 +17,7 @@ import GpsFieldtype from './components/fieldtypes/GpsFieldtype.vue'
 import HasSubfields from './components/fieldtypes/partials/HasSubfields.vue'
 import IdentifierFieldtype from './components/fieldtypes/IdentifierFieldtype.vue'
 import IntegerFieldtype from './components/fieldtypes/IntegerFieldtype.vue'
+import LinkFieldtype from './components/fieldtypes/LinkFieldtype.vue'
 import MaskFieldtype from './components/fieldtypes/MaskFieldtype.vue'
 import MonthFieldtype from './components/fieldtypes/MonthFieldtype.vue'
 import NameFieldtype from './components/fieldtypes/NameFieldtype.vue'
@@ -52,6 +53,7 @@ Statamic.booting(() => {
     Statamic.$components.register('has-subfields', HasSubfields)
 
     Statamic.$components.register('address-fieldtype', AddressFieldtype)
+    Statamic.$components.register('aether_link-fieldtype', LinkFieldtype)
     Statamic.$components.register('consent-fieldtype', ConsentFieldtype)
     Statamic.$components.register('css_selector-fieldtype', CssSelectorFieldtype)
     Statamic.$components.register('currency-fieldtype', CurrencyFieldtype)

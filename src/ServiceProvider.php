@@ -6,10 +6,12 @@ namespace UAMSWeb\Aether\Fieldtypes;
 
 use Illuminate\Support\Facades\Route;
 use Statamic\Events\FormSubmitted;
+use Statamic\Fieldtypes\Link as CoreLink;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Statamic;
 use UAMSWeb\Aether\Fieldtypes\Contracts\EgressGuard;
 use UAMSWeb\Aether\Fieldtypes\Http\Controllers\NominatimSearchController;
+use UAMSWeb\Aether\Fieldtypes\LinkTypes\EntryLinkType;
 use UAMSWeb\Aether\Fieldtypes\Listeners\EnforceChoiceSubmissionLimits;
 use UAMSWeb\Aether\Fieldtypes\Support\DefaultEgressGuard;
 
@@ -76,6 +78,10 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
+        // Take over core's Entry link type, so a stored query or fragment is read wherever core
+        // resolves a link. Core keeps its setting fields, so registering again adds none.
+        CoreLink::extend('entry', EntryLinkType::class);
+
         // Offer the public form partials under Statamic's own view namespace. Statamic looks a field's
         // view up as `statamic::forms.fields.<handle>`, and the host's `vendor/statamic` override
         // directory is searched before this one, so a host partial of the same name still wins.
