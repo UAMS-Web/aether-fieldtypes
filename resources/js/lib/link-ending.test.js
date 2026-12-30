@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryEnding, joinEntryValue, splitEntryValue } from './link-ending.js'
+import { carryEnding, isValidPart, joinEntryValue, splitEntryValue } from './link-ending.js'
 
 describe('splitEntryValue', () => {
     it.each([
@@ -21,9 +21,11 @@ describe('joinEntryValue', () => {
     it.each([
         ['', '', 'entry::abc'],
         ['  ', ' ', 'entry::abc'],
+        ['??type=x', '##hours', 'entry::abc?type=x#hours'],
+        ['', 'two words', 'entry::abc#two words'],
         ['', 'hours', 'entry::abc#hours'],
         ['', '#hours', 'entry::abc#hours'],
-        [' type=x ', '', 'entry::abc?type=x'],
+        [' type=x', '', 'entry::abc?type=x'],
         ['?type=x', 'hours', 'entry::abc?type=x#hours'],
         ['type=x#hours', '', 'entry::abc?type=x#hours'],
     ])('joins %j and %j', (query, fragment, value) => {
@@ -42,5 +44,15 @@ describe('carryEnding', () => {
 
     it('adds nothing when there was no entry before', () => {
         expect(carryEnding('https://example.com/#a', 'entry::def')).toBe('entry::def')
+    })
+})
+
+describe('isValidPart', () => {
+    it.each(['', 'hours', 'type=x&b[]=2', 'a%20b', 'café', 'a/b?c', "(1)*+,;:@!$~."])('accepts %j', (text) => {
+        expect(isValidPart(text)).toBe(true)
+    })
+
+    it.each(['a b', 'a"b', "a'b", '<b>', '{a}', 'a|b', 'a^b', 'a`b', 'a\\b', 'a#b', '100%', '%zz', 'a\n'])('refuses %j', (text) => {
+        expect(isValidPart(text)).toBe(false)
     })
 })

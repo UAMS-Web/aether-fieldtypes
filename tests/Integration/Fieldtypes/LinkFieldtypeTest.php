@@ -228,8 +228,8 @@ it('accepts an entry with a query or fragment', function (string $value): void {
 
 it('refuses anything else after an entry and says what is allowed', function (string $value): void {
     expect(linkErrors($value))->toHaveCount(1)
-        ->and(linkErrors($value)[0])->toContain('without spaces, quotes, angle brackets or backslashes');
-})->with(['entry::visit hours', 'entry::visit#two words', 'entry::visit#"><script>']);
+        ->and(linkErrors($value)[0])->toContain('cannot hold spaces');
+})->with(['entry::visit#two words', 'entry::visit#"><script>']);
 
 it('refuses a redirect to the entry itself, ending or not', function (string $value): void {
     expect(linkErrors($value, Entry::find('visit'), 'redirect'))->toHaveCount(1);
@@ -284,3 +284,12 @@ it('keeps a setting appended to its own class', function (): void {
 
     expect(linkField()->configFields()->all()->keys()->all())->toContain('link_probe', 'collections');
 });
+
+it('says which part of the ending is wrong', function (string $value, string $message): void {
+    expect(linkErrors($value))->toHaveCount(1)
+        ->and(linkErrors($value)[0])->toStartWith($message);
+})->with([
+    ['entry::visit?a b', 'The query cannot hold'],
+    ['entry::visit?a=1#100%', 'The fragment cannot hold'],
+    ['entry::visit hours', 'After the entry, only a query'],
+]);

@@ -3,6 +3,16 @@
 // fragment it cannot put on an address.
 const ENTRY_REFERENCE = /^entry::[^?# ]*/
 
+// What a query or a fragment may hold: the characters RFC 3986 allows there, without quotes, plus
+// `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A `%` starts
+// two hexadecimal digits. The server applies the same rule.
+const PART = /^(?:[A-Za-z0-9\-._~!$&()*+,;=:@/?[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])*$/u
+
+// Whether the text in a query or fragment input can go on an address.
+export function isValidPart(text) {
+    return PART.test(text)
+}
+
 // The bare `entry::<id>` with its query and fragment, neither with its `?` or `#`, or null when the
 // value is not an entry.
 export function splitEntryValue(value) {
@@ -26,8 +36,9 @@ export function splitEntryValue(value) {
 // Join an entry reference with a typed query and fragment. A `?` or `#` typed or pasted in front is
 // dropped, since each input already shows its own.
 export function joinEntryValue(reference, query, fragment) {
-    const typedQuery = query.trim().replace(/^\?/, '')
-    const typedFragment = fragment.trim().replace(/^#/, '')
+    // Only the start is trimmed, so a space typed inside stays visible and is refused
+    const typedQuery = query.trimStart().replace(/^\?+/, '')
+    const typedFragment = fragment.trimStart().replace(/^#+/, '')
 
     return reference
         + (typedQuery === '' ? '' : `?${typedQuery}`)

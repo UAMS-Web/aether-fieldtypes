@@ -49,7 +49,10 @@ class Link extends CoreLink
                 }
 
                 if (! LinkEnding::isValid($ending)) {
-                    $fail('Enter the query and the fragment without spaces, quotes, angle brackets or backslashes.')->translate();
+                    $part = LinkEnding::refusedPart($ending);
+                    $fail($part === null
+                        ? 'After the entry, only a query starting with ? and a fragment starting with # can follow.'
+                        : "The {$part} cannot hold spaces, quotes, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.")->translate();
 
                     return;
                 }

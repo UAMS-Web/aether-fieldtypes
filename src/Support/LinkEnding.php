@@ -16,10 +16,16 @@ final class LinkEnding
     public const string ENTRY_PREFIX = 'entry::';
 
     /**
-     * What an ending may be: a query, a fragment or both, with no space, quote, angle bracket or
-     * backslash, because a template prints a link without escaping it.
+     * What a query or a fragment may hold: the characters RFC 3986 allows there, without quotes,
+     * plus `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A
+     * `%` starts two hexadecimal digits.
      */
-    private const string PATTERN = '/\A(?=[?#].)(?:\?[^#\s"\'<>`\\\\\p{C}]*)?(?:#[^#\s"\'<>`\\\\\p{C}]*)?\z/u';
+    private const string PART = '(?:[A-Za-z0-9\-._~!$&()*+,;=:@\/?\[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])';
+
+    /**
+     * An ending: a query, a fragment or both, with something after the first symbol.
+     */
+    private const string PATTERN = '/\A(?=[?#].)(?:\?'.self::PART.'*)?(?:#'.self::PART.'*)?\z/u';
 
     /**
      * Split what follows `entry::` into the entry's ID and the ending typed after it.
@@ -42,6 +48,23 @@ final class LinkEnding
     public static function isValid(string $ending): bool
     {
         return preg_match(self::PATTERN, $ending) === 1;
+    }
+
+    /**
+     * Which part of an ending is refused.
+     *
+     * @param  string  $ending  The text after the entry's ID.
+     * @return string|null `query` or `fragment`, or null when the ending does not start with either.
+     */
+    public static function refusedPart(string $ending): ?string
+    {
+        $query = substr($ending, 0, strcspn($ending, '#'));
+
+        if (str_starts_with($query, '?')) {
+            return $query !== '?' && ! self::isValid($query) ? 'query' : 'fragment';
+        }
+
+        return str_starts_with($ending, '#') ? 'fragment' : null;
     }
 
     /**
