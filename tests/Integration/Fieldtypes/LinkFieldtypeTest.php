@@ -286,6 +286,7 @@ it('keeps a setting appended to its own class', function (): void {
 });
 
 it('says which part of the ending is wrong', function (string $value, string $message): void {
+    /** @var non-empty-string $message */
     expect(linkErrors($value))->toHaveCount(1)
         ->and(linkErrors($value)[0])->toStartWith($message);
 })->with([
