@@ -3,10 +3,10 @@
 // fragment it cannot put on an address.
 const ENTRY_REFERENCE = /^entry::[^?# ]*/
 
-// What a query or a fragment may hold: the characters RFC 3986 allows there, without quotes, plus
-// `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A `%` starts
+// What a query or a fragment may hold: the characters RFC 3986 allows there, plus quotes (encoded in the
+// address), `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A `%` starts
 // two hexadecimal digits. The server applies the same rule.
-const PART = /^(?:[A-Za-z0-9\-._~!$&()*+,;=:@/?[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])*$/u
+const PART = /^(?:[A-Za-z0-9\-._~!$&'"()*+,;=:@/?[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])*$/u
 
 // Whether the text in a query or fragment input can go on an address.
 export function isValidPart(text) {

@@ -294,3 +294,12 @@ it('says which part of the ending is wrong', function (string $value, string $me
     ['entry::visit?a=1#100%', 'The fragment cannot hold'],
     ['entry::visit hours', 'After the entry, only a query'],
 ]);
+
+it('prints quotes encoded and stores them as typed', function (): void {
+    $value = 'entry::visit?q=o\'clock#"a"';
+
+    expect(linkErrors($value))->toBe([])
+        ->and(renderLink('{{ link }}', $value))->toBe('/places/visit?q=o%27clock#%22a%22')
+        ->and(ResolveRedirect::resolve($value))->toBe('/places/visit?q=o%27clock#%22a%22')
+        ->and(linkField()->process($value))->toBe($value);
+});
