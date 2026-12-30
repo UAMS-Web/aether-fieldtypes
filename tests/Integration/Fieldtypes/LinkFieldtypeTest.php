@@ -17,6 +17,7 @@ use Statamic\Facades\Stache;
 use Statamic\Facades\User;
 use Statamic\Fields\Field;
 use Statamic\Fields\Value;
+use Statamic\Fieldtypes\Bard;
 use Statamic\Fieldtypes\Link\ArrayableLink;
 use Statamic\Fieldtypes\Link as CoreLink;
 use Statamic\Stache\Stores\Store;
@@ -233,3 +234,20 @@ it('refuses anything else after an entry and says what is allowed', function (st
 it('refuses a redirect to the entry itself, ending or not', function (string $value): void {
     expect(linkErrors($value, Entry::find('visit'), 'redirect'))->toHaveCount(1);
 })->with(['entry::visit', 'entry::visit#hours']);
+
+it('still gives the text editor the linked entry for its link button', function (string $ending): void {
+    /** @var FileUser $editor */
+    $editor = User::make();
+    $editor->id('editor');
+    $editor->makeSuper();
+    $this->actingAs($editor);
+
+    /** @var Bard $bard */
+    $bard = (new Bard)->setField(new Field('body', ['type' => 'bard']));
+    /** @var array<string, array{title: string}> $links */
+    $links = $bard->getLinkData([
+        ['type' => 'text', 'text' => 'Hours', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'statamic://entry::visit'.$ending]]]],
+    ]);
+
+    expect($links['entry::visit']['title'])->toBe('Visit');
+})->with(['', '#hours', '?type=x#hours']);
