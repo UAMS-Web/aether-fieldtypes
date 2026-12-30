@@ -8,6 +8,9 @@ import tailwindcss from '@tailwindcss/vite'
 // writes to find the hashed files. The output is committed, because a Composer install does
 // not run npm.
 export default defineConfig({
+    // A site publishes the build below `/vendor/aether-fieldtypes/`, so a built file finds its
+    // images from its own address and never from the site's root (#410).
+    base: './',
     plugins: [
         statamic(),
         tailwindcss(),

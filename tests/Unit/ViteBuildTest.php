@@ -125,3 +125,15 @@ it('commits a manifest that lists every entry with a built file on disk', functi
         expect(viteBuildRoot().'/'.$vite['publicDirectory'].'/build/'.$manifest[$entry]['file'])->toBeFile();
     }
 });
+
+it('addresses no built file from the site root', function (): void {
+    // A site publishes the build below its own vendor directory, where a root address finds nothing (#410)
+    $built = glob(viteBuildRoot().'/'.viteBuildProperty()['publicDirectory'].'/build/assets/*.{js,css}', GLOB_BRACE);
+
+    expect($built)->not->toBeEmpty();
+
+    foreach ((array) $built as $file) {
+        expect(preg_match('#["\'`(=]/build/#', (string) file_get_contents((string) $file)))
+            ->toBe(0, basename((string) $file).' addresses a file from the site root.');
+    }
+});
