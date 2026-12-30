@@ -16,11 +16,11 @@ final class LinkEnding
     public const string ENTRY_PREFIX = 'entry::';
 
     /**
-     * What a query or a fragment may hold: the characters RFC 3986 allows there, without quotes,
-     * plus `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A
+     * What a query or a fragment may hold: the characters RFC 3986 allows there,
+     * plus quotes and `[` and `]` (common in query names) and letters outside ASCII, which browsers encode. A
      * `%` starts two hexadecimal digits.
      */
-    private const string PART = '(?:[A-Za-z0-9\-._~!$&()*+,;=:@\/?\[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])';
+    private const string PART = '(?:[A-Za-z0-9\-._~!$&\'"()*+,;=:@\/?\[\]]|%[0-9A-Fa-f]{2}|[^\x00-\x7F\p{C}\p{Z}])';
 
     /**
      * An ending: a query, a fragment or both, with something after the first symbol.
@@ -69,13 +69,15 @@ final class LinkEnding
 
     /**
      * Add an ending to an address. The ending's query joins one the address already has, and its
-     * fragment replaces the address's fragment.
+     * fragment replaces the address's fragment. Quotes are percent-encoded, so the address cannot
+     * end an HTML attribute it is printed in.
      *
      * @param  string  $url  The entry's address.
      * @param  string  $ending  A valid ending.
      */
     public static function append(string $url, string $ending): string
     {
+        $ending = strtr($ending, ['"' => '%22', "'" => '%27']);
         $address = explode('#', $url);
         $added = explode('#', $ending);
         $path = $address[0];

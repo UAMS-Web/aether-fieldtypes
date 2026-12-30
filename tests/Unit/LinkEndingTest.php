@@ -23,11 +23,11 @@ it('splits a reference into the ID and the ending', function (string $reference,
 
 it('accepts a query, a fragment or both', function (string $ending): void {
     expect(LinkEnding::isValid($ending))->toBeTrue();
-})->with(['#hours', '?type=x', '?type=x#hours', '#café', '#a%20b', '?a=1&b[]=2']);
+})->with(['#hours', '?type=x', '?type=x#hours', '#café', '#a%20b', '?a=1&b[]=2', '#a"b', "?q=o'clock"]);
 
 it('refuses anything else', function (string $ending): void {
     expect(LinkEnding::isValid($ending))->toBeFalse();
-})->with(['', '#', '?', 'hours', ' hours', ' #hours', '#two words', '#a"b', "#a'b", '#<b>', '#a`b', '#a\\b', "#a\n", '#a#b', '/page', '#100%', '#%zz', '?a={1}', '?a|b', '#a^b']);
+})->with(['', '#', '?', 'hours', ' hours', ' #hours', '#two words', '#<b>', '#a`b', '#a\\b', "#a\n", '#a#b', '/page', '#100%', '#%zz', '?a={1}', '?a|b', '#a^b']);
 
 it('adds the ending to an address', function (string $url, string $ending, string $expected): void {
     expect(LinkEnding::append($url, $ending))->toBe($expected);
@@ -53,3 +53,7 @@ it('names the part of an ending it refuses', function (string $ending, ?string $
     [' hours', null],
     ['/page', null],
 ]);
+
+it('encodes the quotes it adds to an address', function (): void {
+    expect(LinkEnding::append('/visit', '?q=o\'clock#say"hi"'))->toBe('/visit?q=o%27clock#say%22hi%22');
+});

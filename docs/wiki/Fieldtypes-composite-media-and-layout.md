@@ -130,7 +130,7 @@ The value is `entry::<id>` followed by `?` and the query and `#` and the fragmen
 
 A `?` typed in front of the query, or a `#` in front of the fragment, is removed.
 
-The query and the fragment cannot hold spaces, quotes, angle brackets, braces, pipes, backslashes, `^`, a backtick or a `%` that is not followed by two hexadecimal digits. Write a space as `%20`. The input says so as you type, and saving is refused with a message that names the part. A value written by hand or by an import is held to the same rule, and anything after the entry's ID must start with `?` or `#`.
+The query and the fragment cannot hold spaces, angle brackets, braces, pipes, backslashes, `^`, a backtick or a `%` that is not followed by two hexadecimal digits. Write a space as `%20`. Quotes can be typed; the address on the page holds `%27` for `'` and `%22` for `"`, and the stored value keeps what was typed. The input says so as you type, and saving is refused with a message that names the part. A value written by hand or by an import is held to the same rule, and anything after the entry's ID must start with `?` or `#`.
 
 ## Gps
 

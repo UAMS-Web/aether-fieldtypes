@@ -26,7 +26,7 @@
 				<ui-error-message
 					v-if="! isValidPart(entry.query)"
 					class="mt-1"
-					:text="__('The query cannot hold spaces, quotes, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.')"
+					:text="__('The query cannot hold spaces, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.')"
 				/>
 			</div>
 
@@ -45,7 +45,7 @@
 				<ui-error-message
 					v-if="! isValidPart(entry.fragment)"
 					class="mt-1"
-					:text="__('The fragment cannot hold spaces, quotes, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.')"
+					:text="__('The fragment cannot hold spaces, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.')"
 				/>
 			</div>
 		</div>

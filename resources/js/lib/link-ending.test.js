@@ -48,11 +48,11 @@ describe('carryEnding', () => {
 })
 
 describe('isValidPart', () => {
-    it.each(['', 'hours', 'type=x&b[]=2', 'a%20b', 'café', 'a/b?c', "(1)*+,;:@!$~."])('accepts %j', (text) => {
+    it.each(['', 'hours', 'type=x&b[]=2', 'a%20b', 'café', 'a/b?c', "(1)*+,;:@!$~.", 'a"b', "a'b"])('accepts %j', (text) => {
         expect(isValidPart(text)).toBe(true)
     })
 
-    it.each(['a b', 'a"b', "a'b", '<b>', '{a}', 'a|b', 'a^b', 'a`b', 'a\\b', 'a#b', '100%', '%zz', 'a\n'])('refuses %j', (text) => {
+    it.each(['a b', '<b>', '{a}', 'a|b', 'a^b', 'a`b', 'a\\b', 'a#b', '100%', '%zz', 'a\n'])('refuses %j', (text) => {
         expect(isValidPart(text)).toBe(false)
     })
 })

@@ -52,7 +52,7 @@ class Link extends CoreLink
                     $part = LinkEnding::refusedPart($ending);
                     $fail($part === null
                         ? 'After the entry, only a query starting with ? and a fragment starting with # can follow.'
-                        : "The {$part} cannot hold spaces, quotes, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.")->translate();
+                        : "The {$part} cannot hold spaces, angle brackets, braces, pipes, backslashes or a lone %. Write a space as %20.")->translate();
 
                     return;
                 }
