@@ -11,12 +11,16 @@ use Statamic\Entries\Collection;
 use Statamic\Entries\EntryCollection;
 use Statamic\Exceptions\CollectionNotFoundException;
 use Statamic\Facades\Collection as CollectionFacade;
+use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site as SiteFacade;
 use Statamic\Facades\User as UserFacade;
 use Statamic\Fields\Blueprint;
 use Statamic\Fieldtypes\Entries as BaseEntries;
 use Statamic\Query\Builder;
+use Statamic\Query\OrderedQueryBuilder;
+use Statamic\Query\StatusQueryBuilder;
 use Statamic\Sites\Site;
+use Statamic\Stache\Query\EntryQueryBuilder;
 use Statamic\Support\Arr;
 use UAMSWeb\Aether\Fieldtypes\Traits\ConfigSectionWrapper;
 
@@ -117,8 +121,58 @@ class Entries extends BaseEntries
             $values = $values->map->id()->values()->all();
         }
 
+        // Answer for an empty list without searching the whole site
+        if (($values === null || $values === []) && $this->config('max_items') !== 1) {
+            $handle = $this->firstExistingCollection();
+
+            if ($handle !== null) {
+                return $this->queryForNothing($handle);
+            }
+        }
+
         // Every other value keeps the parent behavior
         return parent::augment($values);
+    }
+
+    /**
+     * The handle of the first collection the field offers that the site has.
+     *
+     * @return string|null The handle, or null when the site has none of them
+     */
+    private function firstExistingCollection(): ?string
+    {
+        /** @var iterable<mixed> $handles */
+        $handles = $this->getConfiguredCollections();
+
+        foreach ($handles as $handle) {
+            if (\is_string($handle) && CollectionFacade::handleExists($handle)) {
+                return $handle;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build the query of a field that holds no entries.
+     *
+     * The parent's query names ids and no collection. With no ids either, Statamic takes every collection of the
+     * site, and checks the status of every entry in each of them to find nothing. A page that reads many empty
+     * fields spends most of its time on that (UAMS-Web/aether-fieldtypes#416). Naming one collection keeps the
+     * same kind of query, which a template can still add conditions to, and reads that collection alone.
+     *
+     * @param  string  $collection  The handle of the one collection to name
+     * @return StatusQueryBuilder A query that finds nothing
+     */
+    private function queryForNothing(string $collection): StatusQueryBuilder
+    {
+        // Name the collection first, since Statamic refuses one after a status
+        /** @var EntryQueryBuilder $query */
+        $query = EntryFacade::query();
+        $query->whereIn('collection', [$collection]);
+        $query->whereIn('id', []);
+
+        return new StatusQueryBuilder(new OrderedQueryBuilder($query));
     }
 
     /**
