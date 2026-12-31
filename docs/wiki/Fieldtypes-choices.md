@@ -243,6 +243,7 @@ Behavior changes:
 - Query scopes: the field's `query_scopes` are set on the request params as `queryScopes` before the parent applies them.
 - People scope: when `people` is among the configured collections and the class `UAMSWeb\Aether\People\Support\PeopleEditingScope` exists, entries outside the current user's scope are excluded from the picker (`whereNotIn` on `outOfScopeEntryIds()`) when the scope's `appliesTo()` returns true for the user. If the scope class lacks `appliesTo()` or `outOfScopeEntryIds()`, a `LogicException` is thrown rather than skipping the restriction. Without that class nothing is applied.
 - `preProcess()`: an `EntryCollection` value is reduced to its ids; other values use the parent behavior.
+- Empty field in a template: the value is still a query that finds nothing, but it reads one collection. Statamic's own field checks every collection of the site, which makes a page with many empty fields slow.
 
 Stored value and validation: unchanged from Statamic's Entries. Form partial: none dedicated.
 
